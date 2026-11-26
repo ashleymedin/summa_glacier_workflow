@@ -116,3 +116,20 @@ Each option runs on its own spun-up inputs.
   - KGE 0.553 / 0.351, T RMSE 2.53 / 2.49 K (was 0.549 / 0.322, 2.75 / 2.74).
   - ET is unchanged (250–325 mm), so the basin is still too dry overall.
 - Next: `perched.sh`, a re-spin on the new build, the cheap search `cheap_perched`, and its evaluation.
+
+## Cheap search on the perched build (`perched.sh`, `runs/slate_stream_lat/cheap_perched`)
+- Re-spun on summa_perched; 12 × 8, seed 42, 12 parameters with kAnisotropic.
+- Front of 4: KGE 0.48–0.52 and T RMSE 2.46–2.60 K; held out, 0.23–0.33 and 2.30–2.53 K. Before the fix the same search gave 2.73–2.75 / 2.71–2.73 K.
+- kAnisotropic splits into 10–12 (trials 87, 89) and 760–830 (86, 93); upland snow multiplier 1.47–1.73.
+- Volume is now nearly right on WY2006–09 (beta 0.92–0.95; 0.72–0.77 held out). The error is timing: May 3.1–3.9 against 6.3 m³/s, June 8.5–9.2 against 4.0, so melt about a month late; Aug–Sep still 0.5–1.3 against 2.0–2.7.
+
+## Deep thermal on/off with lateral flow (`onoff_perched.sh`, `onoff_perched_score.py`, `onoff_perched_scores.log`)
+| trial, deepTherml | KGE WY06–09 | KGE WY10–11 | T RMSE WY06–09 (K) | T RMSE WY10–11 (K) |
+|---|---|---|---|---|
+| 89 bedrockLyrs | 0.523 | 0.327 | 2.60 | 2.53 |
+| 89 none | 0.512 | 0.335 | 2.61 | 2.54 |
+| 93 bedrockLyrs | 0.480 | 0.260 | 2.46 | 2.31 |
+| 93 none | 0.468 | 0.284 | 2.46 | 2.22 |
+- Lateral flow is 30–130 mm a year; aquifer baseflow 0–11 mm a year.
+- The options move the gauge's temperature by at most 0.09 K. They act through the frost table, so a year's lateral flow shifts by up to 35 mm.
+- So at Slate the deep thermal state doesn't matter for the stream either. bedrockLyrs is no better than none here; keep it for the permafrost state only.
