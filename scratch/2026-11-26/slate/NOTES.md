@@ -102,3 +102,17 @@ Each option runs on its own spun-up inputs.
   - Slate's lowest soil layer (2.5–4 m) is frozen all year, so water perched on the frost table can never drain sideways. kAnisotropic does nothing.
   - qTopmodl shares the same scan.
 - So the existing options can't represent supra-permafrost flow. That needs a code change: the saturated zone counted up from the frost table (the lowest thawed layer above frozen ones), not only from the soil base.
+
+## Fix: lateral flow perches on an ice-held soil base (SUMMA d17918f8, entry -98, multi-calib 1b9d7f5b)
+- groundwatr.f90's scan now steps up over ice-held layers (liquid at or below field capacity, liquid + ice above it) at the base before looking for the saturated zone. A dry, unfrozen base still stops it.
+  - Not over glacier ice (nGlce = 0), so debris and the glacier runs don't change.
+  - A column with no ice gives bit-for-bit the same result.
+- Build `summa_perched` (worktree, branch perched-frost).
+- The qTopmodl tests are bit-for-bit unchanged under ida and homegrown, both builds with -ffp-contract=off: wigmosta1999 exp1/exp2 (no ice), and reynolds Lumped/Distributed QTopmodel (ice fraction up to 0.68, frozen from the top).
+- Slate trial 70 (bbLatflow cheap, kAnisotropic 687) on the new build (`rerun_perched.sh`, `evidence_lat70_perched.log`):
+  - lateral flow 17–106 mm a year, Jun–Oct (Jul 0.7 mm/day);
+  - Jul–Sep recession k 0.056 / 0.053 / 0.043 per day (gauge 0.068 / 0.056 / 0.048; before the fix 0.20 / 0.14 / 0.11);
+  - Q Jul 2.04, Aug 1.02, Sep 0.49 m³/s (was 1.25 / 0.48 / 0.25); winter flow 0.04–0.05 (was 0.1–0.2);
+  - KGE 0.553 / 0.351, T RMSE 2.53 / 2.49 K (was 0.549 / 0.322, 2.75 / 2.74).
+  - ET is unchanged (250–325 mm), so the basin is still too dry overall.
+- Next: `perched.sh`, a re-spin on the new build, the cheap search `cheap_perched`, and its evaluation.
