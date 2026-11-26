@@ -47,3 +47,11 @@ Balanced = post_merge's pick on the discharge-stakes front. `lemon_pair_compare.
 
 **Recommendation:** keep the rise for Lemon (calibrate `lemon_grus_snow`), with its bounds widened from 0.4-2 to 0.4-3 so the 32 x 15 search is not stopped at 2. With the rise, Lemon has both items and Wolverine and Gulkana have neither; glacier.tex keeps eq. uplandsnow for Lemon only.
 Launcher: `lemon_r10.sh <case>` (32 x 15, seeds 42 then 43, 4 ranks, summa_r10, then lemon_post.py).
+
+**Decided (Ashley, 26 Nov evening):** Lemon keeps the upland snow rise, and its rain gradient above the airport now comes from the 1280 m station, not the stakes.
+- Station, 18 Jul-30 Sep 2026 (75 days): caught 506 mm against the airport's 300 (x1.69). Undercatch-corrected (SA, its own wind and temperature; airport's Jul-Sep catch 0.968), x1.91.
+  ERA5 already rises x1.04 from 6 to 1280 m, so the rain multiplier at 1280 m is 1.84: a gradient of 0.00066 m-1 (0.00081 if the gauge is unshielded). The stakes' is 0.0012.
+  `lemon1280/rain_grad.py`; `rain_grad: 0.00066` in domains/lemon_creek_grus.yaml (a47e72c). The rain rise falls from x1.52-2.54 to x1.29-1.85 by HRU, and the upland snow rise with it.
+- One late summer, almost all rain; nothing on snow. domains/lemon_creek.yaml (one GRU) keeps the stakes' gradient until its forcing is rebuilt.
+- The 32 x 15 run on the stakes' rain was stopped after 30 min (`runs/lemon_grus_snow/calibration_stakesrain_stopped`). The pair is rerun on the new forcing
+  (`lemon_pair_rain.sh`, cheap_rain; old inputs in summa_inputs_stakesrain, old forcing in station_corrected_stakesrain), then the full calibration.
