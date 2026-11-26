@@ -27,7 +27,9 @@ def front(case):
         o = pd.DataFrame(np.ma.filled(d["objective"][:].astype(float), np.nan), columns=tn, index=np.arange(1, d.dimensions["sample"].size + 1))
         p = pd.DataFrame({v: np.ma.filled(d[v][:].astype(float), np.nan) for v in (UP, "frozenPrecipMultip@glacier_gru1", "frozenPrecipMultip@glacier_gru2", "k_snow", "albedoMax")}, index=o.index)
         f = o.index[np.asarray(d["pareto_front"][:]) == 1]
-    lo, hi = (lambda b: (b["lower"], b["upper"]))(tomllib.load(open(os.path.join(r, "config.toml"), "rb"))["calibration"]["spatial_multipliers"][UP])
+    c = tomllib.load(open(os.path.join(r, "config.toml"), "rb"))["calibration"]
+    b = c.get("spatial_multipliers", {}).get(UP) or c["parameters"][UP]  # a multiplier on the rise, a parameter when flat
+    lo, hi = b["lower"], b["upper"]
     e = pd.read_csv(os.path.join(RUNS, case, NAME + "_evaluation", "evaluation.csv"), index_col="sample")
     t = pd.concat([o.loc[f, ["discharge", "mass_balance"]].add_prefix("cal_obj_"), p.loc[f], e.reindex(f)], axis=1)
     k, m = t.cal_obj_discharge, t.cal_obj_mass_balance

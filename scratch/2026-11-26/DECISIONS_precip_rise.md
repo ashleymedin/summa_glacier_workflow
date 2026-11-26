@@ -23,3 +23,27 @@ gives; the rise supplies part of it without improving the fit. Item 1 is in both
 
 After 10b, if adopted: rebuild `wolverine_stream_delta` and `gulkana_stream` (they inherit the key), and take the rise (eq. uplandsnow, the rain sentence, the
 forcing-table entry, the 0.4-4 range) out of glacier.tex.
+
+## Lemon item 4: the paired run (26 Nov, for Ashley to decide)
+
+`lemon_grus` (flat) and `lemon_grus_snow` (rise), `cheap_adv`, on the advective-heat code (summa_adv, fd892832), 12 x 8, seed 42, same masked windows:
+discharge calibrated WY2006-15 and held out WY2016-20, stakes held out WY2023-26, Hugonnet (cumulative change from WY2006, RMSE) on the calibration years.
+Balanced = post_merge's pick on the discharge-stakes front. `lemon_pair_compare.py`.
+
+| | Flat, balanced (74) | Rise, balanced (72) | Flat, front median | Rise, front median |
+|---|---|---|---|---|
+| Discharge KGE, calibration | 0.784 | **0.827** | 0.717 | 0.783 |
+| Discharge KGE, held out | 0.684 | **0.771** | 0.622 | 0.707 |
+| Stakes RMSE, calibration (mm) | 299 | 297 | 338 | 333 |
+| Stakes RMSE, held out (mm) | 275 | 270 | 362 | 355 |
+| Hugonnet Thomas (G1) | 23,477 | **7,031** | 11,583 | 3,567 |
+| Hugonnet Ptarmigan (G2) | 7,243 | **2,776** | 5,695 | 6,080 |
+| Upland multiplier (bounds) | 3.87 (0.2-5) | 1.85 (0.4-2) | 3.30 | 1.75 |
+
+- Like for like, the rise is better on discharge (+0.04 calibration, +0.09 held out) and on both Hugonnet glaciers, and level on the stakes.
+- The flat case is off its bound on the new code (3.9-4.1 on its best-discharge members, one member of 48 at 5.0); on the old code it sat at 4.8-5.0.
+- The rise's multiplier is 1.85-1.86 on its best members, 93% of its limit of 2.
+- One seed of a cheap search only.
+
+**Recommendation:** keep the rise for Lemon (calibrate `lemon_grus_snow`), with its bounds widened from 0.4-2 to 0.4-3 so the 32 x 15 search is not stopped at 2. With the rise, Lemon has both items and Wolverine and Gulkana have neither; glacier.tex keeps eq. uplandsnow for Lemon only.
+Launcher: `lemon_r10.sh <case>` (32 x 15, seeds 42 then 43, 4 ranks, summa_r10, then lemon_post.py).
