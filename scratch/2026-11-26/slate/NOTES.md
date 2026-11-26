@@ -132,4 +132,8 @@ Each option runs on its own spun-up inputs.
 | 93 none | 0.468 | 0.284 | 2.46 | 2.22 |
 - Lateral flow is 30–130 mm a year; aquifer baseflow 0–11 mm a year.
 - The options move the gauge's temperature by at most 0.09 K. They act through the frost table, so a year's lateral flow shifts by up to 35 mm.
-- So at Slate the deep thermal state doesn't matter for the stream either. bedrockLyrs is no better than none here; keep it for the permafrost state only.
+- At Slate the deep thermal state doesn't move the gauge's May–Oct temperature. That says nothing about Wolverine's bedrock signal (streamtemp.tex fig:options: 1–2 °C winter and shoulder water under bedrockLyrs, unlike aquiferTemp's smooth lag), which came from aquifer baseflow leaving at the warm bedrock base.
+  - Slate can't show it: the bedrock is -0.7 to -2.7 °C, so groundwater would be floored at freezing; aquifer baseflow is 0–11 mm/yr; the creek stops in winter; temperature is recorded May–Oct only.
+  - The perched build includes entry 97 (e856ed0a): bedrockLyrs groundwater now leaves at the deepest soil layer, not the bedrock base, so there the bedrock acts only by conduction. The summa_r10 bigBuckt test still had the base rule.
+  - Soil lateral flow carries each layer's own temperature to the channel (run_oneGRU.f90, mLayerColumnOutflow), so the perched flow brings the thawed soil's heat.
+  - deepTherml was switched for all HRUs, the stream HRU included.
