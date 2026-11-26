@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where trial 79's warm May comes from (diag.sh rerun): by month over 2016-2026, the gauge against USGS, the lake outflow,
+"""Where trial 79's warm May comes from (diag.sh rerun, or the label given, e.g. gwfix): by month over 2016-2026, the gauge against USGS, the lake outflow,
 the reach's lateral inflow (GRU runoff, groundwater and lake) and its temperature, the aquifer baseflow, the friction
 warming g*drop/cp of the reach, and the reach's ice and snow."""
 import os
@@ -17,10 +17,11 @@ import lake_heat as lh
 W = os.path.join(HERE, "..", "..", "..")
 R = os.path.join(W, "runs/wolverine_stream_delta/stream_cheap_r9_rerun")
 LAKE, REACH = (0, 3), (3, 1)  # (HRU, domain) indices
+LABEL = sys.argv[1] if len(sys.argv) > 1 else "diag"
 tobs = lh.obs_series(os.path.join(W, "data/domain_Wolverine/observations/calibration/USGS_15236900_daily_temperature.nc"), "t_obs")
 tobs = tobs - 273.15 if tobs.max() > 200 else tobs
-day, _ = lh.load(R, "diag")
-with nc4.Dataset(glob.glob(os.path.join(R, "sample_79_diag/output/*sample000001_day.nc"))[0]) as d:
+day, _ = lh.load(R, LABEL)
+with nc4.Dataset(glob.glob(os.path.join(R, f"sample_79_{LABEL}/output/*sample000001_day.nc"))[0]) as d:
     t = lh.times(d)
     g = lambda v, *ix: pd.Series(np.ma.filled(np.asarray(d[v][(slice(None),) + ix], float), np.nan), t)
     area = np.ma.filled(d["DOMarea_mean"][-1], 0)
