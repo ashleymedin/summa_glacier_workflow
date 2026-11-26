@@ -55,3 +55,20 @@ Launcher: `lemon_r10.sh <case>` (32 x 15, seeds 42 then 43, 4 ranks, summa_r10, 
 - One late summer, almost all rain; nothing on snow. domains/lemon_creek.yaml (one GRU) keeps the stakes' gradient until its forcing is rebuilt.
 - The 32 x 15 run on the stakes' rain was stopped after 30 min (`runs/lemon_grus_snow/calibration_stakesrain_stopped`). The pair is rerun on the new forcing
   (`lemon_pair_rain.sh`, cheap_rain; old inputs in summa_inputs_stakesrain, old forcing in station_corrected_stakesrain), then the full calibration.
+
+### The pair on the station rain (cheap_rain, 27 Nov)
+
+Same search as cheap_adv, on summa_r10; the rise case searched 0.4-3. Discharge-stakes fronts (calibration KGE, stakes RMSE mm; held-out KGE, stakes mm):
+
+| | Flat | Rise |
+|---|---|---|
+| near 290 mm | 0.651, 290; 0.547, 292 (trial 71) | 0.795, 291; 0.695, 302 (trial 69, balanced) |
+| near 350 mm | 0.789, 351; 0.720, 402 (trial 94) | 0.824, 350; 0.739, 407 (trial 72) |
+| balanced | 0.779, 316; 0.715, 356 (trial 59) | as trial 69 |
+| upland multiplier | 3.2-5.0, 6 of 39 front members at the limit of 5 | 2.6-2.8 (limit 3) |
+
+- At matched stake error the rise still fits discharge better, in calibration and held out: item 4 stands.
+- The station rain fits worse than the stakes' rain did: the rise's balanced held-out KGE 0.695 against 0.771, stakes 302 against 270 mm. The search makes up the rain
+  with upland snow (rise multiplier 1.85 -> 2.6; flat back at its limit), so the snow at the top HRU is about the same (2.6 x 1.85 = 4.8 against 1.85 x 2.54 = 4.7), but rain has no multiplier.
+- The rise's front puts Ptarmigan's glacier snowfall at its lower bound (0.40-0.41 on three of four members), with Hugonnet's Ptarmigan error 19,000-21,000.
+- One seed of a cheap search each.
