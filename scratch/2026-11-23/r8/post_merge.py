@@ -12,6 +12,7 @@ annual) so the seasonal cycle does not count; RMSE / s is the RMSE-observations 
 
     ./post_merge.py wolverine_general 2026-11-23r8 calibration calibration_s43
     ./post_merge.py wolverine_general 2026-11-23r8 calibration calibration_s43 --picks-only --pick rsr
+    ./post_merge.py wolverine_added_10b 2026-11-26r10b calibration calibration_s43 --skip-evaluate  # evaluations already run
 """
 import glob
 import os
@@ -79,7 +80,7 @@ def merged_picks(case, names, rule="span"):
 def main():
     argv = sys.argv[1:]
     rule = argv[argv.index("--pick") + 1] if "--pick" in argv else "span"
-    args = [a for i, a in enumerate(argv) if a not in ("--picks-only", "--pick") and (i == 0 or argv[i - 1] != "--pick")]
+    args = [a for i, a in enumerate(argv) if a not in ("--picks-only", "--pick", "--skip-evaluate") and (i == 0 or argv[i - 1] != "--pick")]
     case, logdir, names = args[0], os.path.join(RUNS, "logs", args[1]), args[2:]
     if "--picks-only" in argv:
         print(case, rule, f"s = {balance_scale(case, names[0]):.0f} mm", merged_picks(case, names, rule))
@@ -102,8 +103,8 @@ def main():
             run([PY, "rerun_trials.py", case, n, *map(str, samples), "--jobs", "2", "--ranks", "2"], log)
     name, s = bal
     run([PY, os.path.join(GLACIER, "glen_factor.py"), os.path.join(RUNS, case, f"{name}_rerun", f"sample_{s}"),
-         os.path.join(GLACIER, VELOCITY[case])], log)
-    for n in names:
+         os.path.join(GLACIER, VELOCITY.get(case, VELOCITY["_".join(case.split("_")[:2])]))], log)
+    for n in names if "--skip-evaluate" not in argv else []:
         run([PY, "calibrate.py", "evaluate", case, "--name", n, "--ranks", "2", "--jobs", "2"], log)
     aligned = ["--targets", "discharge,mass_balance,wgms_amce", "--aligned", "--extra", "scalarGlceMelt", "--ranks", "2"]
     run([PY, "rerun_trials.py", case, name, str(s), *aligned, "--label", "aligned"], log)
