@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What Slate Creek's gauge says about where its late-summer water comes from: winter flow, recession rates after the melt,
-and rain-event response, gauged against cheap trial 87 (bedrockLyrs rerun) and the basin's daily precipitation."""
+and rain-event response, gauged against a rerun (default cheap trial 87 on bedrockLyrs; or `evidence.py <case> <rerun folder> <sample folder>`) and the basin's daily precipitation."""
 import os
 import sys
 
@@ -32,7 +32,7 @@ print("\nobserved recession, falling days Jul-Oct: median k (1/day) by month",
 lowest = qo[qo.index.month.isin([8, 9])].groupby(qo[qo.index.month.isin([8, 9])].index.year).min()
 print("yearly Aug-Sep minimum flow (m3/s):", lowest.round(2).to_dict())
 
-work = os.path.join(HERE, "slate_stream", "cheap_rerun", "sample_87_bedrock", "output")
+work = os.path.join(HERE, *(sys.argv[1:] or ["slate_stream", "cheap_rerun", "sample_87_bedrock"]), "output")  # a rerun: case, folder, sample
 f = [x for x in os.listdir(work) if x.endswith("_timestep.nc") and "spinup" not in x][0]
 with nc4.Dataset(os.path.join(work, f)) as d:
     t = pd.to_datetime(nc4.num2date(d["time"][:], d["time"].units, only_use_cftime_datetimes=False)) - pd.Timedelta(hours=9)

@@ -92,3 +92,13 @@ Each option runs on its own spun-up inputs.
 - After the melt the gauge recedes with an e-folding time of 15 days in July, rising to 21 days in September; the model's is 3–5 days. A shallow store is draining slower as the frost table deepens (Quinton & Pomeroy 2006; Carey & Woo 2001), and it is empty by late winter.
 - The gauge rises strongly on summer rain (6 Jul 2010: 3.7 to 19.7 m³/s on 15 mm), and the model barely responds. Jun–Sep model ET (216–298 mm) about equals Jun–Sep rain (243–320 mm).
 - This points to the shallow fix: an organic, finer upper soil with a shallower frost table, where the water flows laterally above the frozen ground. A deep pathway would give winter flow the gauge doesn't show.
+
+## Test: lateral soil flow with the existing option (`slate_stream_lat`, bbLatflow)
+- Case `slate_stream_lat`: slate_stream with `groundwatr: bbLatflow` (constant conductivity, aquifer and bedrockLyrs kept). Scripts `lat.sh`, `cheap_lat.sh`, `rerun_lat.sh`; calibrate.py `search_add` adds kAnisotropic (1–1000, log).
+- Defaults: the same as bigBuckt (KGE 0.435 / 0.289, T RMSE 3.39 / 3.13 K).
+- Cheap 12 × 8 search, seed 42: front of 4, KGE 0.50–0.55 and T RMSE 2.73–2.75 K; held out, 0.27–0.32 and 2.71–2.73 K. kAnisotropic drifted to 550–800.
+- Trial 70 rerun: scalarSoilBaseflow is exactly 0 on every HRU and day.
+  - groundwatr.f90 (lines 164–182) counts the saturated zone upward from the soil base only: if the lowest soil layer holds no liquid above field capacity, nothing drains laterally.
+  - Slate's lowest soil layer (2.5–4 m) is frozen all year, so water perched on the frost table can never drain sideways. kAnisotropic does nothing.
+  - qTopmodl shares the same scan.
+- So the existing options can't represent supra-permafrost flow. That needs a code change: the saturated zone counted up from the frost table (the lowest thawed layer above frozen ones), not only from the soil base.
