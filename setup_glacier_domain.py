@@ -91,8 +91,10 @@ def main():
             args += ["--gauge-rain"]
         if c.get("glacier_snow_factor"):
             args += ["--glacier-snow-factor"]
-        if c.get("rain_grad"):
+        if c.get("rain_grad") is True:
             args += ["--rain-grad"]
+        elif c.get("rain_grad"):  # a gradient of its own, m-1
+            args += ["--rain-grad", str(c["rain_grad"])]
         if c.get("fit_years"):
             args += ["--fit-years", *c["fit_years"]]
         if c.get("correct"):

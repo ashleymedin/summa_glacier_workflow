@@ -71,6 +71,6 @@ precip_grad: true
 gauge_shield: SA                                # Juneau Airport's ASOS all-weather gauge, single Alter assumed
 gauge_rain: true                                # precipitation the stakes leave scaled to the airport's undercatch-corrected catch, by month
 glacier_snow_factor: true                       # stake ratios as SUMMA's frozenPrecipMultip, glacier domains only
-rain_grad: true                                 # rain above the airport rises with the stakes' gradient
+rain_grad: 0.00066                              # rain above the airport rises as at the 1280 m station, Jul-Sep 2026 (scratch/2026-11-26/lemon1280/rain_grad.py)
 wind_10m: [6]                                   # the airport anemometer is at 10 m
 wind_station: 1280                              # the glacier station's wind, not the sheltered sea-level airport's

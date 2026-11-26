@@ -289,8 +289,9 @@ def main():
                    help="scale the precipitation the stakes leave by every gauge's monthly catch (needs --gauge-shield)")
     p.add_argument("--glacier-snow-factor", action="store_true",
                    help="write the stake ratios as SUMMA's glacier-domain frozenPrecipMultip instead of applying them to the forcing")
-    p.add_argument("--rain-grad", action="store_true",
-                   help="rain above the highest gauge rises with the stakes' gradient (needs --precip-grad and --gauge-rain)")
+    p.add_argument("--rain-grad", nargs="?", type=float, const="stakes", metavar="GRAD",
+                   help="rain above the highest gauge rises with the stakes' gradient, or with GRAD (m-1) where given "
+                        "(needs --precip-grad and --gauge-rain)")
     p.add_argument("--spechum-ratios", help="CSV of hruId, month, ratio for the months the station has no humidity for")
     p.add_argument("--correct", nargs="+", choices=VARIABLES, default=list(VARIABLES),
                    help="the variables to correct, default all; the others are copied unchanged")
@@ -521,7 +522,8 @@ def main():
         if not (a.precip_grad and a.gauge_rain and a.glacier_snow_factor):
             raise SystemExit("--rain-grad needs --precip-grad, --gauge-rain and --glacier-snow-factor")
         z_top = max(g[0] for g in gauge_sites)
-        rain_grad = 1.0 + gamma * np.maximum(0.0, np.asarray(z, float) - z_top)
+        g_rain = gamma if a.rain_grad == "stakes" else a.rain_grad
+        rain_grad = 1.0 + g_rain * np.maximum(0.0, np.asarray(z, float) - z_top)
 
     # write the corrected files
     os.makedirs(a.output, exist_ok=True)
@@ -589,6 +591,7 @@ def main():
             w.writerow(["precipElevGrad_per_m", f"{gamma:.5f}"])
         if a.rain_grad:
             w.writerow(["rain_multiplier_above_gauges"] + [f"{x:.4f}" for x in rain_grad])
+            w.writerow(["rain_grad_per_m", f"{g_rain:.5f}"])
         if a.glacier_snow_factor:
             w.writerow(["frozenPrecipMultip_glacier"] + [f"{glacier_factor[j]:.4f}" for j in range(nh)])
         if staked.any():

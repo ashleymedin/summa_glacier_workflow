@@ -171,7 +171,7 @@ def set_glacier_snowfall(inputs, source, snow_top=None, upland_snow_grad=False):
     """frozenPrecipMultip (dom, hru) in trialParams.nc: the stake ratio of each HRU on its glacier domains and 1 elsewhere,
     from the station correction's corrections.csv; without one (raw ERA5), the snowfall shape of glacier_snow_shape. With snow_top
     (m, the highest stake) a glacier domain above it gets the snowfall at that elevation, flat above; with upland_snow_grad the
-    upland domains take the rise of rain above the gauges (rain_multiplier_above_gauges), the stakes' gradient."""
+    upland domains take the rise of rain above the gauges (rain_multiplier_above_gauges)."""
     factor = csv_row(os.path.join(source, "corrections.csv"), "frozenPrecipMultip_glacier")
     if factor is None:
         glacier_snow_shape(inputs, [csv_row(os.path.join(source, "remap.csv"), "precip_ratio")])
