@@ -22,8 +22,9 @@ at USGS 15236900, and the glacier-wide seasonal mass balance (RMSE), on the bund
 domain: three glacier land HRUs and a stream HRU for the one reach. It spins up over 2016 and scores
 2017–2019, over the common parameters and the glacier and snow ones. `aquiferBaseflowRate` has a
 lower bound of 10⁻⁸ m s⁻¹ in `wolverine/` and `gulkana/` so it can be searched on a log scale. Under
-`deepTherml = bedrockLyrs` the groundwater leaves at the bedrock base, whose temperature no parameter
-sets; with `deepTherml = airTempGW` the search would add `C_ATGW` and `gwTempWindow`. The stream width
+`gwTemp = soilBase` the groundwater leaves at the deepest soil layer that carries water, over
+`deepTherml = bedrockLyrs` bedrock, and no parameter sets its temperature; with `gwTemp = airTemp` the
+search would add `C_ATGW` and `gwTempWindow`. The stream width
 is left at the gauge's: searching `streamWidthMultip` instead gives about the same temperature and a
 worse mass balance.
 `hypFrac` and `hypLag` are left at their defaults: the hyporheic proxy damps the daily swing, which a

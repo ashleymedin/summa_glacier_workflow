@@ -5,8 +5,8 @@
 # NSGA-II on daily discharge (KGE) and water temperature (RMSE, degC) at USGS 15236900,
 # the outlet of the one reach, and the glacier-wide seasonal mass balance (RMSE), 2017-2019
 # after a 2016 spin-up, over the common parameter set plus the glacier and snow ones. The
-# groundwater leaves at the temperature of the bedrock base (deepTherml = bedrockLyrs), so no
-# parameter sets its temperature.
+# groundwater leaves at the temperature of the deepest soil layer that carries water (gwTemp =
+# soilBase, over deepTherml = bedrockLyrs), so no parameter sets its temperature.
 # The script checks the front the way test_calibration_gulkana.sh does and prints it.
 #
 # The budget is tiny, so this exercises the machinery; it does not calibrate the glacier.

@@ -32,8 +32,8 @@ and within the 15–30 ft single-thread channel at the gauge. The stream HRU tak
 of HRU 1, the lowest land HRU.
 
 `modelDecisions.txt` differs from Gulkana's in two decisions. `deepTherml = bedrockLyrs` puts 30 m
-of thermal-only bedrock under the soil, and the groundwater reaching the channel leaves at its base;
-with the default, it leaves at the base of the 4 m soil column, near freezing, and the water entering
+of thermal-only bedrock under the soil, which warms the deepest soil layer the groundwater leaves from
+(`gwTemp = soilBase`); without it, that layer is the base of a 4 m column alone, near freezing, and the water entering
 the reach in July is 0.07 °C against 1.37 °C at the gauge. The cold state starts each land HRU's
 soil 1.5 °C above its mean air temperature over 2016, the spin-up year, and the bedrock starts from the
 deepest soil layer. Its base moves less than 0.2 °C by 2019, so that start sets the groundwater
