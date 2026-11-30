@@ -14,6 +14,8 @@ end, lowest bed first, as SUMMA fills them; --observed-lake basin:tif draws the 
 
 import argparse
 import glob
+
+import geopandas as gpd
 import os
 
 import matplotlib
@@ -30,10 +32,10 @@ import plot_glacier_end as pge
 from compare_glacier_change import THICK4AREA
 from domain_config import load_config
 from glacier_cold_state import grid_transforms
-from plot_basin_setup import BROWN, DEBRIS_EDGE, HRU_LW, OUTLINE_LW, PURPLE, RED, legend_below, soft
+from plot_basin_setup import NAVY, BROWN, DEBRIS_EDGE, HRU_LW, OUTLINE_LW, PURPLE, RED, legend_below, soft
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LAKE, LAKE_EDGE = "#4a90d9", "#08306b"
+LAKE, LAKE_EDGE = "#4a90d9", "#17a2b8"  # the observed lake apart from the navy reach
 INSET = (0.56, 0.03, 0.42, 0.36)  # lower right, axes fraction
 
 
@@ -71,6 +73,20 @@ def draw_lake(ax, lake, water):
         ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=HRU_LW, linestyles="--", zorder=7.7)
 
 
+def draw_reach(ax, obs_config, crs):
+    """The reach from the recent ice front to the gauge (navy, dashed off NHD) and the front (yellow ring), the added-data domain's on both setups."""
+    nhd = os.path.join(load_config(obs_config)["project_dir"], "shapefiles", "nhd.gpkg")
+    if not os.path.exists(nhd):
+        return
+    full = gpd.read_file(nhd, layer="reach").to_crs(crs).geometry.iloc[0]
+    ax.plot(*full.xy, color=NAVY, lw=2.2, ls=(0, (2.2, 0.9)), zorder=7.4)
+    for part in gpd.read_file(nhd, layer="reach_mapped").to_crs(crs).geometry:
+        for g in getattr(part, "geoms", [part]):
+            ax.plot(*g.xy, color=NAVY, lw=2.2, zorder=7.4)
+    tf = gpd.read_file(nhd, layer="terminus").to_crs(crs).geometry.iloc[0]
+    ax.plot(tf.x, tf.y, marker="o", ms=8, mfc="none", mec="#f1c40f", mew=2.0, ls="none", zorder=7.8)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("output", help="figure to write (.pdf or .png)")
@@ -93,6 +109,8 @@ def main():
         year, *_ = pge.panel(ax, config, os.path.join(HERE, "domains", f"{basin}.yaml"), os.path.join(HERE, run), label, a,
                              "abcdefgh"[i * len(setups) + j])
         ax.set_title(f"{basin.removesuffix('_grus').replace('_', ' ').title()}, {'general' if setup == 'general' else 'added-data'} setup", fontsize=10)
+        crs = f"EPSG:{load_config(config)['utm_epsg']}"
+        draw_reach(ax, os.path.join(HERE, "domains", f"{basin}.yaml"), crs)
         lake = model_lake(config, os.path.join(HERE, stream[0]), index) if stream else None
         water = None
         if basin in observed:
@@ -109,6 +127,7 @@ def main():
             inset.set_xlim(b.left, b.right)
             inset.set_ylim(b.bottom, b.top)
             inset.set_title("")
+            draw_reach(inset, os.path.join(HERE, "domains", f"{basin}.yaml"), crs)
             draw_lake(inset, lake, water)
             ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
         elif lake:
@@ -116,6 +135,8 @@ def main():
     handles = [Patch(fc=pge.ICE, ec=PURPLE, lw=OUTLINE_LW, label=f"model glacier, end of {year}"), Patch(fc=BROWN, ec=DEBRIS_EDGE, lw=OUTLINE_LW, alpha=0.6, label="model debris, 2 cm or more"),
                Line2D([], [], color=PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
                Line2D([], [], color=RED, lw=HRU_LW, ls="--", path_effects=getattr(pge, "HALO", None), label="observed debris, late-summer imagery")]
+    handles.append(Line2D([], [], color=NAVY, lw=2.2, label="reach, ice front to gauge (dashed: not on NHD)"))
+    handles.append(Line2D([], [], marker="o", ms=8, mfc="none", mec="#f1c40f", mew=2.0, ls="none", label="recent ice front"))
     if any(len(s) > 4 for s in specs):
         handles.append(Patch(fc=LAKE, ec=LAKE_EDGE, lw=OUTLINE_LW, alpha=0.75, label=f"model lake, end of {year}"))
     if observed:
