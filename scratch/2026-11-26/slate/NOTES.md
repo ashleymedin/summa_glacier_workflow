@@ -195,3 +195,26 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
 - Forest HRU 7 snow still gets 1-2 W/m2 (class 1 LAI 4-5; Coldfoot spruce is open woodland). MODIS under-sees snow beneath forest canopy, so some of the remaining lag may be the observation.
 - Scores at trial 95's fixed parameters drop (KGE 0.35 -> 0.30-0.32 held out); judging needs a recalibration on the new structure.
 - Both are template choices (tests/wolverine/summa_inputs): Wolverine/Gulkana's lowest HRUs are mixed tundra too.
+
+## Recalibrated on the canopy fix, 1 Dec (case slate_stream_canopy, scratch/2026-12-01)
+- slate_stream_canopy = slate_stream_lat + canopySrad noah_mp + mixed tundra 0.5/0.05 m (`canopy_height` in build_cases), started from lat's spun-up state. Same three 12x8 searches (`../2026-11-30/canopy_searches.sh`, `fronts.py`):
+  | third target | best KGE (lat -> canopy) | its multiplier | best-third-target multiplier (lat -> canopy) | third-target score |
+  |---|---|---|---|---|
+  | GRACE | 0.59 -> 0.60 | 1.40 | 0.85 -> 1.00 | RMSE 18 -> 26 mm |
+  | SNOTEL SWE | 0.59 -> 0.60 | 1.40 | 1.80 -> 1.84 | KGE 0.88 -> 0.90 |
+  | MODIS SCA | 0.59 -> 0.64 | 1.40 | 0.90 -> 1.04 | RMSE 0.175 -> 0.118 |
+- MODIS now fits a third better and no longer pulls the multiplier under 1, but it hardly separates amounts (RMSE 0.118 at x1.04, 0.136 at x1.4): it constrains timing, not amount. SNOTEL still wants ~1.8x what MODIS does; at x1.84 discharge KGE falls to 0.02-0.35.
+- Water temperature is 0.2-0.3 K worse at the same KGE (2.75-2.94 K near KGE 0.6, against 2.41-2.81). Not yet diagnosed.
+- Fronts also hold x3.4-4.1 trials (KGE < -1) that win only on water temperature.
+- Melt-out lag behind MODIS (`rerun_fronts.sh`, `melt_dates.py`), 2006-11:
+  | trial | multiplier | lag (d) | mean |
+  |---|---|---|---|
+  | modis 61 (best KGE 0.64) | 1.40 | 4, 23, 7, 8, 17, 2 | 10 |
+  | modis 95 (best SCA) | 1.03 | 1, 22, 2, 5, 13, 0 | 7 |
+  | snotel 21 (best KGE) | 1.41 | 5, 23, 7, 8, 17, 2 | 10 |
+  | snotel 60 (best SWE) | 1.84 | 8, 24, 12, 14, 19, 3 | 13 |
+  | grace 83 (best KGE) | 1.40 | 4, 23, 6, 7, 17, 2 | 10 |
+  | grace 70 (best TWS) | 1.00 | 1, 22, 2, 5, 14, 1 | 8 |
+  - Was mean 23 d on the template. Doubling the snow moves melt-out only ~5 d, so timing is energy and amount is nearly free of it.
+  - What's left is the early years: MODIS Apr 29 (2007) and May 3 (2010), model May 16-23 in every trial. The model's melt-out spans 2 weeks over 6 years, MODIS's 4. Suspects: spring air bias (~0.5-1.5 K cold vs SNOTEL), forest HRU 7 still shaded (class 1 LAI 4-5), MODIS under-seeing snow under forest.
+  - Snow-on: model up to 26 d early in some autumns (2007, 2008).
