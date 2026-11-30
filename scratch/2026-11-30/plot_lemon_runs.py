@@ -102,13 +102,13 @@ def main():
     three = [(label, s, ev) for label, s, _, ev in sims]
     P.HELD = "2022-10-01"  # the stakes are calibrated through WY2022
     P.bars(ax[2], three, "mass_balance", "USGS stakes",
-           "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE WY2006–22 / WY2023–26)", seasonal=True, cases=cases)
-    ax[2].text(2022.0, -250, "not scored", rotation=90, fontsize=6, color="#1b6ca8", ha="center", va="top")  # the summer 2022 survey ends after the calibration years and before the held-out file
+           "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE to winter 2022 / from summer 2022)", seasonal=True, cases=cases)
     P.HELD = "2015-10-01"
     P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE WY2006–15 / WY2016–26)", cases=cases)
 
     for k, (g, (rgi, name)) in enumerate(WGMS.items()):
-        P.bars(ax[4 + k], three, f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE WY2006–15 / WY2016–26)", cases=cases)
+        run = [(x, c) for x, c in zip(three, cases) if x[2][f"wgms_amce_{rgi}"].sim.notna().any()]  # a trial not yet rerun on wgms_gru: left out
+        P.bars(ax[4 + k], [x for x, _ in run], f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE WY2006–15 / WY2016–26)", cases=[c for _, c in run])
     fig.tight_layout()
     fig.savefig(pdf)
     P.HELD = "2022-10-01"
