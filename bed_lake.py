@@ -78,6 +78,7 @@ def main():
 
     with nc4.Dataset(a.attributes, "a" if a.write else "r") as at:
         mask = np.zeros(at["bed_elev"].shape)
+        found = []  # (name, cell centres, cell size) of each basin kept
         for name, path in paths:
             xy = np.array([path.interpolate(s).coords[0] for s in np.arange(0.0, path.length, a.step)])
             lon, lat = Transformer.from_crs(crs, 4326, always_xy=True).transform(xy[:, 0], xy[:, 1])
@@ -86,6 +87,13 @@ def main():
                 print(f"{name}: no closed basin")
                 continue
             _, g, u, cells, sill, bed, depth, cell = best
+            jj, ii = np.nonzero(cells)
+            centres = np.column_stack(tr[int(at["gridId"][g, u])] * (ii + 0.5, jj + 0.5))
+            same = next((n for n, c0, s0 in found if (np.hypot(*(centres[:, None] - c0[None]).transpose(2, 0, 1)).min(axis=1) < s0).mean() > 0.5), None)
+            if same:  # another reach crossed it first, on its own grid
+                print(f"{name}: the lake of {same}")
+                continue
+            found.append((name, centres, np.sqrt(cell)))
             if a.hru is not None:
                 cells = cells & (np.ma.filled(at["cell2hruId"][:cells.shape[0], :cells.shape[1], g, u], -1) == a.hru)
             area = cells.sum() * cell
