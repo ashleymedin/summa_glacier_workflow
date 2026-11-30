@@ -6,7 +6,7 @@ One panel per basin (rows) and setup (columns), on the setup's UTM surface grid,
   model glacier and debris   the trial's last annual state: ice thicker than thick4area (0.1 m), debris of 2 cm or more
                              (compare_glacier_change.py's rule), on each glacier's own grid
   start outline              the trial's cold-state glaciers, thin
-  observed outline           the last USGS survey outline (the YAML's later_outline) brought to the last two late-summer scenes (check_glacier_imagery.py classes of
+  observed outline           the last USGS survey outline (the YAML's later_outline, else the glacier's last) brought to the last two late-summer scenes (check_glacier_imagery.py classes of
                              the added-data domain): less the cells mostly not ice in the scenes that join the ground outside
                              through such cells, but for those the added-data setup started as debris, whose ice the scenes cannot see
   observed debris            the start-debris rule of glacier_rasters.py on the same scenes: inside the observed outline, cells
@@ -71,8 +71,9 @@ def observed(c, o, like, start_debris, in_basin):
     """The last survey outline (GeoSeries, in the grid's crs), its date, the scene dates, and the observed glacier and debris on the grid.
     The glaciers in the basin without a survey (Gulkana's small ones) start from their outlines in the added-data domain's
     glacier raster (RGI, before the survey's glacier is taken out) and go through the same imagery rule."""
-    later, usgs = o["later_outline"], o["usgs_outline"]
+    usgs = o["usgs_outline"]
     surveys = gpd.read_file(os.path.join(HERE, o["data"]["usgs_outlines"]))
+    later = o.get("later_outline") or {"date": max(surveys[surveys.Glacier == usgs["glacier"]].Date, key=lambda d: d)}  # else the glacier's last survey
     outline = surveys[(surveys.Glacier == usgs["glacier"]) & (surveys.Date == later["date"])].to_crs(like.crs).geometry
     inside = geometry_mask(list(outline), transform=like.transform, invert=True, out_shape=like.shape)
     rgi = on_grid(os.path.join(o["project_dir"], "attributes", "glaciers", f"domain_{o['domain']}_rgi_id.tif"), like).astype(int)
@@ -168,10 +169,11 @@ def main():
     fig, axes = plt.subplots(len(basins), len(setups), figsize=(max(4.6 * len(setups), 6.6), 5.6 * len(basins)), squeeze=False)
     for basin, setup, run, label in specs:
         i, j = basins.index(basin), setups.index(setup)
-        config = os.path.join(HERE, "domains", f"{basin}{'_general' if setup == 'general' else ''}.yaml")
+        general = basin.replace("_grus", "_general_grus") if basin.endswith("_grus") else f"{basin}_general"
+        config = os.path.join(HERE, "domains", f"{general if setup == 'general' else basin}.yaml")
         year, *_ = panel(axes[i, j], config, os.path.join(HERE, "domains", f"{basin}.yaml"), os.path.join(HERE, run), label, a,
                          "abcdefgh"[i * len(setups) + j])
-        axes[i, j].set_title(f"{basin.capitalize()}, {'general' if setup == 'general' else 'added-data'} setup", fontsize=10)
+        axes[i, j].set_title(f"{basin.removesuffix('_grus').replace('_', ' ').title()}, {'general' if setup == 'general' else 'added-data'} setup", fontsize=10)
     handles = [Patch(fc=ICE, ec=PURPLE, lw=OUTLINE_LW, label=f"model glacier, end of {year}"), Patch(fc=BROWN, ec=DEBRIS_EDGE, lw=OUTLINE_LW, alpha=0.6, label="model debris, 2 cm or more"),
                Line2D([], [], color=PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
                Line2D([], [], color=DEBRIS_EDGE, lw=HRU_LW, ls="--", label="observed debris, late-summer imagery"),
