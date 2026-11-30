@@ -4,7 +4,6 @@
 cd "$(dirname "$0")/../../runs"; export PATH=/Users/amedin/miniconda3/envs/glacier/bin:$PATH OMPI_MCA_mpi_yield_when_idle=1
 A="--targets discharge,mass_balance,wgms_amce --aligned --extra scalarGlceMelt --ranks 2"
 S=$HOME/Research/SummaSundials
-SUMMA_DIR=$S/summa_r10 python rerun_trials.py lemon_grus_snow calibration 480 $A --label aligned &&
 SUMMA_DIR=$S/summa_r10 python rerun_trials.py lemon_grus_snow calibration 480 $A --calibration-years --label aligned_cal &&
 SUMMA_DIR=$S/summa_adv python rerun_trials.py lemon_general_grus cheap_adv 75 --ranks 2 &&
 SUMMA_DIR=$S/summa_adv python rerun_trials.py lemon_general_grus cheap_adv 75 $A --label aligned &&
