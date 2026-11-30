@@ -22,6 +22,8 @@ import pandas as pd
 W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, W)
 import plot_setup_runs as P  # noqa: E402
+sys.path.insert(0, os.path.join(W, "runs"))
+from calibrate import periods  # noqa: E402
 
 OBS = os.path.join(W, "data/domain_LemonCreek/observations/calibration")
 HUG = {1: ("01506", "Thomas (G1)"), 2: ("01105", "Ptarmigan (G2)")}
@@ -53,7 +55,8 @@ def trial(case, name, sample):
     q.index = pd.to_datetime(q.index.strftime("%Y-%m-%d"))
     daily["Q"] = q.reindex(daily.index)
     cal, held = P.aligned(os.path.join(rerun, f"sample_{sample}_aligned_cal", "output")), P.aligned(out)
-    ev = {t: pd.concat([cal[t][cal[t].index < P.HELD], held[t][held[t].index >= P.HELD]]) for t in held}
+    split = {t: P.HELD if t == "discharge" else str(pd.Timestamp(periods(case)[1]) + pd.Timedelta(days=1))[:10] for t in held}  # each target's own calibration years
+    ev = {t: pd.concat([cal[t][cal[t].index < split[t]], held[t][held[t].index >= split[t]]]) for t in held}
     return daily, dmc, ev
 
 
@@ -97,8 +100,10 @@ def main():
     ax[1].set_title("(b) Mean annual cycle on gauged days, WY2006–2026", loc="left", fontsize=10)
 
     three = [(label, s, ev) for label, s, _, ev in sims]
+    P.HELD = "2022-10-01"  # the stakes are calibrated through WY2022
     P.bars(ax[2], three, "mass_balance", "USGS stakes",
-           "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE WY2006–15 / WY2023–26)", seasonal=True, cases=cases)
+           "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE WY2006–22 / WY2023–26)", seasonal=True, cases=cases)
+    P.HELD = "2015-10-01"
     P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE WY2006–15 / WY2016–26)", cases=cases)
 
     for k, (g, (rgi, name)) in enumerate(HUG.items()):
@@ -117,9 +122,10 @@ def main():
     ax[4].set_title("(e) Thomas and Ptarmigan Glaciers, cumulative mass change from WY2006 (Hugonnet to 2019, a calibration target)", loc="left", fontsize=10)
     fig.tight_layout()
     fig.savefig(pdf)
+    P.HELD = "2022-10-01"
     for (label, s, dmc, ev) in sims:
         on = s.loc[q.dropna().index.intersection(s.index)]
-        print(label, {t: tuple(round(x, 3) for x in P.split(ev[t], P.kge if t == "discharge" else P.rmse)) for t in ev},
+        print(label, "stakes split at WY2023", {t: tuple(round(x, 3) for x in P.split(ev[t], P.kge if t == "discharge" else P.rmse)) for t in ev},
               "volume", round(on.Q.sum() / q.loc[on.index].sum(), 3), "ice melt share Jun-Aug",
               round(on.Qice[on.index.month.isin([6, 7, 8])].sum() / on.Q[on.index.month.isin([6, 7, 8])].sum(), 3),
               {g: round(dmc[g]["2005-10-01":"2019-09-30"].sum() / 14, 0) for g in dmc}, "mm/yr WY2006-19")
