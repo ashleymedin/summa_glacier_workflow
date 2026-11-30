@@ -38,7 +38,7 @@ against imagery's 0.03); the settling lake warms JJAS gauge flow 0.35 K.
   rerun on 420 if the paper needs them on the final calibration.
 
 ## Panel layout
-plot_setup_runs.py: six-panel (stream) figures use 1.6 in rows, four-panel ones keep 2.1 in; "held out" at the right edge, no repeated
+plot_setup_runs.py: six-panel (stream) figures use 1.6 in rows, four-panel ones keep 3.5 in; "held out" at the right edge, no repeated
 "Water year" label; temperature specs beyond three go in panel (f) only. glacier.tex's wolverine_best/gulkana_best redrawn 30 Nov.
 
 ## Gulkana KGE
