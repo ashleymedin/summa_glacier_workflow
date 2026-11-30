@@ -39,7 +39,7 @@ subRouting                      timeDlay        ! (29) choice of method for sub-
 nrgConserv                      closedForm    ! (30) choice of variable in energy equations (BE residual or IDA state variable)
 infRateMax                      GreenAmpt       ! (31) choice of infiltration rate method
 surfRun_SE                      homegrown_SE    ! (32) saturation excess surface runoff parameterization
-read_force                      readPerStep     ! (33) method used to read forcing data
+read_force                      readFullSeries     ! (33) method used to read forcing data
 write_buff                      writePerStep    ! (34) method used to write model output
 ! ***********************************************************************************************
 ! ***** description of the options available -- nothing below this point is read ****************
