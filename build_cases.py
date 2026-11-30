@@ -22,7 +22,9 @@ that differ between the upland soil and the debris are then written into its tri
            (stage as area to that power below the outlet), `mask` (an index of the domain's observations.lake_area
            boxes) writes the cells it fills once free of ice (wetland_mask.py), or `basin: bed` takes the lake the glacier bed
            holds below its sill (bed_lake.py: max_area, elevation, outlet_depth, shape and the mask, unless given), `sed_conc` is wetlandSedConc, the
-           sediment its inflow carries (m3 of deposit per m3), and `settle_vel` is wetlandSettleVel, how fast it settles (m s-1)
+           sediment its inflow carries (m3 of deposit per m3), and `settle_vel` is wetlandSettleVel, how fast it settles (m s-1);
+           `flat_area` is wetlandFlatArea, the area it gains per metre above its outlet (m2 m-1), `floor` for the valley
+           floor's along the reach (valley_floor.py)
   delta    a second wetland in the lake's HRU, the braided delta above it (area, elevation, and the wetland keys above plus
            flat_area, storage_k and fetch): it takes the glacier runoff and drains to the lake once the lake is open; the two
            take their own parameter values by domain in trialParams.nc
@@ -447,6 +449,8 @@ def wetland_domain(inputs, wetland, domain):
         set_param_line(params, "wetlandSedConc", wetland["sed_conc"], 0.0, 0.01)
     if "fetch" in wetland:
         set_param_line(params, "lakeFetch", wetland["fetch"], 0.0, 1e5)
+    if "flat_area" in wetland:
+        set_param_line(params, "wetlandFlatArea", wetland["flat_area"], 0.0, 1e7)
     if "settle_vel" in wetland:
         set_param_line(params, "wetlandSettleVel", wetland["settle_vel"], 0.0, 1.0)
     set_param_line(params, "wetlandPoolCooling", wetland.get("pool_cooling", 0.0), 0.0, 10.0)  # K; listed so a rerun can --set it
@@ -690,6 +694,11 @@ def build_inputs(name, spec, cases_dir):
             if os.path.isdir(os.path.join(dest, "forcing")):
                 shutil.rmtree(os.path.join(dest, "forcing"))
             shutil.copytree(os.path.join(built, "forcing"), os.path.join(dest, "forcing"))
+            for key in ("wetland", "delta"):  # flat_area: floor is the valley floor's spread above the outlet (valley_floor.py)
+                if spec.get(key, {}).get("flat_area") == "floor":
+                    from valley_floor import flat_area
+                    spec[key] = {**spec[key], "flat_area": round(flat_area(os.path.join(HERE, "domains", f"{spec['domain']}.yaml"))[0], -2)}
+                    print(f"{key} flat_area from the valley floor: {spec[key]['flat_area']:.0f} m2 m-1")
             wet = f", wetland in HRU {wetland_domain(inputs, spec['wetland'], spec['domain'])}" if "wetland" in spec else ""
             if "delta" in spec:  # after the lake, so it takes the next domain slot of the same HRU
                 wet += f", delta in HRU {delta_domain(inputs, spec['delta'], spec['wetland'])}"
