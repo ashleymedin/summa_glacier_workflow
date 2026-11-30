@@ -166,3 +166,16 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
 ## Wolverine winter water temperature
 - USGS 15236900 records water temperature only from late April to November (no winter instantaneous values either).
 - Lemon Creek (maritime, glacierized, USGS 15052000, 2018–2026): Dec–Mar mean 0.4–0.75 °C, 90th percentile 0.9–1.8, 10th 0. That is nearer airTempGW's or entry 97's winter (0.3–1.4 °C) than the old bedrock-base rule's flat 1.8–1.9 °C.
+
+## Added-data (SNOTEL) against general (MODIS, GRACE) snow targets, 30 Nov (scratch/2026-11-30)
+- New: `acquire_snotel.py` (AWDB SWE, kg m-2), `acquire_modis_snow.py` (MOD10A1F CGF, fSCA = 1.45 NDSI - 0.01, pixels with a clear view <= 5 d, days with >= 70% seen; Slate 4850 of 8035 days, none in Dec-Jan); calibrate.py targets `snotel_swe` (scalarSWE at HRU 7, KGE) and `modis_sca` (scalarGroundSnowFraction, domain, RMSE); `--targets`.
+- Three 12x8 searches on slate_stream_lat (perched build), all with discharge and water temperature:
+  | third target | best KGE | front's snow multiplier | best-third-target multiplier |
+  |---|---|---|---|
+  | GRACE (cheap_snow) | 0.59 | 0.82-1.41 | 0.82-0.88 |
+  | SNOTEL SWE (cheap_snotel) | 0.59 | 1.41-1.80 | 1.79 (SWE KGE 0.88) |
+  | MODIS SCA (cheap_modis) | 0.59 | 0.89-1.43 | 0.89-0.92 (RMSE 0.175) |
+- All three turn unloading on (0.6-1.35e-6 s-1).
+- Melt-out (basin SCA < 0.5, `melt_dates.py`): MODIS Apr 29-May 25; trial 95 (x1.39) 10-31 d later, trial 79 (x0.82) 5-27 d later. Snow-on within 0-14 d.
+  - So MODIS asks for less snow to melt sooner, and GRACE for a smaller seasonal swing; SNOTEL says the amount is right at ~1.4-1.8. The late melt is energy, not mass.
+- Lesson for the general setup: an amount-free target (MODIS timing) and a regional storage target (GRACE) both bias the snow multiplier low while melt is late; fix melt energy first (spring air 1.1-1.5 K under SNOTEL, cold soil, forest albedo/shading) or the general calibration trades snow amount for timing.

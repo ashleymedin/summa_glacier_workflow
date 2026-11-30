@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Spring date the basin's snow-covered fraction first falls below 0.5, MODIS against cheap_snow reruns 95 (snow x1.39) and 79 (x0.82),
+the model's fraction from SWE > 1 mm per HRU, area-weighted. Also the autumn date it first rises above 0.5."""
+import os
+import sys
+
+import netCDF4 as nc4
+import numpy as np
+import pandas as pd
+
+WF = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+RUN = os.path.join(WF, "runs/slate_stream_lat/cheap_snow_rerun")
+MODIS = os.path.join(WF, "data/domain_SlateCreek/observations/calibration/slatecreek_modis_sca_days.csv")
+
+
+def model_sca(s):
+    work = os.path.join(RUN, f"sample_{s}_snow")
+    f = [x for x in os.listdir(os.path.join(work, "output")) if x.endswith("_day.nc") and "spinup" not in x][0]
+    with nc4.Dataset(os.path.join(work, "output", f)) as d, nc4.Dataset(os.path.join(work + "_settings", "attributes.nc")) as a:
+        d.set_auto_mask(False)
+        t = pd.to_datetime(nc4.num2date(d["time"][:], d["time"].units, only_use_cftime_datetimes=False)).normalize()
+        area = dict(zip(a["hruId"][:], a["HRUarea"][:]))
+        w = np.array([area[i] for i in d["hruId"][:]])
+        sca = (d["scalarSWE_mean"][:, :, 0] > 1.0) @ (w / w.sum())
+    s = pd.Series(sca, index=t)
+    return s[~s.index.duplicated()].iloc[1:]
+
+
+def crossings(s):
+    out = {}
+    for y in range(2006, 2012):
+        spring = s[f"{y}-04-01":f"{y}-07-15"].dropna()
+        autumn = s[f"{y}-08-15":f"{y}-11-30"].dropna()
+        off = spring[spring < 0.5]
+        on = autumn[autumn > 0.5]
+        out[y] = (off.index[0].strftime("%m-%d") if len(off) else "-", on.index[0].strftime("%m-%d") if len(on) else "-")
+    return out
+
+
+m = pd.read_csv(MODIS, parse_dates=["date"]).set_index("date").sort_index()
+obs = crossings(m.fsca.where(m.seen >= 0.7))
+runs = {s: crossings(model_sca(s)) for s in (95, 79)}
+print("year  melt-out (SCA<0.5): MODIS | 95 | 79     snow-on (SCA>0.5): MODIS | 95 | 79")
+for y in obs:
+    print(y, obs[y][0], runs[95][y][0], runs[79][y][0], "   ", obs[y][1], runs[95][y][1], runs[79][y][1])
