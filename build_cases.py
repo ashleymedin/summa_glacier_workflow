@@ -490,11 +490,11 @@ def fit_trial_params(inputs):
 
 
 def set_decisions(inputs, decisions):
-    """The case's own choices in modelDecisions.txt, each replacing the template's line of that name."""
+    """The case's own choices in modelDecisions.txt, each replacing the template's line of that name, commented or not."""
     path = os.path.join(inputs, "modelDecisions.txt")
     lines, left = [], dict(decisions)
     for line in open(path):
-        key = line.split()[0] if line.split() else ""
+        key = line.split()[0].lstrip("!") if line.split() else ""  # a commented line is the default, set by uncommenting
         if key in left:
             line = f"{key:<32}{left.pop(key):<16}!" + line.split("!", 1)[1]
         lines.append(line)
