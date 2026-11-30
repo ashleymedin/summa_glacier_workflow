@@ -57,7 +57,8 @@ Scores are on Wolverine trial 420 (wolverine_stream_delta/calibration_final) unl
    Suspect lake ice or snow-ice being counted in its SWE. Look at the lake's SWE terms in the general run (`runs/wolverine_general_stream/calibration_s43_rerun/sample_454_nosed`), which used the earlier sediment. Its stream temperature is 1.16 / 1.39 K, 1–1.7 K cold in Jun–Sep (trial 454 has no stream fit).
 2. **General-setup delta:** its low-flow area A0 has no imagery-free rule yet. The DEM cannot resolve the threads; the floor below 0.25 m is 118–155e3 m², too big.
 3. **Lemon lakes from the bed:** not put in `lemon_stream_grus`. That case still uses the fixed 0.15 km² lake chain, and other sessions are running Lemon.
-4. **Live stream cases:** set `grow: true` on them once their binaries carry `reachDist`.
+4. **Stale decision files on rebuild.** build_cases copies the template only into a new `summa_inputs`, so a rebuild keeps the old modelDecisions.txt. `wolverine_general_stream` was fixed by hand to readFullSeries and the gwTemp notes. `slate_stream_canopy`, `slate_stream_lat` and `slate_stream_lat_none` (untracked, another session's) are still on readPerStep.
+5. **Live stream cases:** set `grow: true` on them once their binaries carry `reachDist`.
 
 ## Scripts (scratch/2026-12-01)
 
