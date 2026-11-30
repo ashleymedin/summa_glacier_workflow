@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Lemon Creek's balanced trials against the gauge, the stakes, WGMS and Hugonnet, as plot_setup_runs.py draws Wolverine and Gulkana,
 for its three GRUs: discharge is the sum of the GRUs' routed runoff (no mizuRoute), the stakes and WGMS score Lemon Creek Glacier (G3),
-and two more rows draw the annual mass change of Thomas (G1) and Ptarmigan (G2) Glaciers against Hugonnet et al., as the driver scores them:
-water-year means of the cumulative change, departures from WY2006's.
+and two more rows draw WGMS's annual balances of Thomas (G1) and Ptarmigan (G2) Glaciers (cases.yaml wgms_gru) as (d) draws Lemon Creek Glacier's.
 
     plot_lemon_runs.py <out.pdf> <case>:<name>:<sample>:<label> [...]
 
@@ -24,10 +23,12 @@ W = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, W)
 import plot_setup_runs as P  # noqa: E402
 sys.path.insert(0, os.path.join(W, "runs"))
-from calibrate import periods  # noqa: E402
+from calibrate import case_spec, periods  # noqa: E402
 
 OBS = os.path.join(W, "data/domain_LemonCreek/observations/calibration")
-HUG = {1: ("01506", "Thomas (G1)"), 2: ("01105", "Ptarmigan (G2)")}
+WGMS = {1: ("01506", "Thomas"), 2: ("01105", "Ptarmigan")}
+_targets = P.targets
+P.targets = lambda case: _targets(case) + ([f"wgms_amce_{g}" for g in case_spec(case).get("wgms_gru") or {}] if "wgms_amce" in _targets(case) else [])
 
 
 def trial(case, name, sample):
@@ -57,39 +58,11 @@ def trial(case, name, sample):
     daily["Q"] = q.reindex(daily.index)
     cal, held = P.aligned(os.path.join(rerun, f"sample_{sample}_aligned_cal", "output")), P.aligned(out)
     split = {t: P.HELD if t == "discharge" else str(pd.Timestamp(periods(case)[1]) + pd.Timedelta(days=1))[:10] for t in held}  # each target's own calibration years
-    ev = {t: pd.concat([cal[t][cal[t].index < split[t]], held[t][held[t].index >= split[t]]]) for t in held}
+    ev = {t: pd.concat([(c := cal.get(t, held[t]))[c.index < split[t]], held[t][held[t].index >= split[t]]]) for t in held}  # a target the calibration-years rerun lacks: the held-out rerun, which scores from the start
+    for rgi, _ in WGMS.values():  # a rerun from before wgms_gru: the observations alone
+        o = P.series(os.path.join(OBS, f"lemoncreek_wgms_amce_{rgi}.nc"), "mb_obs")[P.START:P.END]
+        ev.setdefault(f"wgms_amce_{rgi}", pd.DataFrame({"obs": o, "sim": np.nan}))
     return daily, dmc, ev
-
-
-def wy_mean(c):
-    """Water-year means of a daily cumulative series, by water year."""
-    c = c["2005-10-01":"2019-09-30"]
-    return c.groupby(c.index.year + (c.index.month >= 10)).mean()
-
-
-def hugonnet(g):
-    """Hugonnet's water-year means of the cumulative change since 2000 (mm w.e.), by water year."""
-    s = P.series(os.path.join(OBS, f"lemoncreek_hugonnet_{g}.nc"), "mb_obs")
-    return pd.Series(s.values, index=s.index.year)  # stamped at the end of their water year
-
-
-def geodetic(ax, sims, g, rgi, title):
-    """Annual change of the water-year means, observed black and each trial beside it, with each trial's WY2006-19 rate and
-    the RMSE of its departures from WY2006, the driver's score."""
-    o = hugonnet(rgi)
-    w = 0.8 / (len(sims) + 1)
-    rate = lambda x: (x.iloc[-1] - x.iloc[0]) / (len(x) - 1)  # noqa: E731
-    ax.bar(o.index[1:] - 0.4 + w / 2, o.diff().values[1:], w, color="k", label=f"Hugonnet et al.: {rate(o):.0f} mm yr$^{{-1}}$")
-    for k, ((label, _, dmc, _), c) in enumerate(zip(sims, P.COLORS), start=1):
-        m = wy_mean(dmc[g].cumsum())
-        e = np.sqrt((((m - m.iloc[0]) - (o - o.iloc[0])).dropna() ** 2).mean())
-        ax.bar(m.index[1:] - 0.4 + w / 2 + k * w, m.diff().values[1:], w, color=c, label=f"{label}: {rate(m):.0f} mm yr$^{{-1}}$, RMSE {e:.0f} mm")
-    ax.axhline(0, color="k", lw=0.6)
-    P.wy_axis(ax)
-    lo, hi = ax.get_ylim(); ax.set_ylim(lo, hi + 0.4 * (hi - lo))
-    ax.legend(fontsize=8, loc="upper center", ncol=len(sims) + 1, framealpha=0.9)
-    ax.set_ylabel("Change (mm w.e.)")
-    ax.set_title(title, loc="left", fontsize=10)
 
 
 def main():
@@ -134,8 +107,8 @@ def main():
     P.HELD = "2015-10-01"
     P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE WY2006–15 / WY2016–26)", cases=cases)
 
-    for k, (g, (rgi, name)) in enumerate(HUG.items()):
-        geodetic(ax[4 + k], sims, g, rgi, f"({'ef'[k]}) {name.split()[0]} Glacier (G{g}), annual change of the water-year mean mass, WY2007–19 (Hugonnet, a target of both)")
+    for k, (g, (rgi, name)) in enumerate(WGMS.items()):
+        P.bars(ax[4 + k], three, f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE WY2006–15 / WY2016–26)", cases=cases)
     fig.tight_layout()
     fig.savefig(pdf)
     P.HELD = "2022-10-01"
@@ -144,7 +117,7 @@ def main():
         print(label, "stakes split at WY2023", {t: tuple(round(x, 3) for x in P.split(ev[t], P.kge if t == "discharge" else P.rmse)) for t in ev},
               "volume", round(on.Q.sum() / q.loc[on.index].sum(), 3), "ice melt share Jun-Aug",
               round(on.Qice[on.index.month.isin([6, 7, 8])].sum() / on.Q[on.index.month.isin([6, 7, 8])].sum(), 3),
-              {g: round((lambda m: (m.iloc[-1] - m.iloc[0]) / (len(m) - 1))(wy_mean(dmc[g].cumsum())), 0) for g in dmc}, "mm/yr WY2006-19 means")
+              {g: round(dmc[g]["2005-10-01":"2019-09-30"].sum() / 14, 0) for g in dmc}, "mm/yr WY2006-19")
     print("wrote", pdf)
 
 
