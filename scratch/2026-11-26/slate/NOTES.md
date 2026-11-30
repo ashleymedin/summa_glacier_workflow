@@ -179,3 +179,19 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
 - Melt-out (basin SCA < 0.5, `melt_dates.py`): MODIS Apr 29-May 25; trial 95 (x1.39) 10-31 d later, trial 79 (x0.82) 5-27 d later. Snow-on within 0-14 d.
   - So MODIS asks for less snow to melt sooner, and GRACE for a smaller seasonal swing; SNOTEL says the amount is right at ~1.4-1.8. The late melt is energy, not mass.
 - Lesson for the general setup: an amount-free target (MODIS timing) and a regional storage target (GRACE) both bias the snow multiplier low while melt is late; fix melt energy first (spring air 1.1-1.5 K under SNOTEL, cold soil, forest albedo/shading) or the general calibration trades snow amount for timing.
+
+## Why the melt is late: canopy shading (30 Nov, scratch/2026-11-30)
+- Trial 95 energy rerun (`rerun_energy.sh`), Apr-May with snow on the ground: solar absorbed by the snow is 1 W/m2 at forest HRU 7 and 13-14 W/m2 at the upland mixed-tundra HRUs (2/3 of the basin); their canopies absorb 136-155.
+  - Mixed tundra (MODIS class 19) is HVT 2.0 / HVB 0.2 m in TBL_MPTABLE, so 0.5-0.8 m of snow never buries it.
+  - canopySrad BeersLaw uses gProj/cos(zenith) for diffuse light as well as direct, so at 67 N in spring even a sparse canopy is nearly opaque.
+- Per-HRU melt-out in trial 95: forest (435-518 m) late May-early June, uplands (700-1000 m) mid-late June.
+- Reruns of 95 on changed inputs (`rerun_canopy.sh`, inputs_*), basin melt-out lag behind MODIS (`melt_dates.py`):
+  | inputs | lag (d), 2006-11 | upland snow solar Apr-May (W/m2) |
+  |---|---|---|
+  | template | 10-31 (mean 23) | 13-14 |
+  | canopySrad noah_mp | 4-24 | 31-32 |
+  | mixed tundra 0.5/0.05 m | 5-30 | 34-35 |
+  | both | 2-24 (mean 11) | |
+- Forest HRU 7 snow still gets 1-2 W/m2 (class 1 LAI 4-5; Coldfoot spruce is open woodland). MODIS under-sees snow beneath forest canopy, so some of the remaining lag may be the observation.
+- Scores at trial 95's fixed parameters drop (KGE 0.35 -> 0.30-0.32 held out); judging needs a recalibration on the new structure.
+- Both are template choices (tests/wolverine/summa_inputs): Wolverine/Gulkana's lowest HRUs are mixed tundra too.

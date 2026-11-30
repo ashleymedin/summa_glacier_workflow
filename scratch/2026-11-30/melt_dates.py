@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Spring date the basin's snow-covered fraction first falls below 0.5, MODIS against cheap_snow reruns 95 (snow x1.39) and 79 (x0.82),
+"""Spring date the basin's snow-covered fraction first falls below 0.5, MODIS against cheap_snow reruns named on the command line (sample_<label>),
 the model's fraction from SWE > 1 mm per HRU, area-weighted. Also the autumn date it first rises above 0.5."""
 import os
 import sys
@@ -14,7 +14,7 @@ MODIS = os.path.join(WF, "data/domain_SlateCreek/observations/calibration/slatec
 
 
 def model_sca(s):
-    work = os.path.join(RUN, f"sample_{s}_snow")
+    work = os.path.join(RUN, f"sample_{s}")
     f = [x for x in os.listdir(os.path.join(work, "output")) if x.endswith("_day.nc") and "spinup" not in x][0]
     with nc4.Dataset(os.path.join(work, "output", f)) as d, nc4.Dataset(os.path.join(work + "_settings", "attributes.nc")) as a:
         d.set_auto_mask(False)
@@ -39,7 +39,8 @@ def crossings(s):
 
 m = pd.read_csv(MODIS, parse_dates=["date"]).set_index("date").sort_index()
 obs = crossings(m.fsca.where(m.seen >= 0.7))
-runs = {s: crossings(model_sca(s)) for s in (95, 79)}
-print("year  melt-out (SCA<0.5): MODIS | 95 | 79     snow-on (SCA>0.5): MODIS | 95 | 79")
+labels = sys.argv[1:] or ["95_snow", "79_snow"]
+runs = {s: crossings(model_sca(s)) for s in labels}
+print("melt-out (SCA<0.5) | snow-on (SCA>0.5): MODIS, then", ", ".join(labels))
 for y in obs:
-    print(y, obs[y][0], runs[95][y][0], runs[79][y][0], "   ", obs[y][1], runs[95][y][1], runs[79][y][1])
+    print(y, obs[y][0], *[runs[s][y][0] for s in labels], "|", obs[y][1], *[runs[s][y][1] for s in labels])
