@@ -47,6 +47,18 @@ def wyx(idx):
     return n - 0.5 + ((idx - beg) / (end - beg)).values
 
 
+ROOM = []  # (axes, inches) to clear at the top of each panel for its legend, set after the layout
+
+
+def room(fig):
+    """Raise each listed panel's top so its legend gets that many inches above the data."""
+    for ax, inches in ROOM:
+        h = ax.get_window_extent().height / fig.dpi
+        lo, hi = ax.get_ylim()
+        ax.set_ylim(lo, lo + (hi - lo) * h / max(h - inches, 0.3 * h))
+    ROOM.clear()
+
+
 def wy_axis(ax):
     """The water-year axis the discharge and balance rows share."""
     ax.set_xlim(WY_FIRST - 0.5, WY_LAST + 0.5)
@@ -171,8 +183,7 @@ def bars(ax, sims, target, obs_label, title, seasonal=False, cases=None):
         ax.plot(n.index + off(0), n.values, "_", color="#d62728", ms=9, mew=2, label="observed net")
     ax.axhline(0, color="k", lw=0.6)
     wy_axis(ax)
-    lo, hi = ax.get_ylim()
-    ax.set_ylim(lo, hi + 0.4 * (hi - lo))  # room for the legend
+    ROOM.append((ax, 0.3))
     ax.text(WY_LAST + 0.4, 0.04, "held out", transform=ax.get_xaxis_transform(), color="grey", fontsize=8, ha="right")
     ax.legend(fontsize=8, loc="upper center", ncol=len(sims) + 2, framealpha=0.9)
     ax.set_ylabel("Balance (mm w.e.)")
@@ -215,7 +226,7 @@ def main():
     ax[1].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
     ax[1].set_xlim(1, 365)
     ax[1].set_ylabel("Discharge (m$^3$ s$^{-1}$)")
-    lo, hi = ax[1].get_ylim(); ax[1].set_ylim(lo, hi + 0.3 * (hi - lo))  # room for the legend
+    ROOM.append((ax[1], 0.35))
     ax[1].legend(fontsize=7, loc="upper left", ncol=3)
     ax[1].set_title("(b) Mean annual cycle, WY2006–2026: on gauged days (solid), over all days (dotted)", loc="left", fontsize=10)
 
@@ -247,7 +258,7 @@ def main():
         if to.index.max() >= pd.Timestamp(held_t):
             ax[4].axvspan(wy_t - 0.5, WY_LAST + 0.5, color="0.93", zorder=0)
         wy_axis(ax[4])
-        lo, hi = ax[4].get_ylim(); ax[4].set_ylim(lo, hi + 0.4 * (hi - lo))  # room for the legend
+        ROOM.append((ax[4], 0.35))
         ax[4].set_ylabel("Water temp. (°C)")
         ax[4].legend(fontsize=6.5, loc="upper left", ncol=2)
         ax[4].set_title("(e) Daily water temperature at the gauge, stream-case reruns of the added-data trial "
@@ -260,12 +271,13 @@ def main():
             ax[5].plot(doy(t).index, doy(t).values, color=c, lw=0.8, ls=":")  # over all days, the gauge's gaps too
         ax[5].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
         ax[5].set_xlim(1, 365)
-        lo, hi = ax[5].get_ylim(); ax[5].set_ylim(lo, hi + (0.7 if len(temps) > 3 else 0.3) * (hi - lo))
+        ROOM.append((ax[5], 0.62 if len(temps) > 3 else 0.35))
         ax[5].set_ylabel("Water temp. (°C)")
         ax[5].legend(fontsize=6.5, loc="upper left", ncol=3 if len(temps) > 3 else 2, columnspacing=1)
         ax[5].set_title(f"(f) Mean annual cycle of water temperature, {to.index.min():%Y}" + (f"–{to.index.max():%Y}" if to.index.max().year > to.index.min().year else "") + ": on gauged days (solid), "
                         "over all days (dotted)", loc="left", fontsize=10)
     fig.tight_layout()
+    room(fig)
     fig.savefig(pdf)
     print(f"wrote {pdf}")
 
