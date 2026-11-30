@@ -434,6 +434,22 @@ accumulate = true
 balance    = "annual"
 metric     = "rmse"
 ''')
+        for g, gru in (case_spec(case).get("wgms_gru") or {}).items():  # WGMS on another GRU's glacier, its own file
+            lines.append(f'''
+
+[[calibration.target]]
+
+name       = "wgms_amce_{g}"
+variable   = "basin__GlacierMassChange"
+spatial_unit = "gru"
+spatial_id   = {gru}
+obs_path   = "{obs}"
+obs_file   = "{c["wgms_amce"].replace(".nc", f"_{g}.nc")}"
+vname_obs  = "mb_obs"
+accumulate = true
+balance    = "annual"
+metric     = "rmse"
+''')
     if "mass_balance" in targets:
         lines.append(f'''
 

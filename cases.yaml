@@ -163,7 +163,7 @@ lemon_general_grus:  # lemon_general in the 3 GRUs of lemon_grus (domains/lemon_
   targets: [discharge, wgms_amce]
   glacier_k: length
   balance_gru: 3                                # Lemon Creek Glacier, whose WGMS series is scored
-  geodetic: {"01506": [1, 1], "01105": [2, 1]}  # Hugonnet et al. (global): Thomas Glacier (G1) and Ptarmigan (G2)
+  wgms_gru: {"01506": 1, "01105": 2}            # WGMS's annual balances of Thomas Glacier (G1) and Ptarmigan (G2), scored with Lemon Creek Glacier's; they carry Hugonnet's trend
   upland_soil: {class: sandy loam, sand: 0.55}
 
 lemon_added:  # ends 2026-07 until NCAR or the CDS has Aug-Sep 2026
@@ -196,6 +196,7 @@ lemon_grus:  # replaces lemon_added, in 3 GRUs (Thomas Glacier and lakes, Ptarmi
   balance_gru: 3                                # the stakes' glacier
   mb_file: lemoncreek_mass_balance_seasonal_2006.nc   # the balances that start inside the run
   geodetic: {"01506": [1, 1], "01105": [2, 1]}  # Hugonnet et al.: Thomas Glacier (G1) and Ptarmigan (G2); the stakes score Lemon Creek Glacier (G3)
+  wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), when a rerun scores wgms_amce
   gru_snow: [1, 2]                              # glacier snowfall multipliers searched; G3's is the stakes'
   albedo_gru: [1, 2, 3]                         # with --search domain_gru
   upland_soil: {class: sandy loam, sand: 0.55}
@@ -217,6 +218,7 @@ lemon_grus_snow:  # as lemon_grus; replaces lemon_added, in 3 GRUs (Thomas Glaci
   balance_gru: 3                                # the stakes' glacier
   mb_file: lemoncreek_mass_balance_seasonal_2006.nc   # the balances that start inside the run
   geodetic: {"01506": [1, 1], "01105": [2, 1]}  # Hugonnet et al.: Thomas Glacier (G1) and Ptarmigan (G2); the stakes score Lemon Creek Glacier (G3)
+  wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), when a rerun scores wgms_amce
   gru_snow: [1, 2]                              # glacier snowfall multipliers searched; G3's is the stakes'
   albedo_gru: [1, 2, 3]                         # with --search domain_gru
   upland_soil: {class: sandy loam, sand: 0.55}
@@ -386,6 +388,7 @@ lemon_stream_grus:
   balance_gru: 3
   mb_file: lemoncreek_mass_balance_seasonal_2006.nc
   geodetic: {"01506": [1, 1], "01105": [2, 1]}  # Hugonnet et al.: Thomas Glacier (G1) and Ptarmigan (G2); the stakes score Lemon Creek Glacier (G3)
+  wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), when a rerun scores wgms_amce
   wscale: 0.00221                               # 12.5 m wide at the gauge
   glacier_k: length
   gru_snow: [1, 2]                              # as lemon_grus
