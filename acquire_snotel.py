@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch a SNOTEL station's daily snow water equivalent and write it as a SUMMA calibration observation file.
 
-The source is the NRCS AWDB REST service (no login). SWE is converted from inches to mm. Each value is
+The source is the NRCS AWDB REST service (no login). SWE is converted from inches to kg m-2 (mm). Each value is
 the station's standard-time day, stamped at its end on the UTC clock the forcing is on. It compares
 with SUMMA's scalarSWE at the one HRU the station stands for (a calibration target's spatial_id).
 
@@ -50,7 +50,7 @@ def main():
     ends = [s + dt.timedelta(days=1) for s in starts]
     values = [swe[d] * INCH if swe[d] is not None else np.nan for d in days]
     write_observations(
-        a.output, starts, ends, values, varname="swe_obs", units="mm", long_name="SNOTEL snow water equivalent",
+        a.output, starts, ends, values, varname="swe_obs", units="kg m-2", long_name="SNOTEL snow water equivalent",
         attrs={"title": "SNOTEL snow water equivalent, for SUMMA calibration",
                "source": f"NRCS AWDB {a.station} {meta.get('name', '')}, {meta.get('elevation', '')} ft, "
                          f"{meta.get('latitude', '')}N {meta.get('longitude', '')}E, element WTEQ",
