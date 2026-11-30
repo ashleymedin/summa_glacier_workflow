@@ -288,6 +288,23 @@ slate_stream_lat:
   search_add: {kAnisotropic: [1, 1000, log],    # the lateral conductivity, up to an organic layer's
                snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10]}  # the canopy's snow, sublimated whole with no unloading
 
+slate_stream_canopy:  # slate_stream_lat with the snow seeing the sun: two-stream canopy radiation, and mixed tundra low enough for snow to bury
+  domain: slate_creek
+  dest: runs/slate_stream_canopy
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, canopySrad: noah_mp}
+  canopy_height: {19: [0.5, 0.05]}
+  calibrate: [2005-10-01, 2009-09-30]
+  evaluate: [2009-10-01, 2011-12-31]
+  targets: [discharge, stream_temperature, grace]
+  upland_soil: {class: loam, sand: 0.44}
+  search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10]}
+
 slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezing, for the deep thermal on/off test
   domain: slate_creek
   dest: runs/slate_stream_lat_none

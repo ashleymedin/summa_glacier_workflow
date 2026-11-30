@@ -26,6 +26,7 @@ that differ between the upland soil and the debris are then written into its tri
            take their own parameter values by domain in trialParams.nc
   merge    two domains become one, one GRU each, with their HRUs, glacier grids and forcing side by side
   decisions  choices of modelDecisions.txt that differ from the template's
+  canopy_height  {MODIS class: [top, bottom]} (m) in TBL_MPTABLE.TBL's MODIS block, e.g. a tundra that snow buries
   parent   the non-stream case a stream case is built on: every parameter line of its localParamInfo.txt and
            basinParamInfo.txt replaces the stream case's, which keeps only its own stream, wetland and reach lines
 
@@ -490,12 +491,29 @@ def set_decisions(inputs, decisions):
     open(path, "w").writelines(lines)
 
 
+def set_canopy_height(inputs, heights):
+    """Canopy top and bottom (HVT, HVB, m) of the given MODIS classes in TBL_MPTABLE.TBL's MODIS block."""
+    path = os.path.join(inputs, "TBL_MPTABLE.TBL")
+    lines = open(path).read().split("\n")
+    block = lines.index("&noah_mp_modis_parameters")
+    for key, k in (("HVT", 0), ("HVB", 1)):
+        n = next(i for i in range(block, len(lines)) if re.match(rf"\s*{key}\s*=", lines[i]))
+        head, values = lines[n].split("=", 1)
+        values = values.split(",")
+        for cls, hb in heights.items():
+            values[int(cls) - 1] = f"{float(hb[k]):7.2f}"
+        lines[n] = head + "=" + ",".join(values)
+    open(path, "w").write("\n".join(lines))
+
+
 def build(name, spec, cases_dir):
     """A case's inputs, then the soil parameters that differ by domain type (domain_soil_params.py)."""
     build_inputs(name, spec, cases_dir)
     inputs = os.path.join(os.path.abspath(os.path.join(cases_dir, spec["dest"])), "summa_inputs")
     if "decisions" in spec:
         set_decisions(inputs, spec["decisions"])
+    if "canopy_height" in spec:
+        set_canopy_height(inputs, spec["canopy_height"])
     soil = spec.get("upland_soil")
     subprocess.run([sys.executable, os.path.join(HERE, "domain_soil_params.py"), inputs]
                    + (["--upland", soil["class"], str(soil["sand"])] if soil else []), check=True)
