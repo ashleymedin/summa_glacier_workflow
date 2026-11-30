@@ -7,7 +7,7 @@
         temp:wolverine_stream_delta:stream_b_rerun:b432:"added, lake and delta"
 
 A spec starting with temp: is a rerun of the stream case (case:rerun folder:sample folder suffix:label), whose reach
-temperature at the gauge is drawn in a last row (e) against the gauge's daily water temperature.
+temperature at the gauge is drawn in rows (e), daily against the gauge's water temperature, and (f), its mean annual cycle.
 
 Each trial is the output of runs/rerun_trials.py --aligned, with and without --calibration-years (see trial), so every
 score and every simulated balance is the calibration driver's own (its evaluation group in the timestep file). Rows:
@@ -188,7 +188,7 @@ def main():
     q = series(os.path.join(WORKFLOW, folder, flow), "q_obs")[START:END]
     sims = [(label, *trial(case, name, sample)) for case, name, sample, label in specs]
 
-    rows = 5 if temps else 4
+    rows = 6 if temps else 4
     fig, ax = plt.subplots(rows, 1, figsize=(10, 3.5 * rows), gridspec_kw={"height_ratios": [1.1] + [1] * (rows - 1)})
     held = int(HELD[:4]) + 1
     ax[0].axvspan(held - 0.5, WY_LAST + 0.5, color="0.93", zorder=0)
@@ -206,16 +206,18 @@ def main():
     qo = doy(q)
     ax[1].plot(qo.index, qo.values, color="k", lw=1.5, label="USGS gauge")
     for (label, s, _), c in zip(sims, COLORS):
+        a = s
         s = s.loc[q.dropna().index.intersection(s.index)]
         g = doy(s["Qice"])
         ax[1].fill_between(g.index, 0, g.values, color=c, alpha=0.2, lw=0, label=f"{label}: glacier ice melt")
         ax[1].plot(doy(s["Q"]).index, doy(s["Q"]).values, color=c, lw=1.2, label=label)
+        ax[1].plot(doy(a["Q"]).index, doy(a["Q"]).values, color=c, lw=0.8, ls=":")  # over all days, the gauge's gaps too
     ticks = pd.date_range("2001-01-01", "2001-12-01", freq="MS")
     ax[1].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
-    ax[1].set_xlim(91, 334)
+    ax[1].set_xlim(1, 365)
     ax[1].set_ylabel("Discharge (m$^3$ s$^{-1}$)")
     ax[1].legend(fontsize=8, loc="upper left")
-    ax[1].set_title("(b) Mean annual cycle on gauged days, WY2006–2026", loc="left", fontsize=10)
+    ax[1].set_title("(b) Mean annual cycle, WY2006–2026: on gauged days (solid), over all days (dotted)", loc="left", fontsize=10)
 
     bars(ax[2], sims, "mass_balance", "USGS stakes",
          "(c) Seasonal balances by water year, winter solid and summer hatched (RMSE calibration / held out)",
@@ -229,10 +231,12 @@ def main():
         span = (to.index.min() - pd.Timedelta(days=10), to.index.max() + pd.Timedelta(days=10))
         tl = to.resample("D").mean()  # a missing day breaks the line
         ax[4].plot(tl.index, tl.values, color="k", lw=1.1, label="USGS gauge", zorder=5)
+        cycles = []
         held_t = temp_held(temps[0][0])
         wy_t = int(held_t[:4]) + 1  # its first held-out water year
         for (case, rerun, suffix, label), c in zip(temps, TEMP_COLORS):
             t = reach_temperature(case, rerun, suffix)
+            cycles.append((t[f"{to.index.min().year}-01-01":f"{to.index.max().year}-12-31"], c, label))
             e = (t.reindex(to.index) - to).dropna()
             cal, hold = np.sqrt((e[e.index < held_t] ** 2).mean()), np.sqrt((e[e.index >= held_t] ** 2).mean())
             score = f"RMSE {cal:.2f} / {hold:.2f} K" if len(e[e.index >= held_t]) else f"RMSE {cal:.2f} K"
@@ -245,6 +249,17 @@ def main():
         ax[4].set_title("(e) Daily water temperature at the gauge, stream-case reruns of the added-data trial "
                         + (f"(RMSE WY2016–{wy_t - 2001} / WY{wy_t}–26)" if to.index.max() >= pd.Timestamp(held_t) else
                            f"(RMSE over {to.index.min():%b}–{to.index.max():%b %Y})"), loc="left", fontsize=10)
+        ax[5].plot(doy(to).index, doy(to).values, color="k", lw=1.5, label="USGS gauge", zorder=5)
+        for t, c, label in cycles:
+            on = doy(t.reindex(to.index))
+            ax[5].plot(on.index, on.values, color=c, lw=1.2, label=label, zorder=4 if c == TEMP_COLORS[1] else 3)
+            ax[5].plot(doy(t).index, doy(t).values, color=c, lw=0.8, ls=":")  # over all days, the gauge's gaps too
+        ax[5].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
+        ax[5].set_xlim(1, 365)
+        ax[5].set_ylabel("Water temperature (°C)")
+        ax[5].legend(fontsize=8, loc="upper left")
+        ax[5].set_title(f"(f) Mean annual cycle of water temperature, {to.index.min():%Y}" + (f"–{to.index.max():%Y}" if to.index.max().year > to.index.min().year else "") + ": on gauged days (solid), "
+                        "over all days (dotted)", loc="left", fontsize=10)
     fig.tight_layout()
     fig.savefig(pdf)
     print(f"wrote {pdf}")
