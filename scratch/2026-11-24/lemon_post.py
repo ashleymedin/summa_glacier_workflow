@@ -17,7 +17,7 @@ import netCDF4 as nc4
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GLACIER = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+GLACIER = os.path.abspath(os.path.join(HERE, "..", ".."))
 RUNS = os.path.join(GLACIER, "runs")
 PY = sys.executable
 
