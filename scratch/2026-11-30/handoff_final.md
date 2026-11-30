@@ -38,9 +38,8 @@ against imagery's 0.03); the settling lake warms JJAS gauge flow 0.35 K.
   rerun on 420 if the paper needs them on the final calibration.
 
 ## Panel layout
-plot_setup_runs.py panels are shorter (1.6 in per row), "held out" moved to the right edge, no repeated "Water year" label,
-extra temperature specs beyond three go in panel (f) only. glacier.tex's wolverine_best/gulkana_best pick this up on their next redraw
-(scratch/2026-11-26/paper1r10/redraw.sh); not redrawn yet.
+plot_setup_runs.py: six-panel (stream) figures use 1.6 in rows, four-panel ones keep 2.1 in; "held out" at the right edge, no repeated
+"Water year" label; temperature specs beyond three go in panel (f) only. glacier.tex's wolverine_best/gulkana_best redrawn 30 Nov.
 
 ## Gulkana KGE
 Not inflated by winter: May–Nov KGE differs from all-months by 0.01–0.03. Optionally quote May–Nov in the paper.
