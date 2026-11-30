@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import netCDF4 as nc4
 
-from calibrate import HERE, calibration_file, config_text, fit12, periods, pin_settings, run_driver, search_of, searched_names
+from calibrate import HERE, calibration_file, case_spec, config_text, fit12, periods, pin_settings, run_driver, search_of, searched_names
 
 OUTPUTS = ["averageRoutedRunoff", "glacierRoutedRunoff", "basin__GlacierMassChange", "basin__GlacierArea",
            "basin__SurfaceRunoff", "basin__AquiferBaseflow", "scalarSWE", "scalarRainfall", "scalarSnowfall",
@@ -111,6 +111,12 @@ def main():
                 .replace("write_Qreach = false", "write_Qreach = true")
             if a.aligned:
                 config = config.replace("write_aligned = false", "write_aligned = true")
+            if a.calibration_years:  # the observation files the search scored, not the held-out ones
+                spec = case_spec(a.case)
+                for k, f in (spec.get("eval_obs") or {}).items():
+                    to = (spec.get("cal_obs") or {}).get(k) or (spec.get("mb_file") if k == "mb" else None)
+                    if to:
+                        config = config.replace(f'"{f}"', f'"{to}"')
             if a.massbal:
                 shutil.copy(a.massbal, os.path.join(pinned, "glacierMassBal.txt"))
                 config = re.sub(r'^(noahmp_table *= *".*")$', r'\1\nglacier_massbal  = "glacierMassBal.txt"', config, flags=re.M)
