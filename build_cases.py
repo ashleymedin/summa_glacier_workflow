@@ -20,7 +20,8 @@ that differ between the upland soil and the debris are then written into its tri
            `outlet_depth` is wetlandMinDepth, its mean depth filled to the outlet (m): [value, lower, upper] to search
            it, one value to fix it. `max_area` (m2) lets its area follow its volume up to that, `shape` is wetlandShape
            (stage as area to that power below the outlet), `mask` (an index of the domain's observations.lake_area
-           boxes) writes the cells it fills once free of ice (wetland_mask.py), `sed_conc` is wetlandSedConc, the
+           boxes) writes the cells it fills once free of ice (wetland_mask.py), or `basin: bed` takes the lake the glacier bed
+           holds below its sill (bed_lake.py: max_area, elevation, outlet_depth, shape and the mask, unless given), `sed_conc` is wetlandSedConc, the
            sediment its inflow carries (m3 of deposit per m3), and `settle_vel` is wetlandSettleVel, how fast it settles (m s-1)
   delta    a second wetland in the lake's HRU, the braided delta above it (area, elevation, and the wetland keys above plus
            flat_area, storage_k and fetch): it takes the glacier runoff and drains to the lake once the lake is open; the two
@@ -37,6 +38,7 @@ that differ between the upland soil and the debris are then written into its tri
 import argparse
 import csv
 import glob
+import json
 import os
 import re
 import shutil
@@ -420,6 +422,12 @@ def wetland_domain(inputs, wetland, domain):
     else:
         ix = int(np.where(land, elev, np.inf).argmin())
     cold = os.path.join(inputs, "coldState.nc")
+    yaml_path = os.path.join(HERE, "domains", f"{domain}.yaml")
+    if wetland.get("basin") == "bed":  # the lake the glacier bed holds below its sill (bed_lake.py); keys given in cases.yaml win
+        out = subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path, "--json"],
+                             check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
+        wetland = {**json.loads(out), **wetland}
+        print(f"wetland from the bed: {out}")
     args = [f"--{k}={wetland[k]}" for k in ("depth", "temp") if k in wetland]
     max_area = float(wetland.get("max_area", 0))
     if max_area > 0:
@@ -442,7 +450,10 @@ def wetland_domain(inputs, wetland, domain):
     if "settle_vel" in wetland:
         set_param_line(params, "wetlandSettleVel", wetland["settle_vel"], 0.0, 1.0)
     set_param_line(params, "wetlandPoolCooling", wetland.get("pool_cooling", 0.0), 0.0, 10.0)  # K; listed so a rerun can --set it
-    if "mask" in wetland:
+    if wetland.get("basin") == "bed":
+        subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path,
+                        "--write", "--hru", str(int(ids[ix]))], check=True)
+    elif "mask" in wetland:
         if max_area <= 0:
             raise SystemExit("wetland: a mask needs max_area")
         subprocess.run([sys.executable, os.path.join(HERE, "wetland_mask.py"), os.path.join(inputs, "attributes.nc"),

@@ -354,6 +354,24 @@ wolverine_stream_delta:
   evaluate: [2022-10-01, 2026-09-30]
   targets: [discharge, mass_balance, stream_temperature]
 
+# the general setup's stream case: its own NHD path (2158 m) growing as its glacier leaves it, and the lake the Millan bed holds
+# below its sill on that path (bed_lake.py; carved with Copernicus GLO-30, as a 64 m grid does not resolve the gorge)
+wolverine_general_stream:
+  domain: wolverine_general
+  dest: runs/wolverine_general_stream
+  parent: wolverine_general
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: raw
+  copy_forcing: false
+  stream: {length: 2158, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  wetland: {area: 0, basin: bed, sed_conc: 7.5e-4, settle_vel: 1.0e-5, fetch: 200}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy}
+  calibrate: [2005-10-01, 2022-09-30]
+  evaluate: [2022-10-01, 2026-09-30]
+  targets: [discharge, wgms_amce, stream_temperature]
+
 # Lemon Creek's reach, ice front to gauge through the lake chain: the NHD path (nhd_reach.py, 4657 m), slope and mean elevation its fall on
 # the bed DEM, width the median of the gauge's 244 measurements at USGS 15052000 (12.5 m). The three lakes are one
 # wetland of fixed area (0.15 km2 in late-summer 2025; open water since before the start, so no mask), in the 600-1000 m HRU that holds the
