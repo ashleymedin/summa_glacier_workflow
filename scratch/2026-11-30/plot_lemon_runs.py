@@ -110,6 +110,7 @@ def main():
         run = [(x, c) for x, c in zip(three, cases) if x[2][f"wgms_amce_{rgi}"].sim.notna().any()]  # a trial not yet rerun on wgms_gru: left out
         P.bars(ax[4 + k], [x for x, _ in run], f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE WY2006–15 / WY2016–26)", cases=[c for _, c in run])
     fig.tight_layout()
+    P.room(fig)
     fig.savefig(pdf)
     P.HELD = "2022-10-01"
     for (label, s, dmc, ev) in sims:
