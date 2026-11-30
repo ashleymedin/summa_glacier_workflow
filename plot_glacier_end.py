@@ -52,18 +52,22 @@ def model_end(c, run):
     if not os.path.exists(os.path.join(inputs, "attributes.nc")):
         inputs = os.path.join(os.path.dirname(os.path.dirname(run)), "summa_inputs")
     with nc4.Dataset(os.path.join(inputs, "attributes.nc")) as d:
-        bed = np.asarray(d["bed_elev"][:, :, :, 0], float)
-        ids = np.asarray(d["gridId"][:, 0]).astype(int)
-        nx, ny = np.asarray(d["nx"][:, 0]).astype(int), np.asarray(d["ny"][:, 0]).astype(int)
+        bed = np.asarray(d["bed_elev"][:], float)
+        ids, nx, ny = (np.asarray(d[v][:]).astype(int) for v in ("gridId", "nx", "ny"))
     with nc4.Dataset(os.path.join(inputs, "coldState.nc")) as d:
-        S0 = np.asarray(d["surface_elev"][:, :, :, 0], float)
-    S, D, years = yearly(sorted(glob.glob(os.path.join(run, "output", "*sample*_annual.nc"))))
+        S0 = np.asarray(d["surface_elev"][:], float)
+    paths = sorted(glob.glob(os.path.join(run, "output", "*sample*_annual.nc")))
+    _, _, years = yearly(paths)
+    with nc4.Dataset(paths[-1]) as d:  # the last year's end, every GRU
+        S, D = (np.asarray(d[v][-1], float) for v in ("surface_elev", "debris_thick"))
     tf, _ = grid_transforms(c["project_dir"], c["domain"], c["utm_epsg"])
     grids = []
-    for g in range(len(ids)):
-        ice = (S[-1, :ny[g], :nx[g], g] - bed[:ny[g], :nx[g], g]) > THICK4AREA
-        ice0 = (S0[:ny[g], :nx[g], g] - bed[:ny[g], :nx[g], g]) > THICK4AREA
-        grids.append((tf[int(ids[g])], ice, ice & (D[-1, :ny[g], :nx[g], g] >= MIN_DEBRIS), ice0))
+    for u in range(ids.shape[1]):  # each GRU's glacier grids
+        for g in np.flatnonzero(ids[:, u] > 0):
+            n, m = ny[g, u], nx[g, u]
+            ice = (S[:n, :m, g, u] - bed[:n, :m, g, u]) > THICK4AREA
+            ice0 = (S0[:n, :m, g, u] - bed[:n, :m, g, u]) > THICK4AREA
+            grids.append((tf[int(ids[g, u])], ice, ice & (D[:n, :m, g, u] >= MIN_DEBRIS), ice0))
     return int(years[-1]), grids
 
 
