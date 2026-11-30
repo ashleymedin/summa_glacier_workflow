@@ -381,8 +381,7 @@ metric    = "rmse"
 
 name           = "grace_tws"
 variable       = "basin__StorageChange"
-spatial_unit   = "gru"
-spatial_id     = 1
+spatial_unit   = "domain"
 obs_path       = "{obs}"
 obs_file       = "{c["grace"]}"
 vname_obs      = "tws_obs"
