@@ -190,7 +190,8 @@ CASES = {  # domain, observation files and gauge of each run
               "mb": "lemoncreek_mass_balance_seasonal.nc", "temp": "USGS_15052000_daily_temperature.nc",
               "grace": "lemoncreek_grace_tws.nc", "wgms_amce": "lemoncreek_wgms_amce.nc"},
     "slate": {"obs": "data/domain_SlateCreek/observations/calibration", "flow": "USGS_15564879_daily_flow.nc",
-              "temp": "USGS_15564879_daily_temperature.nc", "grace": "slatecreek_grace_tws.nc"},
+              "temp": "USGS_15564879_daily_temperature.nc", "grace": "slatecreek_grace_tws.nc",
+              "snotel": ("snotel_958_swe.nc", 7), "modis_sca": "slatecreek_modis_sca.nc"},
 }
 
 
@@ -390,6 +391,33 @@ baseline_start = "{base}"
 baseline_end   = "{base + datetime.timedelta(days=364)}"
 metric         = "rmse"
 ''')
+    if "snotel_swe" in targets:  # added data: a station's SWE at the HRU it stands for
+        lines.append(f'''
+
+[[calibration.target]]
+
+name         = "snotel_swe"
+variable     = "scalarSWE"
+spatial_unit = "hru"
+spatial_id   = {c["snotel"][1]}
+obs_path     = "{obs}"
+obs_file     = "{c["snotel"][0]}"
+vname_obs    = "swe_obs"
+metric       = "kge"
+''')
+    if "modis_sca" in targets:  # general: MODIS snow-covered fraction of the whole basin
+        lines.append(f'''
+
+[[calibration.target]]
+
+name         = "modis_sca"
+variable     = "scalarGroundSnowFraction"
+spatial_unit = "domain"
+obs_path     = "{obs}"
+obs_file     = "{c["modis_sca"]}"
+vname_obs    = "sca_obs"
+metric       = "rmse"
+''')
     if "wgms_amce" in targets:
         lines.append(f'''
 
@@ -532,6 +560,7 @@ def main():
     p.add_argument("--pin-trial", metavar="NAME:SAMPLE",
                    help="calibrate: hold every searched parameter but the stream ones (STREAM_ONLY) at that trial of "
                         "<case>/<NAME>, e.g. calibration_5b:412")
+    p.add_argument("--targets", nargs="+", help="targets in place of the case's, e.g. discharge stream_temperature modis_sca")
     a = p.parse_args()
     run_dir = os.path.join(HERE, a.case)
     settings = os.path.join(run_dir, "summa_inputs")
@@ -554,7 +583,7 @@ def main():
             print(f"pinned {len(pinned)} parameters at {a.pin_trial}; searching {', '.join(free)}", flush=True)
         config = config_text(a.case, run_dir, settings, work, cal0, cal1, a.score_start or cal0, cal1,
                              "nsga2", a.population * a.generations, a.population, temperature=a.search == "stream" or no_ice_temp(a.case),
-                             search=search, pinned=pinned, seed=a.seed, geodetic_base=cal0)
+                             search=search, pinned=pinned, targets=a.targets, seed=a.seed, geodetic_base=cal0)
         run_driver(work, config, settings, a.ranks)
         print(f"calibration written to {calibration_file(work)}")
         return
@@ -574,7 +603,7 @@ def main():
         with NETCDF:
             pin_settings(settings, pinned, values[i])
             config = config_text(a.case, run_dir, pinned, work, cal0, ev1, ev0, ev1,
-                                 "dds", 1, 1, temperature=True, search=search, pinned=values[i])
+                                 "dds", 1, 1, temperature=True, search=search, pinned=values[i], targets=a.targets)
         run_driver(work, config, pinned, a.ranks)
         with NETCDF, nc4.Dataset(calibration_file(work)) as d:
             ev = np.ma.filled(d["objective"][0].astype(float), np.nan)
