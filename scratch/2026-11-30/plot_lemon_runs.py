@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Lemon Creek's balanced trials against the gauge, the stakes, WGMS and Hugonnet, as plot_setup_runs.py draws Wolverine and Gulkana,
 for its three GRUs: discharge is the sum of the GRUs' routed runoff (no mizuRoute), the stakes and WGMS score Lemon Creek Glacier (G3),
-and a fifth row draws the cumulative mass change of Thomas (G1) and Ptarmigan (G2) Glaciers since 1 October 2005 against Hugonnet et al.
+and two more rows draw the annual mass change of Thomas (G1) and Ptarmigan (G2) Glaciers against Hugonnet et al., as the driver scores them:
+water-year means of the cumulative change, departures from WY2006's.
 
     plot_lemon_runs.py <out.pdf> <case>:<name>:<sample>:<label> [...]
 
@@ -60,9 +61,35 @@ def trial(case, name, sample):
     return daily, dmc, ev
 
 
+def wy_mean(c):
+    """Water-year means of a daily cumulative series, by water year."""
+    c = c["2005-10-01":"2019-09-30"]
+    return c.groupby(c.index.year + (c.index.month >= 10)).mean()
+
+
 def hugonnet(g):
+    """Hugonnet's water-year means of the cumulative change since 2000 (mm w.e.), by water year."""
     s = P.series(os.path.join(OBS, f"lemoncreek_hugonnet_{g}.nc"), "mb_obs")
-    return pd.concat([pd.Series([0.0], index=[pd.Timestamp("2005-10-01")]), s])  # departures from 1 October 2005
+    return pd.Series(s.values, index=s.index.year)  # stamped at the end of their water year
+
+
+def geodetic(ax, sims, g, rgi, title):
+    """Annual change of the water-year means, observed black and each trial beside it, with each trial's WY2006-19 rate and
+    the RMSE of its departures from WY2006, the driver's score."""
+    o = hugonnet(rgi)
+    w = 0.8 / (len(sims) + 1)
+    rate = lambda x: (x.iloc[-1] - x.iloc[0]) / (len(x) - 1)  # noqa: E731
+    ax.bar(o.index[1:] - 0.4 + w / 2, o.diff().values[1:], w, color="k", label=f"Hugonnet et al.: {rate(o):.0f} mm yr$^{{-1}}$")
+    for k, ((label, _, dmc, _), c) in enumerate(zip(sims, P.COLORS), start=1):
+        m = wy_mean(dmc[g].cumsum())
+        e = np.sqrt((((m - m.iloc[0]) - (o - o.iloc[0])).dropna() ** 2).mean())
+        ax.bar(m.index[1:] - 0.4 + w / 2 + k * w, m.diff().values[1:], w, color=c, label=f"{label}: {rate(m):.0f} mm yr$^{{-1}}$, RMSE {e:.0f} mm")
+    ax.axhline(0, color="k", lw=0.6)
+    P.wy_axis(ax)
+    lo, hi = ax.get_ylim(); ax.set_ylim(lo, hi + 0.4 * (hi - lo))
+    ax.legend(fontsize=8, loc="upper center", ncol=len(sims) + 1, framealpha=0.9)
+    ax.set_ylabel("Change (mm w.e.)")
+    ax.set_title(title, loc="left", fontsize=10)
 
 
 def main():
@@ -70,7 +97,7 @@ def main():
     q = P.series(os.path.join(OBS, "USGS_15052000_daily_flow.nc"), "q_obs")[P.START:P.END]
     sims = [(label, *trial(case, name, sample)) for case, name, sample, label in specs]
     cases = [x[0] for x in specs]
-    fig, ax = plt.subplots(5, 1, figsize=(10, 2.3 * 5), gridspec_kw={"height_ratios": [1.1, 1, 1, 1, 1]})
+    fig, ax = plt.subplots(6, 1, figsize=(10, 2.3 * 6), gridspec_kw={"height_ratios": [1.1, 1, 1, 1, 1, 1]})
     held = int(P.HELD[:4]) + 1
 
     ax[0].axvspan(held - 0.5, P.WY_LAST + 0.5, color="0.93", zorder=0)
@@ -103,23 +130,12 @@ def main():
     P.HELD = "2022-10-01"  # the stakes are calibrated through WY2022
     P.bars(ax[2], three, "mass_balance", "USGS stakes",
            "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE WY2006–22 / WY2023–26)", seasonal=True, cases=cases)
+    ax[2].text(2022.0, -250, "not scored", rotation=90, fontsize=6, color="#1b6ca8", ha="center", va="top")  # the summer 2022 survey ends after the calibration years and before the held-out file
     P.HELD = "2015-10-01"
     P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE WY2006–15 / WY2016–26)", cases=cases)
 
     for k, (g, (rgi, name)) in enumerate(HUG.items()):
-        o = hugonnet(rgi)
-        ax[4].plot(P.wyx(o.index), o.values / 1000, "o", color="k", ms=3, label="Hugonnet et al." if k == 0 else None, zorder=5)
-        ax[4].plot(P.wyx(o.index), o.values / 1000, color="k", lw=0.8, ls="-" if k == 0 else "--")
-        for (label, _, dmc, _), c in zip(sims, P.COLORS):
-            m = dmc[g][P.START:P.END].cumsum() / 1000
-            ax[4].plot(P.wyx(m.index), m.values, color=c, lw=1.1, ls="-" if k == 0 else "--", label=f"{label}, {name}")
-    ax[4].plot([], [], color="k", lw=0.8, ls="-", label="Thomas (G1), solid")
-    ax[4].plot([], [], color="k", lw=0.8, ls="--", label="Ptarmigan (G2), dashed")
-    ax[4].axhline(0, color="k", lw=0.5)
-    P.wy_axis(ax[4])
-    ax[4].set_ylabel("Mass change (m w.e.)")
-    ax[4].legend(fontsize=7, loc="lower left", ncol=3)
-    ax[4].set_title("(e) Thomas and Ptarmigan Glaciers, cumulative mass change from WY2006 (Hugonnet to 2019, a calibration target)", loc="left", fontsize=10)
+        geodetic(ax[4 + k], sims, g, rgi, f"({'ef'[k]}) {name.split()[0]} Glacier (G{g}), annual change of the water-year mean mass, WY2007–19 (Hugonnet, a target of both)")
     fig.tight_layout()
     fig.savefig(pdf)
     P.HELD = "2022-10-01"
@@ -128,7 +144,7 @@ def main():
         print(label, "stakes split at WY2023", {t: tuple(round(x, 3) for x in P.split(ev[t], P.kge if t == "discharge" else P.rmse)) for t in ev},
               "volume", round(on.Q.sum() / q.loc[on.index].sum(), 3), "ice melt share Jun-Aug",
               round(on.Qice[on.index.month.isin([6, 7, 8])].sum() / on.Q[on.index.month.isin([6, 7, 8])].sum(), 3),
-              {g: round(dmc[g]["2005-10-01":"2019-09-30"].sum() / 14, 0) for g in dmc}, "mm/yr WY2006-19")
+              {g: round((lambda m: (m.iloc[-1] - m.iloc[0]) / (len(m) - 1))(wy_mean(dmc[g].cumsum())), 0) for g in dmc}, "mm/yr WY2006-19 means")
     print("wrote", pdf)
 
 
