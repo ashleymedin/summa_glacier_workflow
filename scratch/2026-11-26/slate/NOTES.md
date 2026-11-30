@@ -152,6 +152,16 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
 
 ## Cheap search with GRACE and the canopy snow (`cheap_snow.sh`)
 - Targets: discharge, water temperature, GRACE TWS (domain mean, calibrate.py 95996bb). Search adds snowUnloadingCoeff (0–1.5e-6 s-1) and refInterceptCapSnow (1–10).
+- Front (36 trials): KGE 0.33–0.59 cal / 0.13–0.35 held out; T 2.41–3.14 K; GRACE RMSE 18–42 mm. Against cheap_perched the best KGE rises 0.52→0.59 (held out 0.33→0.35) at the same T.
+- Every front trial turns unloading on (snowUnloadingCoeff 0.7–1.2e-6 s-1, refInterceptCapSnow 5–10).
+- **GRACE fights discharge through frozenPrecipMultip** (r = 0.97 with GRACE RMSE, 0.87 with KGE): more snow helps KGE and T, and hurts GRACE.
+- Reruns (`rerun_snow.sh`, `snow_check.py`) of 95 (best KGE, multiplier 1.39) and 79 (best GRACE, 0.82), WY2006–11:
+  - 95: canopy sublimation 21–29% of Oct–Mar snowfall; peak SWE 71–231 mm against SNOTEL 64–262 (80–110%); depth 75% of SNOTEL. 79 holds half the SNOTEL SWE.
+  - Melt-out still 12–28 d late (95) and 8–26 d (79), so the late melt is not the amount of snow.
+  - Soil at 5–50 cm Dec–Mar: 95 -9 to -13 °C, 79 -12 to -16 °C, SNOTEL -1.6 to +0.6. Proper snow helps only ~3 K.
+    - Under 31 cm of snow (Jan 2009) the top soil holds 0.08 liquid + 0.17 ice; it drains to ~0.21 by September, so there's little latent heat for a zero curtain. SNOTEL's 50 cm is still +0.6 °C in December.
+  - Domain storage seasonal amplitude (monthly means): 95 141 mm (peak May, trough Aug), 79 66 mm; GRACE 61 mm (peak May–Jun, trough Oct).
+  - So GRACE's amplitude wants half the SNOTEL snow. The mascon cell (~300 km) averages the lower-snow Yukon Flats and damps the cycle; its timing (later trough) is the more usable part.
 
 ## Wolverine winter water temperature
 - USGS 15236900 records water temperature only from late April to November (no winter instantaneous values either).
