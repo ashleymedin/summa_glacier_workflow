@@ -218,3 +218,4 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
   - Was mean 23 d on the template. Doubling the snow moves melt-out only ~5 d, so timing is energy and amount is nearly free of it.
   - What's left is the early years: MODIS Apr 29 (2007) and May 3 (2010), model May 16-23 in every trial. The model's melt-out spans 2 weeks over 6 years, MODIS's 4. Suspects: spring air bias (~0.5-1.5 K cold vs SNOTEL), forest HRU 7 still shaded (class 1 LAI 4-5), MODIS under-seeing snow under forest.
   - Snow-on: model up to 26 d early in some autumns (2007, 2008).
+- read_force: slate_stream_lat, _lat_none and _canopy (untracked, so d1e8240 missed them) ran readPerStep; set to readFullSeries 1 Dec. Trial 95 rerun is bit-identical (SWE max diff 0), so every result above stands.
