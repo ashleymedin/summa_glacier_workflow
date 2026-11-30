@@ -19,7 +19,7 @@ NOTE_33 = ("! (33) choice of deep thermal state below the soil column\n"
 NOTE_35 = ("! -----------------------------------------------------------------------------------------------\n"
            "! (35) temperature of the groundwater reaching the channel\n"
            "! soilBase    ! the deepest soil layer that carries water, floored at freezing (default)\n"
-           "! aquiferTemp ! a well-mixed temperature carried by the aquifer, recharged at the drainage temperature\n"
+           "! aquiferTemp ! a well-mixed temperature carried by the aquifer, recharged at the soil-base temperature\n"
            "! airTemp     ! groundwater temperature scaled from the air temperature, Wade et al. (2024)\n")
 
 
