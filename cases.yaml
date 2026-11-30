@@ -163,7 +163,7 @@ lemon_general_grus:  # lemon_general in the 3 GRUs of lemon_grus (domains/lemon_
   targets: [discharge, wgms_amce]
   glacier_k: length
   balance_gru: 3                                # Lemon Creek Glacier, whose WGMS series is scored
-  wgms_gru: {"01506": 1, "01105": 2}            # WGMS's annual balances of Thomas Glacier (G1) and Ptarmigan (G2), scored with Lemon Creek Glacier's; they carry Hugonnet's trend
+  wgms_gru: {"01506": 1, "01105": 2}            # WGMS's annual balances of Thomas Glacier (G1) and Ptarmigan (G2), as of Lemon Creek Glacier (G3)
   upland_soil: {class: sandy loam, sand: 0.55}
 
 lemon_added:  # ends 2026-07 until NCAR or the CDS has Aug-Sep 2026
