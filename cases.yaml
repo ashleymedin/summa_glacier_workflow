@@ -283,9 +283,10 @@ slate_stream_lat:
   decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
-  targets: [discharge, stream_temperature]
+  targets: [discharge, stream_temperature, grace]
   upland_soil: {class: loam, sand: 0.44}
-  search_add: {kAnisotropic: [1, 1000, log]}    # the lateral conductivity, up to an organic layer's
+  search_add: {kAnisotropic: [1, 1000, log],    # the lateral conductivity, up to an organic layer's
+               snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10]}  # the canopy's snow, sublimated whole with no unloading
 
 slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezing, for the deep thermal on/off test
   domain: slate_creek

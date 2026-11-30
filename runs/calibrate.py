@@ -127,7 +127,7 @@ def periods(case):
 def no_ice_temp(case):
     """A case with the water temperature and no glacier target: every search scores the temperature on it."""
     targets = case_spec(case).get("targets", [])
-    return "stream_temperature" in targets and not {"mass_balance", "wgms_amce", "grace"} & set(targets)
+    return "stream_temperature" in targets and not {"mass_balance", "wgms_amce"} & set(targets)
 
 
 def search_for(case, name):
