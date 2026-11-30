@@ -137,3 +137,22 @@ Each option runs on its own spun-up inputs.
   - The perched build includes entry 97 (e856ed0a): bedrockLyrs groundwater now leaves at the deepest soil layer, not the bedrock base, so there the bedrock acts only by conduction. The summa_r10 bigBuckt test still had the base rule.
   - Soil lateral flow carries each layer's own temperature to the channel (run_oneGRU.f90, mLayerColumnOutflow), so the perched flow brings the thawed soil's heat.
   - deepTherml was switched for all HRUs, the stream HRU included.
+
+## Coldfoot SNOTEL (958, 326 m, 1 km from the gauge area) against HRU 7 (435 m, evergreen needleleaf)
+Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB REST: SWE, depth, precipitation, air, soil at 5/20/50 cm). Scripts: `snotel_compare.py`, `snow_depth.py`, `snow_budget.py`, `snowflux.py`.
+- **Air:** the forcing at HRU 7 is 1.1–1.5 K under the SNOTEL in Mar–May; about 0.7 K of that is the 110 m of height.
+- **Precipitation:** Oct–Mar snowfall at defaults (77–182 mm) matches the SNOTEL gauge's precipitation (69–206 mm), and the SNOTEL keeps nearly all of it as Apr 1 SWE.
+- **Snow:** the model's HRU 7 holds 3–20 cm of snow at defaults against 19–63 cm, and Apr 1 SWE 15–88 mm against 58–229. Density is right (165–250 kg/m³).
+- **Where the snow goes:** trial 89 (`snowflux.sh`) loses 69–115 mm of each winter's snowfall (45–52%) to canopy sublimation at HRU 7, with 0–3 mm unloaded.
+  - Even the barren HRUs 8 and 9 lose 37–54 mm (about 20%).
+  - The cause is snowUnloadingCoeff = 0 (template default). Temperature unloading needs -3 °C, rare in a Coldfoot winter, and wind unloading needs canopy wind.
+- **Soil:** at 5–50 cm the model is -15 to -17 °C Dec–Mar and -9 °C in April; the SNOTEL soil is -1.6 to +0.6 °C. Thin snow gives no insulation.
+  - The melt is 12–27 days late at HRU 7 with less SWE than the SNOTEL, plausibly because of the cold content of that ground and the colder spring air.
+- So the late melt, deep cold ground and dry summer may all trace back to too little snow insulation. SNOTEL is in a clearing, so some forest loss is real (boreal interception sublimation is commonly 13–45% of snowfall).
+
+## Cheap search with GRACE and the canopy snow (`cheap_snow.sh`)
+- Targets: discharge, water temperature, GRACE TWS (domain mean, calibrate.py 95996bb). Search adds snowUnloadingCoeff (0–1.5e-6 s-1) and refInterceptCapSnow (1–10).
+
+## Wolverine winter water temperature
+- USGS 15236900 records water temperature only from late April to November (no winter instantaneous values either).
+- Lemon Creek (maritime, glacierized, USGS 15052000, 2018–2026): Dec–Mar mean 0.4–0.75 °C, 90th percentile 0.9–1.8, 10th 0. That is nearer airTempGW's or entry 97's winter (0.3–1.4 °C) than the old bedrock-base rule's flat 1.8–1.9 °C.
