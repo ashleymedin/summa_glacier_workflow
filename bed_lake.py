@@ -69,60 +69,74 @@ def main():
     c = load_config(a.domain)
     dems = a.dem or sorted(glob.glob(os.path.join(HERE, "data", "external", "Copernicus_GLO30", "*.tif")))
     tr, crs = grid_transforms(c["project_dir"], c["domain"], c["utm_epsg"])
-    path = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
-    xy = np.array([path.interpolate(s).coords[0] for s in np.arange(0.0, path.length, a.step)])
-    lon, lat = Transformer.from_crs(crs, 4326, always_xy=True).transform(xy[:, 0], xy[:, 1])
-    zpath = sample(dems, np.asarray(lon), np.asarray(lat))
+    if c.get("grus"):  # one reach per GRU (add_stream_grus.py)
+        from add_stream_grus import gru_line
+        c["utm_crs"] = crs
+        paths = [(f"GRU {k} reach", gru_line(c, k)) for k in range(1, len(c["grus"]) + 1)]
+    else:
+        paths = [("reach", gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0])]
 
     with nc4.Dataset(a.attributes, "a" if a.write else "r") as at:
-        best = None
-        for u in range(at.dimensions["gru"].size):
-            for g in range(at.dimensions["grid"].size):
-                gid, ny, nx = int(at["gridId"][g, u]), int(at["ny"][g, u]), int(at["nx"][g, u])
-                if gid <= 0:
-                    continue
-                bed = np.ma.filled(at["bed_elev"][:ny, :nx, g, u].astype(float), np.nan)
-                col, row = (~tr[gid]) * (xy[:, 0], xy[:, 1])
-                i, j = np.floor(col).astype(int), np.floor(row).astype(int)
-                on = (i >= 0) & (i < nx) & (j >= 0) & (j < ny) & np.isfinite(zpath)
-                if not on.any():
-                    continue
-                valid = np.isfinite(bed)
-                carved = np.where(valid, bed, -1e4)  # off the grid drains
-                np.minimum.at(carved, (j[on], i[on]), zpath[on])
-                seed = carved.copy()
-                seed[1:-1, 1:-1] = carved.max()
-                seed[~valid] = carved[~valid]
-                filled = reconstruction(seed, carved, method="erosion")
-                depth = np.where(valid, filled - carved, 0.0)
-                basins, _ = label(depth >= a.min_depth)
-                for k in np.unique(basins[j[on], i[on]]):
-                    if k == 0:
-                        continue
-                    cells = basins == k
-                    volume = depth[cells].sum()
-                    if best is None or volume > best[0]:
-                        best = (volume, g, u, cells, filled[cells].max(), bed, depth, abs(tr[gid].a * tr[gid].e))
-        if best is None:
-            raise SystemExit("no closed basin on the reach path")
-        _, g, u, cells, sill, bed, depth, cell = best
-        if a.hru is not None:
-            cells = cells & (np.ma.filled(at["cell2hruId"][:cells.shape[0], :cells.shape[1], g, u], -1) == a.hru)
-        area = cells.sum() * cell
-        mean_depth = float(depth[cells].mean())
-        shape = shape_exponent(bed, cells, sill)
-        if a.json:
-            print(json.dumps({"max_area": round(float(area)), "elevation": round(float(sill), 1), "outlet_depth": round(mean_depth, 2), "shape": round(shape, 2)}))
-        else:
-            print(f"basin: {cells.sum()} cells, max_area {area:.0f} m2, elevation (sill) {sill:.1f} m, outlet_depth (mean) {mean_depth:.2f} m, "
-                  f"deepest {depth[cells].max():.1f} m, volume {mean_depth * area / 1e6:.3f} hm3, shape {shape:.2f}")
+        mask = np.zeros(at["bed_elev"].shape)
+        for name, path in paths:
+            xy = np.array([path.interpolate(s).coords[0] for s in np.arange(0.0, path.length, a.step)])
+            lon, lat = Transformer.from_crs(crs, 4326, always_xy=True).transform(xy[:, 0], xy[:, 1])
+            best = find_basin(at, tr, xy, sample(dems, np.asarray(lon), np.asarray(lat)), a.min_depth)
+            if best is None:
+                print(f"{name}: no closed basin")
+                continue
+            _, g, u, cells, sill, bed, depth, cell = best
+            if a.hru is not None:
+                cells = cells & (np.ma.filled(at["cell2hruId"][:cells.shape[0], :cells.shape[1], g, u], -1) == a.hru)
+            area = cells.sum() * cell
+            mean_depth = float(depth[cells].mean())
+            shape = shape_exponent(bed, cells, sill)
+            if a.json:
+                print(json.dumps({"max_area": round(float(area)), "elevation": round(float(sill), 1), "outlet_depth": round(mean_depth, 2), "shape": round(shape, 2)}))
+            else:
+                print(f"{name}: {cells.sum()} cells, max_area {area:.0f} m2, elevation (sill) {sill:.1f} m, outlet_depth (mean) {mean_depth:.2f} m, "
+                      f"deepest {depth[cells].max():.1f} m, volume {mean_depth * area / 1e6:.3f} hm3, shape {shape:.2f}")
+            mask[:cells.shape[0], :cells.shape[1], g, u] = np.maximum(mask[:cells.shape[0], :cells.shape[1], g, u], cells)
         if a.write:
+            if not mask.any():
+                raise SystemExit("no closed basin on any reach")
             if "wetlandMask" not in at.variables:
                 at.createVariable("wetlandMask", "f8", at["bed_elev"].dimensions, fill_value=0.0)
                 at["wetlandMask"].long_name = "binary mask of cells a wetland can fill once free of ice"
-            mask = np.zeros(at["bed_elev"].shape)
-            mask[:cells.shape[0], :cells.shape[1], g, u] = cells
             at["wetlandMask"][:] = mask
+
+
+def find_basin(at, tr, xy, zpath, min_depth):
+    """The deepest-by-volume basin a path crosses on any glacier grid: (volume, grid, gru, cells, sill, bed, depth, cell area)."""
+    best = None
+    for u in range(at.dimensions["gru"].size):
+        for g in range(at.dimensions["grid"].size):
+            gid, ny, nx = int(at["gridId"][g, u]), int(at["ny"][g, u]), int(at["nx"][g, u])
+            if gid <= 0:
+                continue
+            bed = np.ma.filled(at["bed_elev"][:ny, :nx, g, u].astype(float), np.nan)
+            col, row = (~tr[gid]) * (xy[:, 0], xy[:, 1])
+            i, j = np.floor(col).astype(int), np.floor(row).astype(int)
+            on = (i >= 0) & (i < nx) & (j >= 0) & (j < ny) & np.isfinite(zpath)
+            if not on.any():
+                continue
+            valid = np.isfinite(bed)
+            carved = np.where(valid, bed, -1e4)  # off the grid drains
+            np.minimum.at(carved, (j[on], i[on]), zpath[on])
+            seed = carved.copy()
+            seed[1:-1, 1:-1] = carved.max()
+            seed[~valid] = carved[~valid]
+            filled = reconstruction(seed, carved, method="erosion")
+            depth = np.where(valid, filled - carved, 0.0)
+            basins, _ = label(depth >= min_depth)
+            for k in np.unique(basins[j[on], i[on]]):
+                if k == 0:
+                    continue
+                cells = basins == k
+                volume = depth[cells].sum()
+                if best is None or volume > best[0]:
+                    best = (volume, g, u, cells, filled[cells].max(), bed, depth, abs(tr[gid].a * tr[gid].e))
+    return best
 
 
 if __name__ == "__main__":
