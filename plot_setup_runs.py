@@ -32,7 +32,7 @@ WORKFLOW = os.path.dirname(os.path.abspath(__file__))
 OBS = {"gulkana": ("data/domain_Gulkana/observations/calibration", "USGS_15478040_daily_flow.nc"),
        "wolverine": ("data/domain_Wolverine/observations/calibration", "USGS_15236900_daily_flow.nc")}
 TEMP = {"gulkana": "USGS_15478040_daily_temperature.nc", "wolverine": "USGS_15236900_daily_temperature.nc"}
-TEMP_COLORS = ["#7f7f7f", "#c0392b", "#9b59b6", "#16a085"]  # the second spec, red, is the preferred setup
+TEMP_COLORS = ["#7f7f7f", "#c0392b", "#9b59b6", "#16a085", "#e6a817", "#2e86c1", "#e84393"]  # the second spec, red, is the preferred setup
 COLORS = ["#1b6ca8", "#e07b39", "#3a923a", "#9b59b6"]
 START, HELD, END = "2005-10-01", "2015-10-01", "2026-09-30"  # run, held-out and end dates
 WY_FIRST, WY_LAST = int(START[:4]) + 1, int(END[:4])  # the run's water years
@@ -52,7 +52,6 @@ def wy_axis(ax):
     ax.set_xlim(WY_FIRST - 0.5, WY_LAST + 0.5)
     ax.set_xticks(np.arange(WY_FIRST + WY_FIRST % 2, WY_LAST + 1, 2))
     ax.set_xticks(np.arange(WY_FIRST, WY_LAST + 1), minor=True)
-    ax.set_xlabel("Water year", fontsize=8)
 
 
 def dates(d):
@@ -174,9 +173,9 @@ def bars(ax, sims, target, obs_label, title, seasonal=False, cases=None):
     wy_axis(ax)
     lo, hi = ax.get_ylim()
     ax.set_ylim(lo, hi + 0.4 * (hi - lo))  # room for the legend
-    ax.text(held - 0.35, 0.74, "held out", transform=ax.get_xaxis_transform(), color="grey", fontsize=8, va="top")
+    ax.text(WY_LAST + 0.4, 0.04, "held out", transform=ax.get_xaxis_transform(), color="grey", fontsize=8, ha="right")
     ax.legend(fontsize=8, loc="upper center", ncol=len(sims) + 2, framealpha=0.9)
-    ax.set_ylabel("Glacier-wide balance (mm w.e.)")
+    ax.set_ylabel("Balance (mm w.e.)")
     ax.set_title(title, loc="left", fontsize=10)
 
 
@@ -189,7 +188,7 @@ def main():
     sims = [(label, *trial(case, name, sample)) for case, name, sample, label in specs]
 
     rows = 6 if temps else 4
-    fig, ax = plt.subplots(rows, 1, figsize=(10, 3.5 * rows), gridspec_kw={"height_ratios": [1.1] + [1] * (rows - 1)})
+    fig, ax = plt.subplots(rows, 1, figsize=(10, 1.6 * rows), gridspec_kw={"height_ratios": [1.1] + [1] * (rows - 1)})
     held = int(HELD[:4]) + 1
     ax[0].axvspan(held - 0.5, WY_LAST + 0.5, color="0.93", zorder=0)
     ax[0].plot(wyx(q.index), q.values, color="k", lw=0.8, label="USGS gauge")
@@ -197,7 +196,7 @@ def main():
         cal, hold = split(ev["discharge"], kge)
         ax[0].plot(wyx(s.index), s["Q"], color=c, lw=0.6, alpha=0.85, label=f"{label}: KGE {cal:.2f} / {hold:.2f}")
     wy_axis(ax[0])
-    ax[0].text(held - 0.35, 0.80, "held out", transform=ax[0].get_xaxis_transform(), color="grey", fontsize=8, va="top")
+    ax[0].text(WY_LAST + 0.4, 0.95, "held out", transform=ax[0].get_xaxis_transform(), color="grey", fontsize=8, ha="right", va="top")
     ax[0].set_ylabel("Discharge (m$^3$ s$^{-1}$)")
     ax[0].legend(fontsize=8, ncol=len(sims) + 1, loc="upper left")
     ax[0].set_title("(a) Daily discharge, WY2006–2026 (KGE calibration / held out)", loc="left", fontsize=10)
@@ -216,7 +215,8 @@ def main():
     ax[1].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
     ax[1].set_xlim(1, 365)
     ax[1].set_ylabel("Discharge (m$^3$ s$^{-1}$)")
-    ax[1].legend(fontsize=8, loc="upper left")
+    lo, hi = ax[1].get_ylim(); ax[1].set_ylim(lo, hi + 0.3 * (hi - lo))  # room for the legend
+    ax[1].legend(fontsize=7, loc="upper left", ncol=3)
     ax[1].set_title("(b) Mean annual cycle, WY2006–2026: on gauged days (solid), over all days (dotted)", loc="left", fontsize=10)
 
     bars(ax[2], sims, "mass_balance", "USGS stakes",
@@ -228,9 +228,8 @@ def main():
         to = series(os.path.join(WORKFLOW, folder, TEMP[basin]), "t_obs").dropna()
         if to.max() > 200:
             to = to - 273.15
-        span = (to.index.min() - pd.Timedelta(days=10), to.index.max() + pd.Timedelta(days=10))
         tl = to.resample("D").mean()  # a missing day breaks the line
-        ax[4].plot(tl.index, tl.values, color="k", lw=1.1, label="USGS gauge", zorder=5)
+        ax[4].plot(wyx(tl.index), tl.values, color="k", lw=0.8, label="USGS gauge", zorder=5)
         cycles = []
         held_t = temp_held(temps[0][0])
         wy_t = int(held_t[:4]) + 1  # its first held-out water year
@@ -240,12 +239,17 @@ def main():
             e = (t.reindex(to.index) - to).dropna()
             cal, hold = np.sqrt((e[e.index < held_t] ** 2).mean()), np.sqrt((e[e.index >= held_t] ** 2).mean())
             score = f"RMSE {cal:.2f} / {hold:.2f} K" if len(e[e.index >= held_t]) else f"RMSE {cal:.2f} K"
-            t = t[span[0]:span[1]]
-            t = t.where(t.index.month.isin(to.index.month.unique()))  # only the months the gauge records
-            ax[4].plot(t.index, t.values, color=c, lw=0.9, label=f"{label}: {score}", zorder=4 if c == TEMP_COLORS[1] else 3)
-        ax[4].set_xlim(*span)
-        ax[4].set_ylabel("Water temperature (°C)")
-        ax[4].legend(fontsize=8, loc="upper left", ncol=2)
+            t = t[START:END]
+            if len(cycles) > 3:  # further options go in (f) only, with their score
+                cycles[-1] = (*cycles[-1][:2], f"{label}: {score}")
+                continue
+            ax[4].plot(wyx(t.index), t.values, color=c, lw=0.5, label=f"{label}: {score}", zorder=4 if c == TEMP_COLORS[1] else 3)
+        if to.index.max() >= pd.Timestamp(held_t):
+            ax[4].axvspan(wy_t - 0.5, WY_LAST + 0.5, color="0.93", zorder=0)
+        wy_axis(ax[4])
+        lo, hi = ax[4].get_ylim(); ax[4].set_ylim(lo, hi + 0.4 * (hi - lo))  # room for the legend
+        ax[4].set_ylabel("Water temp. (°C)")
+        ax[4].legend(fontsize=6.5, loc="upper left", ncol=2)
         ax[4].set_title("(e) Daily water temperature at the gauge, stream-case reruns of the added-data trial "
                         + (f"(RMSE WY2016–{wy_t - 2001} / WY{wy_t}–26)" if to.index.max() >= pd.Timestamp(held_t) else
                            f"(RMSE over {to.index.min():%b}–{to.index.max():%b %Y})"), loc="left", fontsize=10)
@@ -256,8 +260,9 @@ def main():
             ax[5].plot(doy(t).index, doy(t).values, color=c, lw=0.8, ls=":")  # over all days, the gauge's gaps too
         ax[5].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
         ax[5].set_xlim(1, 365)
-        ax[5].set_ylabel("Water temperature (°C)")
-        ax[5].legend(fontsize=8, loc="upper left")
+        lo, hi = ax[5].get_ylim(); ax[5].set_ylim(lo, hi + (0.7 if len(temps) > 3 else 0.3) * (hi - lo))
+        ax[5].set_ylabel("Water temp. (°C)")
+        ax[5].legend(fontsize=6.5, loc="upper left", ncol=3 if len(temps) > 3 else 2, columnspacing=1)
         ax[5].set_title(f"(f) Mean annual cycle of water temperature, {to.index.min():%Y}" + (f"–{to.index.max():%Y}" if to.index.max().year > to.index.min().year else "") + ": on gauged days (solid), "
                         "over all days (dotted)", loc="left", fontsize=10)
     fig.tight_layout()
