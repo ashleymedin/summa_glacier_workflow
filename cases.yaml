@@ -357,7 +357,8 @@ wolverine_stream_delta:
   targets: [discharge, mass_balance, stream_temperature]
 
 # the general setup's stream case: its own NHD path (2158 m) growing as its glacier leaves it, and the lake the Millan bed holds
-# below its sill on that path (bed_lake.py; carved with Copernicus GLO-30, as a 64 m grid does not resolve the gorge)
+# below its sill on that path (bed_lake.py; carved with Copernicus GLO-30, as a 64 m grid does not resolve the gorge). Its sediment is
+# the global value, fitted to Wolverine's imagery lake areas at the bed's depth (scratch/2026-12-01/sed_fit: settling 1e-4 m/s, medium silt)
 wolverine_general_stream:
   domain: wolverine_general
   dest: runs/wolverine_general_stream
@@ -368,7 +369,7 @@ wolverine_general_stream:
   forcing: raw
   copy_forcing: false
   stream: {length: 2158, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
-  wetland: {area: 0, basin: bed, sed_conc: 7.5e-4, settle_vel: 1.0e-5, fetch: 200, flat_area: floor}
+  wetland: {area: 0, basin: bed, sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}
   decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2022-10-01, 2026-09-30]
