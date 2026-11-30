@@ -1,3 +1,5 @@
+> **Final (30 Nov 2026):** round 10b is the adopted added-data setup and round 10 the final general setup for glacier.tex. The 10b forcing now lives in `data/domain_{Wolverine,Gulkana}`, and the `_10b` shadow domains are gone.
+
 # Upland snow with elevation, for a round 10 of Wolverine and Gulkana
 
 The station correction raises rain above the highest gauge (`rain_multiplier_above_gauges` in `corrections.csv`) and glacier snow by the

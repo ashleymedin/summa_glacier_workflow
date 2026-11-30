@@ -1,3 +1,5 @@
+> **Final (30 Nov 2026):** round 10b is the adopted added-data setup and round 10 the final general setup for glacier.tex. The 10b forcing now lives in `data/domain_{Wolverine,Gulkana}`, and the `_10b` shadow domains are gone.
+
 # Round 10b handoff (26 Nov 2026, 20:20)
 
 Workflow repo `~/Research/SummaSundials/summa_glacier_workflow`, python `/Users/amedin/miniconda3/envs/glacier/bin/python`.

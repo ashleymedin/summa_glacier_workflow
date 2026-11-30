@@ -1,4 +1,5 @@
 #!/bin/bash
+# The final runs of glacier.tex: round 10 general and round 10b added-data.
 # Paper-1 Figs 3-5 (glacier.tex) and the coldstream imagery/area figures from the balanced trials of the merged seed fronts: round 10 general
 # (Wolverine 454, Gulkana 465, seed 43) and round 10b added-data without the precipitation rises (Wolverine 420 seed 43, Gulkana 440 seed 42); round-9 figures kept as *.r9.pdf.
 WF=$(cd "$(dirname "$0")/../../.." && pwd)

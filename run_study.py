@@ -10,7 +10,7 @@ Steps, in order (--steps picks some; the default is all of them), each for the s
   observations  acquire_observations.py: the added YAML's `observations:` block, over forcing_period (once; both setups read it)
   domain        setup_glacier_domain.py: the general domain is seeded from the added one (seed_domain.py), then built;
                 --domain-steps picks some of rasters extend hrus zonal era5 forcing coldstate
-  cases         build_cases.py: the cases <basin>_general and <basin>_added of cases.yaml (--cases names others)
+  cases         build_cases.py: the cases <basin>_general and <basin>_added_10b (the final added-data case) of cases.yaml (--cases names others)
   spinup        runs/spinup.py for each case: the first year cycled 30 times from the cold state, which becomes the cold state
   calibrate     runs/calibrate.py calibrate for each case; arguments after -- go to it
   evaluate      runs/calibrate.py evaluate for each case
@@ -62,7 +62,7 @@ def main():
         added = a.study
     else:
         yamls = {s: os.path.join(HERE, "domains", f"{a.study}{'_general' if s == 'general' else ''}.yaml") for s in a.setups}
-        cases = a.cases or [f"{a.study}_{s}" for s in a.setups]
+        cases = a.cases or [f"{a.study}_{s}{'_10b' if s == 'added' else ''}" for s in a.setups]
         added = os.path.join(HERE, "domains", f"{a.study}.yaml")
 
     if "observations" in a.steps:

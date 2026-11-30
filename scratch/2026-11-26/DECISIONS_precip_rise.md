@@ -1,3 +1,5 @@
+> **Final (30 Nov 2026):** round 10b is the adopted added-data setup and round 10 the final general setup for glacier.tex. The 10b forcing now lives in `data/domain_{Wolverine,Gulkana}`, and the `_10b` shadow domains are gone.
+
 # Precipitation rise above the gauges: decisions, 26 Nov 2026 (Ashley)
 
 Two uses of the stakes' gradient (precipElevGrad) above the highest gauge were questioned:
