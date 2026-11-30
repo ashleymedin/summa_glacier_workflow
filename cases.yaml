@@ -266,7 +266,7 @@ slate_stream_airgw:
   forcing: raw
   stream: grus
   gauge_reach: 3                                # the lower reach, at the gauge
-  decisions: {deepTherml: airTempGW, hyporhTdyn: proxy}
+  decisions: {deepTherml: none, gwTemp: airTemp, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature]
