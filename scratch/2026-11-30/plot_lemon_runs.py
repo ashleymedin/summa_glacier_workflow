@@ -28,7 +28,7 @@ from calibrate import case_spec, periods  # noqa: E402
 OBS = os.path.join(W, "data/domain_LemonCreek/observations/calibration")
 WGMS = {1: ("01506", "Thomas"), 2: ("01105", "Ptarmigan")}
 _targets = P.targets
-P.targets = lambda case: _targets(case) + ([f"wgms_amce_{g}" for g in case_spec(case).get("wgms_gru") or {}] if "wgms_amce" in _targets(case) else [])
+P.targets = lambda case: _targets(case) + ([f"wgms_amce_{g}" for g in case_spec(case).get("wgms_gru") or {}] if {"wgms_amce", "wgms_gru"} & set(_targets(case)) else [])
 
 
 def trial(case, name, sample):
@@ -57,7 +57,7 @@ def trial(case, name, sample):
     q.index = pd.to_datetime(q.index.strftime("%Y-%m-%d"))
     daily["Q"] = q.reindex(daily.index)
     cal, held = P.aligned(os.path.join(rerun, f"sample_{sample}_aligned_cal", "output")), P.aligned(out)
-    split = {t: P.HELD if t == "discharge" else str(pd.Timestamp(periods(case)[1]) + pd.Timedelta(days=1))[:10] for t in held}  # each target's own calibration years
+    split = {t: P.HELD if t == "discharge" or t.startswith("wgms_amce_") else str(pd.Timestamp(periods(case)[1]) + pd.Timedelta(days=1))[:10] for t in held}  # each target's own calibration years
     ev = {t: pd.concat([(c := cal.get(t, held[t]))[c.index < split[t]], held[t][held[t].index >= split[t]]]) for t in held}  # a target the calibration-years rerun lacks: the held-out rerun, which scores from the start
     for rgi, _ in WGMS.values():  # a rerun from before wgms_gru: the observations alone
         o = P.series(os.path.join(OBS, f"lemoncreek_wgms_amce_{rgi}.nc"), "mb_obs")[P.START:P.END]
@@ -103,12 +103,12 @@ def main():
     P.HELD = "2022-10-01"  # the stakes are calibrated through WY2022
     P.bars(ax[2], three, "mass_balance", "USGS stakes",
            "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE to winter 2022 / from summer 2022)", seasonal=True, cases=cases)
-    P.HELD = "2015-10-01"
-    P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE WY2006–15 / WY2016–26)", cases=cases)
+    P.HELD = "2015-10-01"  # WGMS stamps WY2015 on 1 Oct 2015, after the calibration years
+    P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE WY2006–14 / WY2015–25)", cases=cases)
 
     for k, (g, (rgi, name)) in enumerate(WGMS.items()):
         run = [(x, c) for x, c in zip(three, cases) if x[2][f"wgms_amce_{rgi}"].sim.notna().any()]  # a trial not yet rerun on wgms_gru: left out
-        P.bars(ax[4 + k], [x for x, _ in run], f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE WY2006–15 / WY2016–26)", cases=[c for _, c in run])
+        P.bars(ax[4 + k], [x for x, _ in run], f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE WY2006–14 / WY2015–25)", cases=[c for _, c in run])
     fig.tight_layout()
     P.room(fig)
     fig.savefig(pdf)
