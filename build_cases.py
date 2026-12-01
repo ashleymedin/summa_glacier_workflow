@@ -619,9 +619,11 @@ def wetland_trial_params(inputs, lake, delta):
 def build_inputs(name, spec, cases_dir):
     dest = os.path.abspath(os.path.join(cases_dir, spec["dest"]))
     inputs = os.path.join(dest, "summa_inputs")
+    template = os.path.abspath(os.path.join(cases_dir, spec["template"])) if "template" in spec else None
     if not os.path.isdir(inputs):
-        template = os.path.abspath(os.path.join(cases_dir, spec["template"]))
         shutil.copytree(template, inputs, ignore=shutil.ignore_patterns("attributes.nc", "coldState.nc", "forcingFileList.txt"))
+    for table in glob.glob(os.path.join(template, "TBL_*.TBL")) if template else []:  # a rebuild takes the template's tables too
+        shutil.copy(table, inputs)
     if os.path.exists(os.path.join(inputs, "coldState_cold.nc")):  # spinup.py would start from the old domain's state
         os.remove(os.path.join(inputs, "coldState_cold.nc"))
     months = months_between(spec["first_month"], spec["last_month"])
