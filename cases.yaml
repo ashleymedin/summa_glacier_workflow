@@ -321,7 +321,8 @@ slate_stream_short:  # slate_stream_lat on the template's mixed tundra, low enou
   targets: [discharge, stream_temperature, snotel_swe]  # added data; the general setup scores modis_sca in its place (--targets)
   upland_soil: {class: loam, sand: 0.44}
   search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10],
-               refInterceptCapRain: [0.05, 1.0]}  # ERA5 drizzles on most summer days, so the canopy's rain store sets ET
+               refInterceptCapRain: [0.05, 1.0],  # ERA5 drizzles on most summer days, so the canopy's rain store sets ET
+               fieldCapacity@upland: [0.08, 0.2]}  # thawed ground ice held below field capacity never drains sideways
 
 slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezing, for the deep thermal on/off test
   domain: slate_creek

@@ -233,3 +233,9 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
 - Six-year scores (KGE Q / KGE SWE / T RMSE): old trial 35 0.48 / 0.72 / 2.67 K; 136 (best Q, multiplier 1.21, rain store 0.30) 0.56 / 0.58 / 2.89; 147 (balanced, 1.76, 0.95) 0.50 / 0.83 / 2.83.
 - Melt-out lag behind MODIS 15 d (35), 12 (136), 14 (147). Spring peak dates are now 0-4 d of the gauge except 2010 (gauge Jun 3, model May 21-23); 147 overshoots peaks by 20-50%.
 - Aug-Oct flow is 0.3-0.55 m3/s against 1.2-2.65 in every trial (`timing.py`), and the model's rain peaks are flashier than the gauge's (20-29 vs 9 rises >50%). The missing late-summer flow is a slow store, not a parameter.
+
+## Where the thawed ground ice goes (1 Dec night, `../2026-12-01/slate_store`)
+- Trial 136 rerun with the soil budget (`budget_rerun.sh`, `budget.py`): upland soil ice falls ~260 mm Apr-Sep (1598 -> 1336 kg m-2) and soil liquid rises the same (609 -> 871); August alone stores +1.7 mm/d, about the gauge's whole August flow (1.2 mm/d).
+- Thaw reaches 2.5-4 m in mid-August. The 1-2.5 m layers hold liquid 0.15-0.16, at or under field capacity 0.165 (loam), and bbLatflow drains only water above field capacity. The thawed ice stays put and refreezes in autumn. Aug-Sep lateral 0.2 mm/d, ET ~80% of summer rain.
+- Upland fieldCapacity 0.10 on 136 (`fc_rerun.sh`): Aug/Sep/Oct 0.44/0.42/0.46 -> 0.87/1.29/3.01 m3/s (gauge 2.65/2.00/1.20), May 5.95 -> 3.50, June 2.69 -> 5.57; the store drains, a month late. 0.06 fails paramCheck (below theta_res 0.078).
+- Search `mc_added_fc` (`search.sh`): mc_added_full with fieldCapacity@upland [0.08, 0.2] in search_add, so the other parameters can rebalance.
