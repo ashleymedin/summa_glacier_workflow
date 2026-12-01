@@ -239,6 +239,8 @@ tempLapseRate             |     0.005928 |       0.0000 |       0.0098
 glacierWindFactor         |     0.595400 |       0.3000 |       1.5000
 glacierTempReduction      |     0.733550 |       0.0000 |       1.0000
 firnViscosity             |   3.2363e+13 |   1.0000e+12 |   1.0000e+14
-wetlandMinDepth           |    11.000000 |       7.0000 |      17.0000
-lakeFetch                 |   250.000000 |       0.0000 |  100000.0000
+wetlandMinDepth           |     8.560000 |       0.0100 |      50.0000
+wetlandMaxArea            | 129927.000000 |       0.0000 |   1.0000e+09
+wetlandShape              |     0.520000 |       0.1000 |      10.0000
+lakeFetch                 |   360.000000 |       0.0000 |  100000.0000
 wetlandPoolCooling        |     0.000000 |       0.0000 |      10.0000

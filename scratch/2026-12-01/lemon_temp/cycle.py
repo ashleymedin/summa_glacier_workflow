@@ -28,8 +28,9 @@ for hh, k in zip(*np.nonzero(dom == 5)):
     Tw = np.ma.filled(d["scalarStreamTemp_mean"][:, hh, k], np.nan)
     if np.nanmax(Tw) < 0:  # an empty slot
         continue
-    day[f"lake HRU{hid[hh]}.{k+1} T"] = Tw - 273.15
-    day[f"lake HRU{hid[hh]}.{k+1} area km2"] = np.ma.filled(d["DOMarea_mean"][:, hh, k], np.nan) / 1e6
+    A = np.ma.filled(d["DOMarea_mean"][:, hh, k], np.nan)
+    day[f"lake HRU{hid[hh]}.{k+1} T"] = np.where(A > 0, Tw - 273.15, np.nan)  # a closed lake has no water temperature
+    day[f"lake HRU{hid[hh]}.{k+1} area km2"] = A / 1e6
     day[f"lake HRU{hid[hh]}.{k+1} ice m"] = np.ma.filled(d["scalarLakeIceThick_mean"][:, hh, k], np.nan)
 for g in range(d.dimensions["gru"].size):
     for v, n in (("glacierRoutedRunoff_mean", "glac"), ("basin__SurfaceRunoff_mean", "surf"), ("basin__AquiferBaseflow_mean", "aqf")):
