@@ -244,7 +244,9 @@ def main():
         cycles = []
         held_t = temp_held(temps[0][0])
         wy_t = int(held_t[:4]) + 1  # its first held-out water year
+        setup_colour = lambda label, c: COLORS[1] if label.startswith("general") else COLORS[0] if label.startswith("added") and len(temps) <= 2 else c
         for (case, rerun, suffix, label), c in zip(temps, TEMP_COLORS):
+            c = setup_colour(label, c)
             t = reach_temperature(case, rerun, suffix)
             cycles.append((t[f"{to.index.min().year}-01-01":f"{to.index.max().year}-12-31"], c, label))
             e = (t.reindex(to.index) - to).dropna()
@@ -254,23 +256,28 @@ def main():
             if len(cycles) > 3:  # further options go in (f) only, with their score
                 cycles[-1] = (*cycles[-1][:2], f"{label}: {score}")
                 continue
-            ax[4].plot(wyx(t.index), t.values, color=c, lw=0.5, label=f"{label}: {score}", zorder=4 if c == TEMP_COLORS[1] else 3)
+            ax[4].plot(wyx(t.index), t.values, color=c, lw=0.5, label=f"{label}: {score}", zorder=4 if c in (TEMP_COLORS[1], COLORS[0]) else 3)
         if to.index.max() >= pd.Timestamp(held_t):
             ax[4].axvspan(wy_t - 0.5, WY_LAST + 0.5, color="0.93", zorder=0)
         wy_axis(ax[4])
         ROOM.append((ax[4], 0.35))
         ax[4].set_ylabel("Water temp. (°C)")
         ax[4].legend(fontsize=6.5, loc="upper left", ncol=2)
-        ax[4].set_title("(e) Daily water temperature at the gauge, stream-case reruns of the added-data trial "
+        ax[4].set_title("(e) Daily water temperature at the gauge, stream-case reruns of the trials "
                         + (f"(RMSE WY2016–{wy_t - 2001} / WY{wy_t}–26)" if to.index.max() >= pd.Timestamp(held_t) else
                            f"(RMSE over {to.index.min():%b}–{to.index.max():%b %Y})"), loc="left", fontsize=10)
-        ax[5].plot(doy(to).index, doy(to).values, color="k", lw=1.5, label="USGS gauge", zorder=5)
+        years = to.groupby(to.index.day_of_year).size()
+        kept = years.index[years >= min(3, years.max())]  # days of year the gauge holds in three years or more
+        ax[5].plot(doy(to).reindex(kept).index, doy(to).reindex(kept).values, color="k", lw=1.5, label="USGS gauge", zorder=5)
         for t, c, label in cycles:
-            on = doy(t.reindex(to.index))
-            ax[5].plot(on.index, on.values, color=c, lw=1.2, label=label, zorder=4 if c == TEMP_COLORS[1] else 3)
+            on = doy(t.reindex(to.index)).reindex(kept)
+            ax[5].plot(on.index, on.values, color=c, lw=1.2, label=label, zorder=4 if c in (TEMP_COLORS[1], COLORS[0]) else 3)
             ax[5].plot(doy(t).index, doy(t).values, color=c, lw=0.8, ls=":")  # over all days, the gauge's gaps too
         ax[5].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
-        ax[5].set_xlim(1, 365)
+        ax[5].set_xlim(max(kept.min() - 15, 1), min(kept.max() + 15, 365))
+        lo, hi = min(np.nanmin(doy(to).reindex(kept)), *(np.nanmin(doy(t.reindex(to.index)).reindex(kept)) for t, _, _ in cycles)), \
+            max(np.nanmax(doy(to).reindex(kept)), *(np.nanmax(doy(t.reindex(to.index)).reindex(kept)) for t, _, _ in cycles))
+        ax[5].set_ylim(lo - 0.15 * (hi - lo), hi + 0.15 * (hi - lo))
         ROOM.append((ax[5], 0.62 if len(temps) > 3 else 0.35))
         ax[5].set_ylabel("Water temp. (°C)")
         ax[5].legend(fontsize=6.5, loc="upper left", ncol=3 if len(temps) > 3 else 2, columnspacing=1)

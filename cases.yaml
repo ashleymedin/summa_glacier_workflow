@@ -457,3 +457,23 @@ gulkana_stream:
   calibrate: [2005-10-01, 2019-09-30]
   evaluate: [2019-10-01, 2026-09-30]
   targets: [discharge, mass_balance, stream_temperature]
+
+# the general setup's Gulkana stream case: its forefield from global data (forefield.py: Copernicus slope, Sentinel-2 bare ground and
+# wetted area against the gauge's flow), a fan on the lowest stretch of its NHD path (1950 m) and the reach the path above it, growing up
+# from the fan's head as its glacier leaves it; the fan spreads with flow over the valley floor
+gulkana_general_stream:
+  domain: gulkana_general
+  dest: runs/gulkana_general_stream
+  parent: gulkana_general
+  template: tests/gulkana/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: raw
+  copy_forcing: false
+  forefield: true
+  stream: {slope: 0.03, width: 3.5, elevation: 1220, latitude: 63.247, longitude: -145.455, outlet_elevation: 1137, grow: true}
+  wetland: {flat_area: floor, outlet_depth: [0.05, 0.01, 0.5]}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
+  calibrate: [2005-10-01, 2019-09-30]
+  evaluate: [2019-10-01, 2026-09-30]
+  targets: [discharge, wgms_amce, stream_temperature]

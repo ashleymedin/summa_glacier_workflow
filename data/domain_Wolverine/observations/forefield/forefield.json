@@ -1,0 +1,11 @@
+{
+ "kind": "delta",
+ "length_m": 160,
+ "from_gauge_m": 1220,
+ "elevation_m": 424.1,
+ "plain_km2": 0.0081,
+ "a0_m2": 3300.0,
+ "s_m4_per_m3s": 424000.0,
+ "scenes": 65,
+ "path_m": 2058
+}

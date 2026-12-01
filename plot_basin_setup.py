@@ -33,7 +33,7 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter, label
 from matplotlib import patheffects
 from matplotlib.colors import LightSource
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.patches import Patch, Rectangle, Polygon as MplPolygon
 from rasterio.features import geometry_mask
 from rasterio.warp import Resampling, reproject
 from shapely.geometry import LineString, Point, Point, Polygon, box
@@ -327,6 +327,19 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None):
                 arrowprops=dict(arrowstyle="-|>", color="black"), zorder=21, path_effects=HALO)
 
 
+def draw_start_wetlands(ax, config, case):
+    """A stream case's lake basin mask (blue) or fan (amber) on a setup panel."""
+    from matplotlib.colors import ListedColormap
+    from plot_lake_end import LAKE, SPREAD, start_wetlands
+    kind, *geom = start_wetlands(config, load_config(config)["utm_crs"], case)
+    if kind == "mask":
+        t, cells = geom
+        ext = (t.c, t.c + t.a * cells.shape[1], t.f + t.e * cells.shape[0], t.f)
+        ax.imshow(np.ma.masked_where(~cells, cells), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.9, interpolation="nearest", zorder=15.5)
+    else:
+        ax.add_patch(MplPolygon(np.asarray(geom[0].exterior.coords), fc=SPREAD, ec=SPREAD, lw=4.0, zorder=15.5))  # wider than to scale
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("output", help="figure to write (.pdf or .png)")
@@ -339,6 +352,8 @@ def main():
     p.add_argument("--reaches", action="store_true", help="the NHD stream from the recent ice front to the gauge, or each GRU's reach")
     p.add_argument("--glaciers", action="store_true", help="each RGI glacier's outline apart and its id, instead of the ice's outline")
     p.add_argument("--streams", action="store_true", help="the NHD streams and lakes, and the terminus-to-gauge windows of the YAML")
+    p.add_argument("--wetlands", nargs="+", default=[], metavar="BASIN:SETUP:CASE",
+                   help="each stream case's wetlands at the start: its lake's basin mask (where the lake and delta open) or its fan")
     p.add_argument("--split", action="store_true", help="the setups in their GRUs (<basin>_grus.yaml, <basin>_general_grus.yaml) where there are")
     a = p.parse_args()
     fig, axes = plt.subplots(len(a.basins), len(a.setups), figsize=(max(4.6 * len(a.setups), 6.6), 5.6 * len(a.basins)), squeeze=False)
@@ -359,6 +374,8 @@ def main():
             panel(axes[i, j], config, a, setup, [g for g in gpd.GeoSeries(keep_out, crs=32606).to_crs(keep_crs)], "abcdefgh"[i * len(a.setups) + j],
                   load_config(configs["added"])["project_dir"] if "added" in configs else None)
             kind = "general setup" if setup == "general" else "added-data setup" if "general" in configs else "setup"
+            for case in [w.split(":")[2] for w in a.wetlands if w.split(":")[:2] == [basin, setup]]:
+                draw_start_wetlands(axes[i, j], config, case)
             axes[i, j].set_title(f"{basin.replace('_', ' ').title()}, {kind}", fontsize=10)
     confs = [load_config(cfg) for cfg in used]
     glaciers = [c for c in confs if c.get("main_glacier") or c["domain"] in ("Wolverine", "Gulkana")]
@@ -404,6 +421,9 @@ def main():
             handles.append(Line2D([], [], color=ORANGE, lw=1.3, ls="--", label="terminus-to-gauge window"))
         if any(b in a.basins for b in SCENES):
             handles.append(Line2D([], [], color=YELLOW, lw=1.8, ls="--", label="area of the proglacial image"))
+    if a.wetlands:
+        from plot_lake_end import LAKE, SPREAD
+        handles += [Patch(fc=LAKE, alpha=0.9, label="lake basin, where the lake and delta open"), Patch(fc=SPREAD, label="fan (drawn wider than its 30-40 m)")]
     fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=3.0)
     legend_below(fig, axes, handles, min(len(handles), 3 if len(a.setups) == 1 else 4))
     os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)

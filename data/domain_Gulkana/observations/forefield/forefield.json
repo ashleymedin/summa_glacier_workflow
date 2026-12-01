@@ -1,0 +1,11 @@
+{
+ "kind": "fan",
+ "length_m": 1750,
+ "from_gauge_m": 1750,
+ "elevation_m": 1145.7,
+ "plain_km2": 0.3408,
+ "a0_m2": 42100.0,
+ "s_m4_per_m3s": 497020000.0,
+ "scenes": 13,
+ "path_m": 2562
+}

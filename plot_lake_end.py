@@ -5,7 +5,7 @@ and the open water of a late-summer scene.
 Panels are plot_glacier_end.py's (basin:setup:run:label), with an optional fifth field, the stream-case rerun of the same trial whose
 wetlands to draw, each its last day's area (DOMarea). With a wetlandMask the first wetland, the lake, takes the mask's cells free of ice
 at the end, lowest bed first, as SUMMA fills them, and a second, the delta at its head, the next cells up. Without one the wetland is a
-fan on the path below the stream case's reach (cases.yaml stream length) to the gauge, as wide as its area over that length.
+fan on the setup's path below the stream case's reach (cases.yaml stream length, or grow_from up from the gauge) to the gauge, as wide as its area over that length.
 --observed-lake basin:tif draws the open water of acquire_lake_area.py's test (end_lake/lake_mask.py).
 
     ./plot_lake_end.py figs/lake_end.pdf \\
@@ -86,13 +86,32 @@ def model_cells(config, obs_config, crs, run, areas):
     return t, cells, free.sum() * cell
 
 
-def fan_polygon(obs_config, crs, case, area):
-    """The fan on the path from the end of the stream case's reach to the gauge, its area spread across that length."""
-    c = load_config(obs_config)
-    path = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
+def fan_polygon(config, crs, case, area):
+    """The fan on the setup's path from the end of the stream case's reach (or its grow_from up from the gauge) to the gauge,
+    its area spread across that length."""
+    path = gpd.read_file(os.path.join(load_config(config)["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
+    from forefield import apply
     with open(os.path.join(HERE, "cases.yaml")) as f:
-        start = float(yaml.safe_load(f)[case]["stream"]["length"])
+        stream = apply(yaml.safe_load(f)[case])["stream"]
+    start = path.length - float(stream["grow_from"]) if "grow_from" in stream else float(stream["length"])
     return substring(path, start, path.length).buffer(0.5 * area / (path.length - start), cap_style=2)
+
+
+def start_wetlands(config, crs, case):
+    """A stream case's wetlands at the start: the lake's basin mask cells (transform, cells) when it has one, else its fan."""
+    from forefield import apply
+    with open(os.path.join(HERE, "cases.yaml")) as f:
+        spec = apply(yaml.safe_load(f)[case])
+    with nc4.Dataset(os.path.join(HERE, spec["dest"], "summa_inputs", "attributes.nc")) as d:
+        if "wetlandMask" in d.variables:
+            mask = np.asarray(d["wetlandMask"][:], float)
+            ids, nx, ny = (np.asarray(d[v][:]).astype(int) for v in ("gridId", "nx", "ny"))
+            c = load_config(config)
+            tf, _ = grid_transforms(c["project_dir"], c["domain"], c["utm_epsg"])
+            g, u = (int(i[0]) for i in np.nonzero(mask.sum(axis=(0, 1)) > 0))
+            return "mask", tf[int(ids[g, u])], mask[:ny[g, u], :nx[g, u], g, u] > 0
+    w = spec["wetland"]
+    return "fan", fan_polygon(config, crs, case, float(w.get("max_area") or w["area"]))
 
 
 def draw_wetlands(ax, model, water):
@@ -154,7 +173,7 @@ def main():
                 model = ("cells", grid[0], grid[1])
                 print(f"{basin} {setup}: wetlands {', '.join(f'{x / 1e6:.4f}' for x in areas)} km2 at the end, {grid[2] / 1e6:.4f} km2 of the mask free of ice")
             elif areas:
-                fan = fan_polygon(os.path.join(HERE, "domains", f"{basin}.yaml"), crs, stream[0].split("/")[1], areas[0])
+                fan = fan_polygon(config, crs, stream[0].split("/")[1], areas[0])
                 model = ("fan", fan)
                 pad = 250.0
                 x0, y0, x1, y1 = fan.bounds

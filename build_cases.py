@@ -14,7 +14,8 @@ that differ between the upland soil and the debris are then written into its tri
            (default tests/wolverine/mizuroute.param), their wscale set to the reach width;
            `outlet_elevation` (m, the domain DEM's at the gauge) makes the reach's friction heat that of the fall
            from the glacier front to it rather than its slope times its length; `grow: true` writes the reach path
-           into the glacier grids (reach_dist.py), so the reach grows as the glacier leaves it (SUMMA reach-length); with `stream: grus`, a
+           into the glacier grids (reach_dist.py), so the reach grows as the glacier leaves it (SUMMA reach-length), from `grow_from`
+           (m up the path from the gauge, the fan below it) when given; with `stream: grus`, a
            case-level `grow: true` does so for each GRU's reach
   wetland  a stream case gets a wetland domain (add_wetland.py) of the given area (m2) and elevation (m) in one
            land HRU, the lowest unless `hru` gives its hruId; `depth` (m) and `temp` (K) start its water.
@@ -32,6 +33,8 @@ that differ between the upland soil and the debris are then written into its tri
   delta    a second wetland in the lake's HRU, the braided delta above it (area, elevation, and the wetland keys above plus
            flat_area, storage_k and fetch): it takes the glacier runoff and drains to the lake once the lake is open; the two
            take their own parameter values by domain in trialParams.nc
+  forefield  true: the reach and its fan or delta from the domain's forefield.json (forefield.py): the reach the path above the plain,
+           growing from its head, and the wetland the plain at its low-flow area and elevation; no wetland where it finds none
   merge    two domains become one, one GRU each, with their HRUs, glacier grids and forcing side by side
   decisions  choices of modelDecisions.txt that differ from the template's
   canopy_height  {MODIS class: [top, bottom]} (m) in TBL_MPTABLE.TBL's MODIS block, e.g. a tundra that snow buries
@@ -760,7 +763,8 @@ def build_inputs(name, spec, cases_dir):
                                spec["stream"]["outlet_elevation"], 0.0, 9000.0)
             if spec.get("grow") if spec["stream"] == "grus" else spec["stream"].get("grow"):
                 subprocess.run([sys.executable, os.path.join(HERE, "reach_dist.py"), os.path.join(inputs, "attributes.nc"),
-                                os.path.join(HERE, "domains", f"{spec['domain']}.yaml"), *(["--grus"] if spec["stream"] == "grus" else [])], check=True)
+                                os.path.join(HERE, "domains", f"{spec['domain']}.yaml"), *(["--grus"] if spec["stream"] == "grus" else
+                                ["--start", str(spec["stream"].get("grow_from", 0))])], check=True)
             if os.path.isdir(os.path.join(dest, "forcing")):
                 shutil.rmtree(os.path.join(dest, "forcing"))
             shutil.copytree(os.path.join(built, "forcing"), os.path.join(dest, "forcing"))
@@ -818,7 +822,8 @@ def main():
             for key in INHERITED:  # the parent's soil and glacier factors, unless the stream case sets its own
                 if key in parent:
                     cases[name].setdefault(key, parent[key])
-        build(name, cases[name], cases_dir)
+        from forefield import apply
+        build(name, apply(cases[name]), cases_dir)
 
 
 if __name__ == "__main__":
