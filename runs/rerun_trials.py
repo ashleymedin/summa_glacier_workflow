@@ -22,7 +22,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import netCDF4 as nc4
 
-from calibrate import HERE, calibration_file, case_spec, config_text, fit12, periods, pin_settings, run_driver, search_of, searched_names
+from calibrate import HERE, calibration_file, case_spec, config_text, fit12, periods, pin_settings, run_driver, search_of, searched_names, \
+    tie_open_water
 
 OUTPUTS = ["averageRoutedRunoff", "glacierRoutedRunoff", "basin__GlacierMassChange", "basin__GlacierArea",
            "basin__SurfaceRunoff", "basin__AquiferBaseflow", "scalarSWE", "scalarRainfall", "scalarSnowfall",
@@ -92,6 +93,8 @@ def main():
             raise SystemExit(f"--pin {k}: not searched in {a.name}")
         for s in a.samples:
             values[s][k] = float(v)
+    for s in a.samples:
+        tie_open_water(a.case, values[s])
 
     def rerun(s):
         with SETUP:  # netCDF/HDF5 is not thread-safe; only the model runs overlap

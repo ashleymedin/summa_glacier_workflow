@@ -108,6 +108,16 @@ RAW_MULTIPLIERS = ["frozenPrecipMultip@glacier"]
 
 NETCDF = Lock()  # netCDF/HDF5 is not thread-safe; threads that run models in parallel take turns at the files
 
+def tie_open_water(case, values):
+    """A stream case's wetland and reach take the upland's snowfall multiplier, as they take its forcing; an explicit value stays."""
+    spec = case_spec(case)
+    domains = (["wetland"] if "wetland" in spec or "delta" in spec else []) + (["stream"] if "stream" in spec else [])
+    if "frozenPrecipMultip@upland" in values:
+        for dom in domains:
+            values.setdefault(f"frozenPrecipMultip@{dom}", values["frozenPrecipMultip@upland"])
+    return values
+
+
 def case_spec(case):
     """A run's entry in cases.yaml, with the keys a stream case inherits from its parent (build_cases.INHERITED)."""
     with open(os.path.join(GLACIER, "cases.yaml")) as f:
@@ -598,6 +608,7 @@ def main():
             free = [n for n in searched_names(search) if n not in pinned]
             if not set(free) <= set(STREAM_ONLY):
                 raise SystemExit(f"not in {name}, so not pinned: {', '.join(sorted(set(free) - set(STREAM_ONLY)))}")
+            tie_open_water(a.case, pinned)
             print(f"pinned {len(pinned)} parameters at {a.pin_trial}; searching {', '.join(free)}", flush=True)
         config = config_text(a.case, run_dir, settings, work, cal0, cal1, a.score_start or cal0, cal1,
                              "nsga2", a.population * a.generations, a.population, temperature=a.search == "stream" or no_ice_temp(a.case),
@@ -611,7 +622,7 @@ def main():
     with nc4.Dataset(calibration_file(os.path.join(run_dir, a.name))) as d:
         front = np.flatnonzero(np.asarray(d["pareto_front"][:]) == 1)
         names = [n for n in searched_names(search) if n in d.variables]
-        values = {i: {n: float(d[n][i]) for n in names} for i in front}
+        values = {i: tie_open_water(a.case, {n: float(d[n][i]) for n in names}) for i in front}
         cal = np.asarray(d["objective"][:])
         cal_names = [t.strip() for t in d["objective"].target.split(",")]
 
