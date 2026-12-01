@@ -434,7 +434,7 @@ def wetland_domain(inputs, wetland, domain):
     cold = os.path.join(inputs, "coldState.nc")
     yaml_path = os.path.join(HERE, "domains", f"{domain}.yaml")
     if wetland.get("basin") == "bed":  # the lake the glacier bed holds below its sill (bed_lake.py); keys given in cases.yaml win
-        opts = [f"--gru={wetland['gru']}"] * ("gru" in wetland) + ["--under-ice"] * bool(wetland.get("under_ice"))
+        opts = ([f"--gru={wetland['gru']}"] if "gru" in wetland else []) + ["--under-ice"] * bool(wetland.get("under_ice"))
         out = subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path, "--json", *opts],
                              check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
         found = json.loads(out)
