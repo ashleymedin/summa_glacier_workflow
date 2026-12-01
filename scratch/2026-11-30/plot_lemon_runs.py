@@ -3,7 +3,10 @@
 for its three GRUs: discharge is the sum of the GRUs' routed runoff (no mizuRoute), the stakes and WGMS score Lemon Creek Glacier (G3),
 and two more rows draw WGMS's annual balances of Thomas (G1) and Ptarmigan (G2) Glaciers (cases.yaml wgms_gru) as (d) draws Lemon Creek Glacier's.
 
-    plot_lemon_runs.py <out.pdf> <case>:<name>:<sample>:<label> [...]
+    plot_lemon_runs.py <out.pdf> <case>:<name>:<sample>:<label> [...] [temp:<case>:<rerun>:<suffix>:<label> ...]
+
+A temp spec adds water temperature at the gauge from a stream-case rerun (<case>/<rerun>/sample_<suffix>), daily (g) and as an
+annual cycle (h), as plot_setup_runs.py's (e) and (f).
 
 Each trial needs runs/rerun_trials.py's plain rerun (daily output) and its --aligned reruns, with and without --calibration-years, labelled
 aligned and aligned_cal (lemon_post.py makes them for the added-data trial, lemon_general_reruns.sh for the general one).
@@ -65,12 +68,58 @@ def trial(case, name, sample):
     return daily, dmc, ev
 
 
+def gauge_temperature(case, rerun, suffix):
+    """Daily mean temperature (deg C) of the reach at the gauge, the one with the largest upstream area, over the gauge's Alaska days."""
+    out = os.path.join(W, "runs", case, rerun, f"sample_{suffix}", "output")
+    h = nc.Dataset([f for f in glob.glob(os.path.join(out, "*_timestep.nc")) if "spinup" not in f][0])
+    th = pd.to_datetime(nc.num2date(h["time"][:], h["time"].units, only_use_cftime_datetimes=False, only_use_python_datetimes=True)).round("h")
+    t = pd.Series(np.ma.filled(h["T_reach"][:, int(np.argmax(h["upArea"][:]))].astype(float), np.nan) - 273.15, index=th)
+    t = t.resample("24h", offset="9h", label="right", closed="right").mean()
+    t.index = pd.to_datetime(t.index.strftime("%Y-%m-%d"))
+    return t
+
+
+def temperature_panels(ax, temps):
+    """(g) daily water temperature at the gauge and (h) its mean annual cycle, RMSE over the case's calibration and held-out years."""
+    to = P.series(os.path.join(OBS, "USGS_15052000_daily_temperature.nc"), "t_obs").dropna()
+    to = to - 273.15 if to.max() > 200 else to
+    held_t = str(pd.Timestamp(periods(temps[0][0])[1]) + pd.Timedelta(days=1))[:10]
+    ax[0].axvspan(int(held_t[:4]) + 0.5, P.WY_LAST + 0.5, color="0.93", zorder=0)
+    ax[0].plot(P.wyx(to.resample("D").mean().index), to.resample("D").mean().values, color="k", lw=0.8, label="USGS gauge", zorder=5)
+    doy = lambda x: x.groupby(x.index.day_of_year).mean()  # noqa: E731
+    ax[1].plot(doy(to).index, doy(to).values, color="k", lw=1.5, label="USGS gauge", zorder=5)
+    for (case, rerun, suffix, label), c in zip(temps, P.TEMP_COLORS[1:]):
+        t = gauge_temperature(case, rerun, suffix)
+        e = (t.reindex(to.index) - to).dropna()
+        cal, hold = np.sqrt((e[e.index < held_t] ** 2).mean()), np.sqrt((e[e.index >= held_t] ** 2).mean())
+        ax[0].plot(P.wyx(t[P.START:P.END].index), t[P.START:P.END].values, color=c, lw=0.5, label=f"{label}: RMSE {cal:.2f} / {hold:.2f} K", zorder=4)
+        on = doy(t.reindex(to.index))
+        ax[1].plot(on.index, on.values, color=c, lw=1.2, label=label, zorder=4)
+        ax[1].plot(doy(t[to.index.min():to.index.max()]).index, doy(t[to.index.min():to.index.max()]).values, color=c, lw=0.8, ls=":")  # over all days, the gauge's gaps too
+        print(label, "water temperature RMSE", round(cal, 2), round(hold, 2), "bias by month", e.groupby(e.index.month).mean().round(2).to_dict())
+    P.wy_axis(ax[0])
+    ax[0].set_ylabel("Water temp. (°C)")
+    ax[0].legend(fontsize=7, loc="upper left", ncol=2)
+    P.ROOM.append((ax[0], 0.3))
+    ax[0].set_title("(g) Daily water temperature at the gauge, stream case on the added-data trial (RMSE calibration / held out)", loc="left", fontsize=10)
+    ticks = pd.date_range("2001-01-01", "2001-12-01", freq="MS")
+    ax[1].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
+    ax[1].set_xlim(1, 365)
+    ax[1].set_ylabel("Water temp. (°C)")
+    ax[1].legend(fontsize=7, loc="upper left", ncol=2)
+    P.ROOM.append((ax[1], 0.3))
+    ax[1].set_title(f"(h) Mean annual cycle of water temperature, {to.index.min():%Y}–{to.index.max():%Y}: on gauged days (solid), over all days (dotted)", loc="left", fontsize=10)
+
+
 def main():
     pdf, specs = sys.argv[1], [x.split(":") for x in sys.argv[2:]]
+    temps = [x[1:] for x in specs if x[0] == "temp"]
+    specs = [x for x in specs if x[0] != "temp"]
     q = P.series(os.path.join(OBS, "USGS_15052000_daily_flow.nc"), "q_obs")[P.START:P.END]
     sims = [(label, *trial(case, name, sample)) for case, name, sample, label in specs]
     cases = [x[0] for x in specs]
-    fig, ax = plt.subplots(6, 1, figsize=(10, 2.3 * 6), gridspec_kw={"height_ratios": [1.1, 1, 1, 1, 1, 1]})
+    rows = 8 if temps else 6
+    fig, ax = plt.subplots(rows, 1, figsize=(10, (1.9 if temps else 2.3) * rows), gridspec_kw={"height_ratios": [1.1] + [1] * (rows - 1)})
     held = int(P.HELD[:4]) + 1
 
     ax[0].axvspan(held - 0.5, P.WY_LAST + 0.5, color="0.93", zorder=0)
@@ -109,6 +158,8 @@ def main():
     for k, (g, (rgi, name)) in enumerate(WGMS.items()):
         run = [(x, c) for x, c in zip(three, cases) if x[2][f"wgms_amce_{rgi}"].sim.notna().any()]  # a trial not yet rerun on wgms_gru: left out
         P.bars(ax[4 + k], [x for x, _ in run], f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE calibration / held out)", cases=[c for _, c in run])
+    if temps:
+        temperature_panels(ax[6:], temps)
     fig.tight_layout()
     P.room(fig)
     fig.savefig(pdf)
