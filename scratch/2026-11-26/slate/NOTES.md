@@ -239,3 +239,11 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
 - Thaw reaches 2.5-4 m in mid-August. The 1-2.5 m layers hold liquid 0.15-0.16, at or under field capacity 0.165 (loam), and bbLatflow drains only water above field capacity. The thawed ice stays put and refreezes in autumn. Aug-Sep lateral 0.2 mm/d, ET ~80% of summer rain.
 - Upland fieldCapacity 0.10 on 136 (`fc_rerun.sh`): Aug/Sep/Oct 0.44/0.42/0.46 -> 0.87/1.29/3.01 m3/s (gauge 2.65/2.00/1.20), May 5.95 -> 3.50, June 2.69 -> 5.57; the store drains, a month late. 0.06 fails paramCheck (below theta_res 0.078).
 - Search `mc_added_fc` (`search.sh`): mc_added_full with fieldCapacity@upland [0.08, 0.2] in search_add, so the other parameters can rebalance.
+- mc_added_fc done (160 trials, 21 on the front). Every top trial picks fieldCapacity@upland 0.095 and kAnisotropic 45, k_macropore 2e-5, snow x1.57-1.59. Reruns (`rerun.sh`), six-year scores Q KGE / SWE KGE / MODIS RMSE / water T RMSE (T not fitted):
+  | trial | Q | SWE | SCA | T |
+  |---|---|---|---|---|
+  | 136 (mc_added_full best Q) | 0.56 | 0.58 | 0.15 | 2.89 K |
+  | 121 (best Q) | 0.77 | 0.88 | 0.17 | 2.13 K |
+  | 154 (balanced) | 0.71 | 0.88 | 0.17 | 2.01 K |
+- Monthly flow May-Oct, gauge 6.20/4.02/2.95/2.65/2.00/1.20; 121 6.12/3.77/3.07/2.53/2.01/1.11; 154 4.88/4.58/3.26/2.61/2.05/1.17. Upland lateral flow Aug 1.16 mm/d (was 0.22). The late-summer store is fixed.
+- Still wrong: Aug-Oct rain peaks now too damped (2 rises >50% vs gauge 9, was 29); melt-out 15 d late (12 on 136; more snow); 2006/2009 peaks overshoot; the gauge's early-May rise is missed. Water T summer still +2-3 K. Figure `slate_fc.pdf` (`slate_full_before.pdf` for 136/147).

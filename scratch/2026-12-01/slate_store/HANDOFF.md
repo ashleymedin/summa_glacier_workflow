@@ -6,7 +6,11 @@ User's decisions tonight: work on the late-summer store first; code changes on a
 - Thawed ground ice (~260 mm a summer) becomes soil liquid held at or under field capacity in the 1-2.5 m layers, and bbLatflow moves only water above field capacity, so it never reaches the stream and refreezes in autumn. Details in `../../2026-11-26/slate/NOTES.md`, last section.
 - Lowering upland field capacity to 0.10 on trial 136 drains it: Aug-Sep flow 2-3x, but a month late (October 3.0 m3/s vs gauge 1.2) and May down. Parameters fitted to the old field capacity, so a search.
 
-## Running
+## Result (search done)
+- mc_added_fc: field capacity 0.095 fixes Aug-Oct (within 0.1 m3/s of the gauge each month); six-year Q KGE 0.77 (121) / 0.71 (154 balanced), SWE KGE 0.88, water T 2.0-2.1 K unfitted. Figure `slate_fc.pdf`. NOTES.md has the table.
+- Left: rain peaks too damped, melt-out 15 d late, early-May rise missed. The 63 cm soil setup is not needed for the store; it may still matter for melt timing/water T (soil heat).
+
+## Ran
 - `search.sh`: search `mc_added_fc`, six years, discharge + SNOTEL SWE, fieldCapacity@upland [0.08, 0.2] added (cases.yaml slate_stream_short). 16x10 on 4 ranks, sharing the machine with another session's Lemon search. Log `search.log`, run `runs/slate_stream_short/mc_added_fc`.
 
 ## Next
