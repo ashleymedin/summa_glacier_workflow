@@ -25,7 +25,10 @@ that differ between the upland soil and the debris are then written into its tri
            holds below its sill (bed_lake.py: max_area, elevation, outlet_depth, shape and the mask, unless given), `sed_conc` is wetlandSedConc, the
            sediment its inflow carries (m3 of deposit per m3), and `settle_vel` is wetlandSettleVel, how fast it settles (m s-1);
            `flat_area` is wetlandFlatArea, the area it gains per metre above its outlet (m2 m-1), `floor` for the valley
-           floor's along the reach (valley_floor.py)
+           floor's along the reach (valley_floor.py). A list of wetlands, each with its `hru`, puts them in order: one with
+           `feeds_next: 1` drains to the next open one of its GRU (SUMMA wetlands in series), `use_mask: 0` keeps a lake
+           already open at its area, and `gru`/`under_ice` pass bed_lake.py --gru/--under-ice; each takes its own parameter
+           values by domain in trialParams.nc
   delta    a second wetland in the lake's HRU, the braided delta above it (area, elevation, and the wetland keys above plus
            flat_area, storage_k and fetch): it takes the glacier runoff and drains to the lake once the lake is open; the two
            take their own parameter values by domain in trialParams.nc
@@ -414,6 +417,7 @@ def set_reach_width(routing, topology, width):
 
 def wetland_domain(inputs, wetland, domain):
     """A wetland domain in one land HRU of the cold state in inputs (add_wetland.py); returns that HRU's id."""
+    spec = wetland
     with nc4.Dataset(os.path.join(inputs, "attributes.nc")) as a:
         ids, elev = np.array(a["hruId"][:]), np.array(a["elevation"][:], float)
         land = np.array(a["streamSegId"][:]) <= 0
@@ -427,9 +431,12 @@ def wetland_domain(inputs, wetland, domain):
     cold = os.path.join(inputs, "coldState.nc")
     yaml_path = os.path.join(HERE, "domains", f"{domain}.yaml")
     if wetland.get("basin") == "bed":  # the lake the glacier bed holds below its sill (bed_lake.py); keys given in cases.yaml win
-        out = subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path, "--json"],
+        opts = [f"--gru={wetland['gru']}"] * ("gru" in wetland) + ["--under-ice"] * bool(wetland.get("under_ice"))
+        out = subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path, "--json", *opts],
                              check=True, capture_output=True, text=True).stdout.strip().splitlines()[-1]
-        wetland = {**json.loads(out), **wetland}
+        found = json.loads(out)
+        spec.update({k: v for k, v in found.items() if k not in spec})  # the caller's entry, for its parameters by domain
+        wetland = {**found, **wetland}
         print(f"wetland from the bed: {out}")
     args = [f"--{k}={wetland[k]}" for k in ("depth", "temp") if k in wetland]
     max_area = float(wetland.get("max_area", 0))
@@ -457,7 +464,7 @@ def wetland_domain(inputs, wetland, domain):
     set_param_line(params, "wetlandPoolCooling", wetland.get("pool_cooling", 0.0), 0.0, 10.0)  # K; listed so a rerun can --set it
     if wetland.get("basin") == "bed":
         subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path,
-                        "--write", "--hru", str(int(ids[ix]))], check=True)
+                        "--write", "--hru", str(int(ids[ix])), *opts], check=True)
     elif "mask" in wetland:
         if max_area <= 0:
             raise SystemExit("wetland: a mask needs max_area")
@@ -465,6 +472,57 @@ def wetland_domain(inputs, wetland, domain):
                         os.path.join(HERE, "domains", f"{domain}.yaml"), str(max_area), str(int(ids[ix])),
                         "--box", str(wetland["mask"])], check=True)
     return int(ids[ix])
+
+
+def wetland_domains(inputs, wetlands, domain):
+    """Wetland domains in order (cases.yaml wetland as a list), each wetland_domain's; each entry keeps its HRU index and
+    domain slot for wetland_list_params. Returns their hruIds."""
+    hrus = []
+    for w in wetlands:
+        if "hru" not in w:
+            raise SystemExit("wetland: each of a list needs its hru")
+        hrus.append(wetland_domain(inputs, w, domain))
+        with nc4.Dataset(os.path.join(inputs, "coldState.nc")) as c:
+            dom_type = np.asarray(c["domType"][0], int)
+        with nc4.Dataset(os.path.join(inputs, "attributes.nc")) as a:
+            w["_ix"] = int(np.where(np.array(a["hruId"][:]) == hrus[-1])[0][0])
+        w["_dom"] = int(np.where(dom_type[w["_ix"]] == 5)[0][-1])
+    return hrus
+
+
+def wetland_list_params(inputs, wetlands):
+    """Each wetland's own values of the wetland parameters in trialParams.nc, by domain; a key one lacks takes SUMMA's
+    meaning of none (no area to grow to, no next, the mask, no fetch) or localParamInfo.txt's value."""
+    with nc4.Dataset(os.path.join(inputs, "coldState.nc")) as c:
+        shape = np.asarray(c["domType"][0], int).T.shape  # (dom, hru)
+    now = param_defaults(os.path.join(inputs, "localParamInfo.txt"))
+    fallback = {"wetlandMaxArea": 0.0, "wetlandFeedsNext": 0.0, "wetlandUseMask": 1.0, "lakeFetch": 0.0, "wetlandFlatArea": 0.0,
+                "wetlandSedConc": 0.0}
+    first = lambda v: v[0] if isinstance(v, list) else v
+    with nc4.Dataset(os.path.join(inputs, "trialParams.nc"), "a") as t:
+        if "dom" not in t.dimensions:
+            t.createDimension("dom", shape[0])
+        for key, name in WETLAND_PARAMS.items():
+            if not any(key in w for w in wetlands):
+                continue
+            value = np.full(shape, fallback.get(name, now.get(name, 0.0)))  # domains that are not wetlands ignore it
+            for w in wetlands:
+                value[w["_dom"], w["_ix"]] = float(first(w[key])) if key in w else fallback.get(name, now.get(name, np.nan))
+                if np.isnan(value[w["_dom"], w["_ix"]]):
+                    raise SystemExit(f"wetland: {name} has no value for the wetland in HRU {w['hru']}")
+            var = t[name] if name in t.variables else t.createVariable(name, "f8", ("dom", "hru"))
+            var[:] = value
+    print(f"{inputs}/trialParams.nc: {len(wetlands)} wetlands' parameters by domain")
+
+
+def param_defaults(path):
+    """Each parameter's default value in a localParamInfo.txt."""
+    default = {}
+    for line in open(path):
+        if "|" in line and not line.lstrip().startswith(("!", "'")):
+            parts = line.split("|")
+            default[parts[0].strip()] = float(parts[1].strip().replace("d", "e").replace("D", "e"))
+    return default
 
 
 def delta_domain(inputs, delta, lake):
@@ -543,6 +601,8 @@ def build(name, spec, cases_dir):
                    + (["--upland", soil["class"], str(soil["sand"])] if soil else []), check=True)
     if "delta" in spec:
         wetland_trial_params(inputs, spec["wetland"], spec["delta"])
+    if isinstance(spec.get("wetland"), list):
+        wetland_list_params(inputs, spec["wetland"])
     if spec.get("glacier_k") == "length":
         glacier_k_by_length(inputs, load_config(os.path.join(HERE, "domains", f"{spec['domain']}.yaml")))
 
@@ -705,11 +765,14 @@ def build_inputs(name, spec, cases_dir):
                 shutil.rmtree(os.path.join(dest, "forcing"))
             shutil.copytree(os.path.join(built, "forcing"), os.path.join(dest, "forcing"))
             for key in ("wetland", "delta"):  # flat_area: floor is the valley floor's spread above the outlet (valley_floor.py)
-                if spec.get(key, {}).get("flat_area") == "floor":
+                if isinstance(spec.get(key), dict) and spec[key].get("flat_area") == "floor":
                     from valley_floor import flat_area
                     spec[key] = {**spec[key], "flat_area": round(flat_area(os.path.join(HERE, "domains", f"{spec['domain']}.yaml"))[0], -2)}
                     print(f"{key} flat_area from the valley floor: {spec[key]['flat_area']:.0f} m2 m-1")
-            wet = f", wetland in HRU {wetland_domain(inputs, spec['wetland'], spec['domain'])}" if "wetland" in spec else ""
+            if isinstance(spec.get("wetland"), list):
+                wet = f", wetlands in HRUs {wetland_domains(inputs, spec['wetland'], spec['domain'])}"
+            else:
+                wet = f", wetland in HRU {wetland_domain(inputs, spec['wetland'], spec['domain'])}" if "wetland" in spec else ""
             if "delta" in spec:  # after the lake, so it takes the next domain slot of the same HRU
                 wet += f", delta in HRU {delta_domain(inputs, spec['delta'], spec['wetland'])}"
             fit_trial_params(inputs)

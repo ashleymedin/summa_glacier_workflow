@@ -432,7 +432,12 @@ lemon_stream_grus:
   glacier_k: length
   gru_snow: [1, 2]                              # as lemon_grus_snow
   albedo_gru: [1, 2, 3]
-  wetland: {area: 150000, hru: 1, elevation: 761, depth: 11, outlet_depth: [11, 7, 17], fetch: 250}
+  wetland:                                      # Thomas Glacier's water through its three lakes in series, open at the start at their outlines' areas (upper: the domain's lakes, the others NHD) and elevations (Copernicus), 11 m deep; then the lakes the beds hold under Ptarmigan and Lemon Creek Glacier, which open as the ice leaves (bed_lake.py --under-ice)
+    - {hru: 1, area: 91500, elevation: 851, depth: 11, outlet_depth: 11, fetch: 470, feeds_next: 1, use_mask: 0}   # upper lake
+    - {hru: 1, area: 76200, elevation: 712, depth: 11, outlet_depth: 11, fetch: 390, feeds_next: 1, use_mask: 0}   # Lake Thomas
+    - {hru: 1, area: 45000, elevation: 542, depth: 11, outlet_depth: 11, fetch: 380, use_mask: 0}                  # lower lake
+    - {hru: 3, area: 0, basin: bed, gru: 2, under_ice: true, fetch: 160}                                          # below Ptarmigan Glacier
+    - {hru: 6, area: 0, basin: bed, gru: 3, under_ice: true, fetch: 360}                                          # at Lemon Creek Glacier's tongue
   decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2015-10-01, 2026-07-31]

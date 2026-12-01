@@ -7,7 +7,10 @@ Prints the wetland keys of cases.yaml it gives (max_area, elevation = the sill, 
 shape = the exponent of stage against area below it) and, with --write, writes the basin's cells as wetlandMask into the
 attributes (the HRU each cell belongs to is the attributes' cell2hruId; --hru keeps only that HRU's).
 
-    ./bed_lake.py ATTRIBUTES DOMAIN_YAML [--dem DEM.tif ...] [--min-depth 0.5] [--write] [--hru ID] [--json]
+--under-ice keeps only basins the glacier of the coldState.nc beside the attributes covers at the start: a lake already open is a
+flat water surface in the DEM, not a basin. --gru K takes only GRU K's reach.
+
+    ./bed_lake.py ATTRIBUTES DOMAIN_YAML [--dem DEM.tif ...] [--min-depth 0.5] [--write] [--hru ID] [--gru K] [--under-ice] [--json]
 """
 
 import argparse
@@ -27,6 +30,7 @@ from skimage.morphology import reconstruction
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from domain_config import load_config  # noqa: E402
+from compare_glacier_change import THICK4AREA  # noqa: E402
 from glacier_cold_state import grid_transforms  # noqa: E402
 
 
@@ -65,6 +69,8 @@ def main():
     ap.add_argument("--write", action="store_true", help="write the basin into the attributes as wetlandMask")
     ap.add_argument("--hru", type=int, help="hruId whose cells the mask keeps")
     ap.add_argument("--json", action="store_true", help="print the wetland keys as one JSON line instead")
+    ap.add_argument("--gru", type=int, help="only this GRU's reach (1-based)")
+    ap.add_argument("--under-ice", action="store_true", help="only basins under the starting glacier of coldState.nc")
     a = ap.parse_args()
     c = load_config(a.domain)
     dems = a.dem or sorted(glob.glob(os.path.join(HERE, "data", "external", "Copernicus_GLO30", "*.tif")))
@@ -72,17 +78,23 @@ def main():
     if c.get("grus"):  # one reach per GRU (add_stream_grus.py)
         from add_stream_grus import gru_line
         c["utm_crs"] = crs
-        paths = [(f"GRU {k} reach", gru_line(c, k)) for k in range(1, len(c["grus"]) + 1)]
+        paths = [(f"GRU {k} reach", gru_line(c, k)) for k in range(1, len(c["grus"]) + 1) if a.gru in (None, k)]
     else:
         paths = [("reach", gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0])]
 
+    ice = None
+    if a.under_ice:
+        with nc4.Dataset(os.path.join(os.path.dirname(os.path.abspath(a.attributes)), "coldState.nc")) as cs:
+            ice = np.ma.filled(cs["surface_elev"][:].astype(float), np.nan)
     with nc4.Dataset(a.attributes, "a" if a.write else "r") as at:
+        if ice is not None:
+            ice = (ice - np.ma.filled(at["bed_elev"][:].astype(float), np.nan)) > THICK4AREA
         mask = np.zeros(at["bed_elev"].shape)
         found = []  # (name, cell centres, cell size) of each basin kept
         for name, path in paths:
             xy = np.array([path.interpolate(s).coords[0] for s in np.arange(0.0, path.length, a.step)])
             lon, lat = Transformer.from_crs(crs, 4326, always_xy=True).transform(xy[:, 0], xy[:, 1])
-            best = find_basin(at, tr, xy, sample(dems, np.asarray(lon), np.asarray(lat)), a.min_depth)
+            best = find_basin(at, tr, xy, sample(dems, np.asarray(lon), np.asarray(lat)), a.min_depth, ice)
             if best is None:
                 print(f"{name}: no closed basin")
                 continue
@@ -111,11 +123,12 @@ def main():
             if "wetlandMask" not in at.variables:
                 at.createVariable("wetlandMask", "f8", at["bed_elev"].dimensions, fill_value=0.0)
                 at["wetlandMask"].long_name = "binary mask of cells a wetland can fill once free of ice"
-            at["wetlandMask"][:] = mask
+            at["wetlandMask"][:] = np.maximum(np.ma.filled(at["wetlandMask"][:], 0.0), mask)  # another lake's cells stay
 
 
-def find_basin(at, tr, xy, zpath, min_depth):
-    """The deepest-by-volume basin a path crosses on any glacier grid: (volume, grid, gru, cells, sill, bed, depth, cell area)."""
+def find_basin(at, tr, xy, zpath, min_depth, ice=None):
+    """The deepest-by-volume basin a path crosses on any glacier grid, of those under ice at the start if ice (ygrid, xgrid,
+    grid, gru) is given: (volume, grid, gru, cells, sill, bed, depth, cell area)."""
     best = None
     for u in range(at.dimensions["gru"].size):
         for g in range(at.dimensions["grid"].size):
@@ -141,6 +154,8 @@ def find_basin(at, tr, xy, zpath, min_depth):
                 if k == 0:
                     continue
                 cells = basins == k
+                if ice is not None and not (cells & ice[:ny, :nx, g, u]).any():
+                    continue
                 volume = depth[cells].sum()
                 if best is None or volume > best[0]:
                     best = (volume, g, u, cells, filled[cells].max(), bed, depth, abs(tr[gid].a * tr[gid].e))
