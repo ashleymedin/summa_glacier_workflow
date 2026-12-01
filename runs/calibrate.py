@@ -67,7 +67,7 @@ DOMAIN_CHAIN = ["theta_res@upland", "critSoilWilting@upland", "critSoilTranspire
 # pooling; its wind and air are the HRU's, its area is the imagery's, its snowfall and lapse the HRU's, the reach width mizuRoute's. --pin-trial holds the
 # rest at a glacier calibration's trial
 STREAM_ONLY = ["wetlandStorageK", "wetlandMinDepth", "wetlandPoolCooling",
-               "albedoFrznWatVisible@wetland", "albedoFrznWatNearIR@wetland"]
+               "albedoFrznWatVisible@wetland", "albedoFrznWatNearIR@wetland", "C_ATGW"]
 STREAM = DOMAIN + STREAM_ONLY
 
 SEARCHES = {
@@ -89,6 +89,7 @@ SEARCHES["stream"] = dict(SEARCHES["domain"], params=STREAM,
                           bounds=dict(SEARCHES["domain"]["bounds"],
                                       wetlandStorageK=(600.0, 600.0),    # s; held at SUMMA's floor, the fit flat below about 1000 s (stream_cheap_r9)
                                       wetlandPoolCooling=(0.0, 8.0),     # K of cold-air pooling while the upland holds snow
+                                      C_ATGW=(0.0, 1.0),                 # groundwater from deep (0) to the recent air (1), with gwTemp airTemp
                                       **{"albedoFrznWatVisible@wetland": (0.7, 0.7),   # lake ice in spring, held (Sentinel-2 openings, 23 Nov)
                                          "albedoFrznWatNearIR@wetland": (0.5, 0.5)}))
 
