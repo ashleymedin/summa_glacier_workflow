@@ -37,6 +37,7 @@ from matplotlib.patches import Patch, Rectangle, Polygon as MplPolygon
 from rasterio.features import geometry_mask
 from rasterio.warp import Resampling, reproject
 from shapely.geometry import LineString, Point, Point, Polygon, box
+from shapely.ops import substring
 
 from domain_config import load_config
 
@@ -256,8 +257,12 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
         yaml_lakes(c).plot(ax=ax, color="#a6cee3", edgecolor=BLUE, linewidth=0.6, zorder=9)
     if a.reaches and c.get("grus"):  # the reach of each GRU (add_stream_grus.py), labelled by id; dotted off the NHD lines
         from add_stream_grus import reach_parts
+        fracs = gru_reach_start(a.reach_run) if a.reach_run and setup == "added" else {}
         for k in range(1, len(c["grus"]) + 1):
             line, on, off = reach_parts(c, k)
+            if fracs.get(k, 1.0) < 1.0:  # the stretch open at the run's start, up from the GRU's outlet at the line's end
+                keep = substring(line, line.length * (1 - fracs[k]), line.length).buffer(1.0)
+                on, off = on.intersection(keep), off.intersection(keep)
             for geom, kw in ((on, dict(lw=2.8)), (off, dict(lw=2.8, ls=(0, (2.2, 0.9))))):
                 for part in getattr(geom, "geoms", [geom]):
                     if part.length > 0:
@@ -359,6 +364,27 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None):
     return span
 
 
+def gru_reach_start(run):
+    """Each GRU's reach open fraction at the run's start state, as SUMMA's reachOpenFraction: up to its lowest reachDist cell holding ice."""
+    import glob
+    import netCDF4 as nc4
+    from compare_glacier_change import THICK4AREA
+    with nc4.Dataset(os.path.join(run + "_settings", "attributes.nc")) as d:
+        dist, bed = (np.ma.filled(d[v][:].astype(float), 0.0) for v in ("reachDist", "bed_elev"))
+    with nc4.Dataset(glob.glob(os.path.join(run, "state", "*restart*.nc"))[0]) as d:
+        surf, debris = (np.ma.filled(d[v][:].astype(float), np.nan) for v in ("surface_elev", "debris_thick"))
+    fracs = {}
+    for u in range(dist.shape[-1]):
+        on = dist[..., u] > 0
+        if not on.any():
+            continue
+        ice = on & (np.nan_to_num(surf[..., u] - debris[..., u] - bed[..., u], nan=0.0) > THICK4AREA)
+        top = dist[..., u][on].max()
+        fracs[u + 1] = min(dist[..., u][ice].min() if ice.any() else top, top) / top
+    print("reach open at the start:", {k: round(f, 3) for k, f in fracs.items()})
+    return fracs
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("output", help="figure to write (.pdf or .png)")
@@ -373,6 +399,8 @@ def main():
     p.add_argument("--streams", action="store_true", help="the NHD streams and lakes, and the terminus-to-gauge windows of the YAML")
     p.add_argument("--wetlands", nargs="+", default=[], metavar="BASIN:SETUP:CASE[:RUN]",
                    help="each stream case's wetlands at the start: with RUN (a rerun's folder) its reach and fan at the run's start, else its lake's basin mask or its fan")
+    p.add_argument("--reach-run", default=None, metavar="RUN",
+                   help="a split stream case's rerun folder: each GRU's reach on the added-data panel as open at the run's start")
     p.add_argument("--split", action="store_true", help="the setups in their GRUs (<basin>_grus.yaml, <basin>_general_grus.yaml) where there are")
     a = p.parse_args()
     fig, axes = plt.subplots(len(a.basins), len(a.setups), figsize=(max(4.6 * len(a.setups), 6.6), 5.6 * len(a.basins)), squeeze=False)
