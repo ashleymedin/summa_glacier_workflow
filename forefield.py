@@ -53,8 +53,9 @@ NEAR, STEP, GAP, MIN_FAN, MIN_DELTA = 400.0, 10.0, 100.0, 300.0, 100.0   # m: bo
 
 
 def apply(spec):
-    """A case spec with `forefield: true` filled from its domain's forefield.json: the reach is the path above the plain, growing
-    up it from the plain's head (grow_from), and the wetland the plain at its low-flow area A0 and median elevation."""
+    """A case spec with `forefield: true` filled from its domain's forefield.json. A fan: the reach is the path above the plain,
+    growing up it from the plain's head (grow_from), and the wetland the plain at its low-flow area A0 and median elevation.
+    A delta: the wetland stays the lake and the delta is a second wetland above it, up to A0 at the plain's elevation."""
     if not spec.get("forefield"):
         return spec
     c = load_config(os.path.join(HERE, "domains", f"{spec['domain']}.yaml"))
@@ -62,6 +63,8 @@ def apply(spec):
         f = json.load(fh)
     if f["kind"] == "none":
         return {k: v for k, v in spec.items() if k != "wetland"}
+    if f["kind"] == "delta":  # the lake keeps its own keys; the delta above it opens with the ice up to its low-flow area
+        return {**spec, "delta": {**spec.get("delta", {}), "area": 0, "max_area": f["a0_m2"], "elevation": f["elevation_m"]}}
     stream = {**spec["stream"], "length": f["path_m"] - f["from_gauge_m"], "grow_from": f["from_gauge_m"]}
     wetland = {**spec.get("wetland", {}), "area": f["a0_m2"], "max_area": f["a0_m2"], "elevation": f["elevation_m"]}
     return {**spec, "stream": stream, "wetland": wetland}
