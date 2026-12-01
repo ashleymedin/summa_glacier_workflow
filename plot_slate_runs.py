@@ -98,7 +98,8 @@ def main():
             a.plot(e.index, e.sim.values, color=c, lw=0.7, alpha=0.9, label=f"{label}: {metric.upper()} {score}{units}")
         a.set_xlim(start, end)
         a.set_ylabel(ylabel)
-        a.legend(fontsize=7.5, loc="upper left", ncol=len(sims) + 1, framealpha=0.9)
+        for h in a.legend(fontsize=7.5, loc="upper left", ncol=len(sims) + 1, framealpha=0.9).get_lines():
+            h.set_linewidth(2)
         lo, hi = a.get_ylim()
         a.set_ylim(lo, hi + 0.3 * (hi - lo))
         a.text(0.995, 0.95, "held out", transform=a.transAxes, color="grey", fontsize=8, ha="right", va="top")
@@ -116,7 +117,8 @@ def main():
         a.set_xticks(ticks.day_of_year, ticks.strftime("%b"))
         a.set_xlim(1, 365)
         a.set_ylabel(ylabel)
-        a.legend(fontsize=7.5, loc="upper right")
+        for h in a.legend(fontsize=7.5, loc="upper right").get_lines():
+            h.set_linewidth(2)
         a.set_title(f"{title}, WY{start.year + 1} to {end:%b %Y}, on gauged days", loc="left", fontsize=10)
     fig.tight_layout()
     fig.savefig(pdf)
