@@ -37,7 +37,7 @@ for hh, k in zip(*np.nonzero(dom == 6)):
     n = f"R{hg[hh]}"
     for v, lab, sc, off in (("scalarStreamTemp_mean", "Tcol", 1, -273.15), ("scalarStreamDepth_mean", "depth m", 1, 0), ("scalarStreamVelocity_mean", "vel", 1, 0),
                             ("scalarNetRadiation_mean", "Rnet", 1, 0), ("scalarSenHeatGround_mean", "H", 1, 0), ("scalarLatHeatGround_mean", "LE", 1, 0),
-                            ("scalarGroundNetNrgFlux_mean", "G", 1, 0), ("scalarSnowDepth_mean", "snow m", 1, 0), ("DOMarea_mean", "area m2", 1, 0)):
+                            ("scalarGroundNetNrgFlux_mean", "G", 1, 0), ("scalarSnowDepth_mean", "snow m", 1, 0), ("DOMarea_mean", "area m2", 1, 0), ("scalarStreamWetFrac_mean", "wetFrac", 1, 0)):
         if v in d.variables:
             cols[f"{n} {lab}"] = pd.Series(f(d[v][:, hh, k]) * sc + off, index=td)
 df = pd.DataFrame(cols)
