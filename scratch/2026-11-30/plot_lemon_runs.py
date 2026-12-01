@@ -82,7 +82,7 @@ def main():
     ax[0].text(held - 0.35, 0.80, "held out", transform=ax[0].get_xaxis_transform(), color="grey", fontsize=8, va="top")
     ax[0].set_ylabel("Discharge (m$^3$ s$^{-1}$)")
     ax[0].legend(fontsize=8, ncol=len(sims) + 1, loc="upper left")
-    ax[0].set_title("(a) Daily discharge, WY2006–2026 (KGE on the scored days: WY2006–15 / WY2016–20)", loc="left", fontsize=10)
+    ax[0].set_title("(a) Daily discharge, WY2006–2026 (KGE calibration / held out)", loc="left", fontsize=10)
 
     doy = lambda x: x.groupby(x.index.day_of_year).mean()  # noqa: E731
     qo = doy(q)
@@ -102,13 +102,13 @@ def main():
     three = [(label, s, ev) for label, s, _, ev in sims]
     P.HELD = "2022-10-01"  # the stakes are calibrated through WY2022
     P.bars(ax[2], three, "mass_balance", "USGS stakes",
-           "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE to winter 2022 / from summer 2022)", seasonal=True, cases=cases)
+           "(c) Lemon Creek Glacier, seasonal balances, winter solid and summer hatched (RMSE calibration / held out)", seasonal=True, cases=cases)
     P.HELD = "2015-10-01"  # WGMS stamps WY2015 on 1 Oct 2015, after the calibration years
-    P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE WY2006–14 / WY2015–25)", cases=cases)
+    P.bars(ax[3], three, "wgms_amce", "WGMS estimate", "(d) Lemon Creek Glacier, annual balances (RMSE calibration / held out)", cases=cases)
 
     for k, (g, (rgi, name)) in enumerate(WGMS.items()):
         run = [(x, c) for x, c in zip(three, cases) if x[2][f"wgms_amce_{rgi}"].sim.notna().any()]  # a trial not yet rerun on wgms_gru: left out
-        P.bars(ax[4 + k], [x for x, _ in run], f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE WY2006–14 / WY2015–25)", cases=[c for _, c in run])
+        P.bars(ax[4 + k], [x for x, _ in run], f"wgms_amce_{rgi}", "WGMS estimate", f"({'ef'[k]}) {name} Glacier (G{g}), annual balances (RMSE calibration / held out)", cases=[c for _, c in run])
     fig.tight_layout()
     P.room(fig)
     fig.savefig(pdf)
