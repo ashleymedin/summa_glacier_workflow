@@ -1,74 +1,78 @@
-# Handoff: stream cases after the under-ice fix (1 Dec 2026, evening)
+# Handoff: stream cases, setup and end figures (1 Dec 2026, evening)
 
 Read first: memory `project_under_ice_gwtemp.md`; the plan doc (Claude Doc 91bb44e7-a1b3-420f-bdef-b786d0ff43f8, Model changes
-section); `streamtemp/glacier_forcing_runs.tex` Figs 2, 3, 9 and the paragraph "Under ice and snow the reach is at the freezing point".
-The paper is in svn (~/Research/USask/Writeups/summa_sundials_svn/coldstream), not git.
+section); `streamtemp/glacier_forcing_runs.tex`, section "The proglacial zone". The paper is in svn
+(~/Research/USask/Writeups/summa_sundials_svn/coldstream), not git.
 
-## Where things stand
+## Decided
 
-- SUMMA multi-calib 3441fd3a (changelog 8b9070dc): reach water above freezing gives its heat to the base of the ice or snow over
-  it, h = 1622 U^0.8 / D^0.2 (Ashton 1986). The reaches now sit at 0 °C under ice and snow, as the gauges do in spring.
-- Every stream case is on `gwTemp airTemp` (C_ATGW 0.5, window 7 d), in cases.yaml (5fe455a, 6a08dfc). `deepTherml bedrockLyrs`
-  only conducts. With soilBase the groundwater melts the reach's snow from below and May runs warm.
-- Choices made: Wolverine takes the lake and the delta, and Gulkana takes the fan.
-- The snowfall tie is in calibrate.py and rerun_trials.py (`tie_open_water`, 958b6a2):
-  - On raw forcing only, the wetland and reach domains take frozenPrecipMultip@upland. This makes the general Wolverine lake open.
-  - Station-corrected cases keep 1.0.
-- Reruns are labelled:
-  - `*_ui`: untied. These are used in Figs 2, 3 and 9.
-  - `*_uis`: the tie test.
-  - `454_ui_snow`: general Wolverine, tied.
+- **Physics:** reach water above freezing gives its heat to the ice or snow over it (SUMMA multi-calib 3441fd3a, Ashton). Every stream case is on `gwTemp airTemp` (C_ATGW 0.5, 7-day window). `deepTherml bedrockLyrs` only conducts.
+- **Setups:** Wolverine takes the lake and its delta on both setups. Gulkana takes the fan on both setups.
+- **Snowfall tie:** on raw forcing only, the wetland and reach take frozenPrecipMultip@upland (`tie_open_water`, 958b6a2). That it reached the tied Gulkana run is confirmed: snow on the reach doubled, so 0.41 → 0.58 K came from the tie.
+- **Figure order:** the setup figure, then Wolverine best, then Gulkana best, then the end figure. The tex is already moved; with that order the setup figure is now Fig 6 and the end figure Fig 9.
+- **Fig 2/3 panels e and f:** the chosen setup of each calibration only (added-data and general), coloured as panels a–d. Panel f covers only days of year the gauge holds in three years or more (all of 2006 on Gulkana). The other options' numbers stay in the text.
 
-| run | stream RMSE (cal / held out), K |
-|---|---|
-| Wolverine 420 lake+delta `420_delta_ui` | 0.51 / 0.50 (was 0.59 / 0.66) |
-| Gulkana 440 fan `440_fan_ui` | 0.41 (was 0.64) |
-| general Wolverine 454 `454_ui_snow` | 0.74 / 1.06 (was 1.16 / 1.41) |
+## New today: forefield.py (workflow 99f9f32)
 
-## Running
+How the general setup knows whether a basin gets a delta or a fan:
 
-Stream search `runs/wolverine_stream_delta/stream_ui` (scratch/2026-12-01/stream_ui/run.sh, log runs/logs/2026-12-01/stream_ui):
+- **Ground:** beside the NHD path from the ice front to the gauge, the ground is Copernicus GLO-30 (2011–14). Where the setup's bed is lower (ice gone since the DEM was flown), it is the bed, filled to its sills with the path carved in at the DEM's heights.
+- **Plain:** under 4°, bare (Sentinel-2 median NDVI under 0.2) and not ice in the scenes. Water standing on the path in most scenes is a lake.
+- **Classification:** the lowest plain stretch off the lake, gaps of 100 m joined:
+  - a lake just below it and 100 m or longer: **delta**;
+  - no lake below and 300 m or longer: **fan**;
+  - otherwise: **none**.
+- **Wetted area:** unmixed from SWIR, then fitted against the gauge's flow as A² = A0² + sQ. A0 is wetlandMaxArea.
+- **Outputs:** `data/domain_*/observations/forefield/forefield.json`, plus `forefield_path.csv` (each test every 10 m up the path) and `forefield.png`.
+- **In a case:** `forefield: true` in cases.yaml makes build_cases (and the plots) take the reach as the path above the plain, growing from its head (`grow_from`, reach_dist `--start`), and the wetland's area, max_area and elevation from the json.
 
-- Trial 420 is pinned, untied. The free parameters are wetlandStorageK, wetlandPoolCooling, the frozen-water albedos @wetland and C_ATGW (0–1).
-- It runs 12 × 8 on 3 ranks.
-- At generation 4 of 8 its best stream RMSE is 0.44 K (calibration period).
-- The third objective prints `************`. That is mass balance overflowing its print format, as it did in every earlier search; it does not matter.
-- When it finishes:
-  1. Read the front and the C_ATGW values.
-  2. Rerun the chosen member on its held-out period.
-  3. Put C_ATGW into the stream cases' basinParamInfo.txt if it is well constrained.
+| domain | kind | plain stretch | A0 |
+|---|---|---|---|
+| Gulkana general | fan | lowest 1750 m | 40,500 m² |
+| Gulkana added-data | fan | lowest 1750 m | 42,100 m² |
+| Wolverine general | delta | 190 m | 0.046 km² of plain |
+| Wolverine added-data | delta | 160 m | 0.0081 km² of plain |
 
-## To do (the user's points of 1 Dec evening)
+- On Gulkana the old imagery fit on the USGS DEM gave A0 40,000 m². The fitted s is 5.3e8 against SUMMA's 2FK of 4.1e8.
+- On Wolverine, Sentinel-2 shows a delta of 0.008–0.016 km².
+- Only `gulkana_general_stream` uses this. `wolverine_general_stream` could take its delta the same way; it still has no delta.
 
-1. **Figs 2f and 3f: too wide a range, and the wrong comparison.**
-   - The y-range is too wide, and the panels still compare options that are now settled: no lake / lake / lake+delta on Wolverine; no fan / fan / fan with flow / soilBase / aquiferTemp on Gulkana.
-   - Redraw them with the chosen setup only (Wolverine lake+delta, Gulkana fan) against the gauge, on a y-range fitted to those lines. The gauges run from about −0.1 to 2 °C; a fit-to-data range is fine.
-   - Possibly add the C_ATGW search member once it exists.
-   - Script: scratch/2026-12-01/under_ice/figs.sh, which calls plot_setup_runs.py; `temp:` specs give the lines. Check plot_setup_runs.py for where the temperature panel's limits come from; `ROOM` adds space at the top for the legend.
-   - Move the option comparisons into the text. glacier_forcing_runs.tex already gives their numbers.
-2. **Gulkana fan runs are on stale inputs.**
-   - `440_fan_ui` (Figs 3, 9d) used `--inputs runs/gulkana_stream_fan/summa_inputs`. Its TBL files date from 16 Nov, so it lacks the short tundra.
-   - Another session rebuilt `runs/gulkana_stream` itself at 15:09 (020ce68), with the fan built in: short tundra, wetlandMaxArea 40000, wetlandFlatArea 51400.
-   - Rerun 440 straight from `runs/gulkana_stream` (no `--inputs`), untied, then redraw Figs 3 and 9.
-   - Spin-up: `runs/gulkana_stream/spinup` was redone at 14:49 by that session.
-3. **Check the tie result before the text leans on it.** `440_fan_uis` gave 0.58 K, with Jan–Apr ice of 2.78 m against 1.34 m and twice the snow. I attributed that to the tie, but its trialParams.nc shows the same frozenPrecipMultip as `440_fan_ui`. Confirm the tie really reached the run, by checking how rerun_trials passes the tied values. If the tie did not reach the run, the 0.58 K comes from something else, and the text and the 958b6a2 commit message are wrong.
-4. **Growing reaches.**
-   - The added-data cases (wolverine_stream_delta, 2100 m; gulkana_stream, 1200 m) have fixed reaches.
-   - `grow: true` is only on wolverine_general_stream and lemon_stream_grus.
-   - The user asked whether ours grow. Decide whether the added-data cases should grow too: retreat is slow on the added-data setup, but it is consistent to have both grow.
-   - Fig 9 draws the NHD path from the recent ice front to the gauge. It does not draw the model's reach, so a growing reach never shows. Add the model reach at 2026: its length from output, drawn from the gauge back up the path, or the start-to-end extent.
-5. **Fig 9d: the fan is hard to see.**
-   - It is drawn, but only in the inset, as a 41 m amber strip (area / length along the path from 1200 m to the gauge). Part of it lies outside the basin line, because the gauge sits on the outlet.
-   - Consider a wider line, or a marker on the main panel.
-6. **Fig 9c has no fan.** Gulkana's general setup has no stream case (Gulkana is a test basin for paper 2). Either build `gulkana_general_stream` (raw forcing, so the tie applies) or say so in the caption. The caption already says it.
-7. **Not done.**
-   - summa_test_cases baselines with stream reaches change with 3441fd3a, and that has not been propagated.
-   - Fig 7 is still on the old build.
-   - Lemon stream inputs and spin-ups belong to the Lemon session. Slate is not on airTemp.
+## Runs
+
+| run | case | stream RMSE (cal / held out) | status |
+|---|---|---|---|
+| `440_fan_setup` | gulkana_stream (rebuilt, short tundra) | 0.39 K | use for Fig 3, 9d |
+| `465_fan_snow1` | gulkana_general_stream, untied (fan/reach multiplier 1.0) | 0.52 K | stand-in for Fig 3, 9c |
+| `465_fan` | same, tied (multiplier 4.78) | — | **fails**, see below |
+| `454_tundra` | wolverine_general_stream rebuilt on short tundra, tied | running (setup_fan/wolverine_general.sh) | for Fig 2, 9a |
+| `420_delta_ui` | wolverine_stream_delta, old tundra | 0.51 / 0.50 | replace after the rebuild |
+
+**The stream search `stream_ui`** runs on wolverine_stream_delta (trial 420 pinned; free: C_ATGW, wetlandPoolCooling, wetlandStorageK and the frozen-water albedos @wetland). It is at generation 7 of 8, best 0.434 K. When it finishes:
+1. Read the front and the C_ATGW values.
+2. Rebuild wolverine_stream_delta on the short tundra (the pasted tundra handoff; it also brings `flat_area: floor`), spin it up, and rerun 420 with the delta (label `delta_tundra`).
+3. Rerun the search's chosen member on that rebuilt case too.
+
+## Bug: SWE does not balance on Gulkana's general fan when tied
+
+- **Symptom:** `gulkana_general_stream` trial 465 with the fan and reach at the upland's raw-forcing multiplier (4.78) fails on 2006-05-23 21:00 in HRU 1, dom_type 5 (the fan). The snowpack is 571 mm and loses 6.9 mm in an hour that no flux accounts for. Flooded snow (`floodSnowTotal`) is already subtracted, so it is something else: snow over a wetland with a flow-scaled area (wetlandMaxArea > 0), or the wetland's water melting the snow from below.
+- **Reproduce:** `runs/gulkana_general_stream/calibration_s43_rerun/sample_465_fan/output/failed_trials/dds_s000001/rerun.sh`.
+- **Until it is fixed:** the general Gulkana stand-in is the untied run, and the captions must say so.
+
+## Figures to make after the reruns
+
+- **Setup figure** (`basin_setup_streams.pdf`): `plot_basin_setup.py ... --streams --stations --reaches --wetlands wolverine:general:wolverine_general_stream wolverine:added:wolverine_stream_delta gulkana:general:gulkana_general_stream gulkana:added:gulkana_stream`. The caption is updated.
+- **Figs 2/3:** scratch/2026-12-01/under_ice/figs.sh needs its `temp:` specs changed to the two chosen runs per basin, as in setup_fan.
+- **Fig 9:** scratch/2026-12-01/end_lake/figs.sh needs gulkana general's fifth field (`runs/gulkana_general_stream/calibration_s43_rerun/sample_465_fan_snow1`) and the new runs. The fan now follows the setup's own path. Update the caption's Gulkana general sentence ("has no stream case").
+
+## Not done
+
+- summa_test_cases baselines with stream reaches change with 3441fd3a; not propagated.
+- Fig 7 (lake area) is on the old build.
+- The reach width (3.5 m) is still from the 1 m image on both Gulkana setups.
 
 ## Rules
 
 - Commit locally, never push, no Co-Authored-By.
-- Other sessions share this checkout: stage only your own files. `git status` shows their runs/slate_* and runs/wolverine_general_stream.
-- Use caffeinate for unattended runs, and `OMPI_MCA_mpi_yield_when_idle=1`.
+- Other sessions share this checkout (Lemon edits build_cases.py and cases.yaml): stage only your own hunks.
+- Use caffeinate and `OMPI_MCA_mpi_yield_when_idle=1`.
 - Put Wolverine before Gulkana everywhere.
