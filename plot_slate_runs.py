@@ -117,7 +117,7 @@ def main():
         a.set_xlim(1, 365)
         a.set_ylabel(ylabel)
         a.legend(fontsize=7.5, loc="upper right")
-        a.set_title(f"{title}, {start.year}–{end.year}, on gauged days", loc="left", fontsize=10)
+        a.set_title(f"{title}, WY{start.year + 1} to {end:%b %Y}, on gauged days", loc="left", fontsize=10)
     fig.tight_layout()
     fig.savefig(pdf)
     print(f"wrote {pdf}")
