@@ -3,7 +3,8 @@
 
 Each GRU's reach is drawn from its outlet up its open length on the last day (SUMMA reachOpenFraction: up to the lowest reachDist
 cell that holds ice). Thomas Glacier's three lakes are drawn as their outlines, at the area they keep. A lake from the bed fills the
-mask cells of its HRU free of ice at the end, lowest bed first, up to its last day's area (DOMarea).
+mask cells of its HRU free of ice at the end, lowest bed first, up to its last day's area (DOMarea); the part of its basin still
+under ice is not drawn.
 
     python scratch/2026-12-01/lemon_lakes/plot_lemon_end.py OUT.pdf GENERAL_RUN:LABEL ADDED_RUN:LABEL STREAM_RUN
 """
@@ -97,8 +98,6 @@ def stream_overlay(ax, c, run, case):
             wet = np.zeros(free.shape, bool)
             wet.flat[order] = True
             ext = (t.c, t.c + t.a * m, t.f + t.e * n, t.f)
-            ax.contour(t.c + t.a * (np.arange(m) + 0.5), t.f + t.e * (np.arange(n) + 0.5), cells.astype(float), levels=[0.5],
-                       colors=[LAKE_EDGE], linewidths=HRU_LW, linestyles=":", zorder=7.6)
             if wet.any():
                 ax.imshow(np.ma.masked_where(~wet, wet), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.9, interpolation="nearest", zorder=7.5)
             notes.append(f"HRU {hid_k} bed lake {area / 1e6:.3f} km2 of {cells.sum() * cell / 1e6:.3f} km2 basin, {free.sum() * cell / 1e6:.3f} km2 free")
@@ -123,7 +122,6 @@ def main():
                Line2D([], [], color=pge.PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
                Line2D([], [], color=NAVY, lw=2.4, label="model reach open at the end"),
                Patch(fc=LAKE, ec=LAKE_EDGE, lw=0.6, label="model lake at the end"),
-               Line2D([], [], color=LAKE_EDGE, lw=HRU_LW, ls=":", label="bed basin a lake can fill"),
                Line2D([], [], color="black", lw=1.8, label="basin")]
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     legend_below(fig, axes[None, :], handles, 3)
