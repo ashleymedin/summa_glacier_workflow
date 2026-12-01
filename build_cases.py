@@ -33,8 +33,12 @@ that differ between the upland soil and the debris are then written into its tri
   delta    a second wetland in the lake's HRU, the braided delta above it (area, elevation, and the wetland keys above plus
            flat_area, storage_k and fetch): it takes the glacier runoff and drains to the lake once the lake is open; the two
            take their own parameter values by domain in trialParams.nc
-  forefield  true: the reach and its fan or delta from the domain's forefield.json (forefield.py): the reach the path above the plain,
-           growing from its head, and the wetland the plain at its low-flow area and elevation; no wetland where it finds none
+  forefield  true: the reach and its fan or delta from the domain's forefield.json (forefield.py): for a fan the reach the path above
+           the plain, growing from its head, and the wetland the plain at its low-flow area and elevation; for a delta the `delta`
+           keys get its low-flow area and elevation; no wetland where it finds none
+  width_exp  a stream case's at-a-station width exponent b (streamWidthExp): the wetted width is the reach's times
+           min(1, (Q/Q_ref)^b), Q_ref `ref_runoff` (streamRefRunoff, m s-1, the gauge's mean runoff) times the upstream area;
+           fixed, written to basinParamInfo.txt; b is fitted at the gauge (scratch/2026-12-02/width_exp/fit_b.py)
   merge    two domains become one, one GRU each, with their HRUs, glacier grids and forcing side by side
   decisions  choices of modelDecisions.txt that differ from the template's
   canopy_height  {MODIS class: [top, bottom]} (m) in TBL_MPTABLE.TBL's MODIS block, e.g. a tundra that snow buries
@@ -134,7 +138,7 @@ def set_param_line(params, name, value, lower, upper):
     lines = [l for l in open(params) if l.split("|")[0].strip() != name]
     if lines and not lines[-1].endswith("\n"):
         lines[-1] += "\n"
-    num = lambda x, d: f"{x:12.{d}f}" if abs(x) < 1e6 else f"{x:12.4e}"  # noqa: E731  SUMMA's reader takes no 20-digit fields
+    num = lambda x, d: f"{x:12.{d}f}" if x == 0 or 1e-3 <= abs(x) < 1e6 else f"{x:12.4e}"  # noqa: E731  SUMMA's reader takes no 20-digit fields
     lines.append(f"{name:<26}| {num(value, 6)} | {num(lower, 4)} | {num(upper, 4)}\n")
     open(params, "w").writelines(lines)
 
@@ -761,6 +765,10 @@ def build_inputs(name, spec, cases_dir):
             if spec["stream"] != "grus" and "outlet_elevation" in spec["stream"]:  # the reach falls from the glacier front to its outlet
                 set_param_line(os.path.join(inputs, "localParamInfo.txt"), "reachOutletElev",
                                spec["stream"]["outlet_elevation"], 0.0, 9000.0)
+            if "width_exp" in spec:  # the wetted width follows the flow below the gauge's mean
+                basin = os.path.join(inputs, "basinParamInfo.txt")
+                set_param_line(basin, "streamWidthExp", spec["width_exp"], 0.0, 0.6)
+                set_param_line(basin, "streamRefRunoff", spec["ref_runoff"], 1.0e-9, 1.0e-6)
             if spec.get("grow") if spec["stream"] == "grus" else spec["stream"].get("grow"):
                 subprocess.run([sys.executable, os.path.join(HERE, "reach_dist.py"), os.path.join(inputs, "attributes.nc"),
                                 os.path.join(HERE, "domains", f"{spec['domain']}.yaml"), *(["--grus"] if spec["stream"] == "grus" else
