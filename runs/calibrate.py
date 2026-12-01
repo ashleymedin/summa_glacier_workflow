@@ -108,8 +108,12 @@ RAW_MULTIPLIERS = ["frozenPrecipMultip@glacier"]
 
 NETCDF = Lock()  # netCDF/HDF5 is not thread-safe; threads that run models in parallel take turns at the files
 
-def tie_open_water(settings, values):
-    """The wetland and reach domains in settings take the upland's snowfall multiplier, as they take its forcing; an explicit value stays."""
+def tie_open_water(case, settings, values):
+    """On raw forcing the wetland and reach domains in settings take the upland's snowfall multiplier, which mostly removes the
+    forcing's bias; on station-corrected forcing they keep the corrected snowfall (1.0), the upland's extra being drift onto the land.
+    An explicit value stays."""
+    if case_spec(case).get("forcing") != "raw":
+        return values
     with nc4.Dataset(os.path.join(settings, "coldState.nc")) as d:
         types = set(np.ma.compressed(d["domType"][:]).tolist())
     domains = [name for name, t in (("wetland", 5), ("stream", 6)) if t in types]
@@ -609,7 +613,7 @@ def main():
             free = [n for n in searched_names(search) if n not in pinned]
             if not set(free) <= set(STREAM_ONLY):
                 raise SystemExit(f"not in {name}, so not pinned: {', '.join(sorted(set(free) - set(STREAM_ONLY)))}")
-            tie_open_water(settings, pinned)
+            tie_open_water(a.case, settings, pinned)
             print(f"pinned {len(pinned)} parameters at {a.pin_trial}; searching {', '.join(free)}", flush=True)
         config = config_text(a.case, run_dir, settings, work, cal0, cal1, a.score_start or cal0, cal1,
                              "nsga2", a.population * a.generations, a.population, temperature=a.search == "stream" or no_ice_temp(a.case),
@@ -623,7 +627,7 @@ def main():
     with nc4.Dataset(calibration_file(os.path.join(run_dir, a.name))) as d:
         front = np.flatnonzero(np.asarray(d["pareto_front"][:]) == 1)
         names = [n for n in searched_names(search) if n in d.variables]
-        values = {i: tie_open_water(settings, {n: float(d[n][i]) for n in names}) for i in front}
+        values = {i: tie_open_water(a.case, settings, {n: float(d[n][i]) for n in names}) for i in front}
         cal = np.asarray(d["objective"][:])
         cal_names = [t.strip() for t in d["objective"].target.split(",")]
 

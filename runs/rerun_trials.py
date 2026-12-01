@@ -94,7 +94,7 @@ def main():
         for s in a.samples:
             values[s][k] = float(v)
     for s in a.samples:
-        tie_open_water(os.path.abspath(a.inputs) if a.inputs else os.path.join(run_dir, "summa_inputs"), values[s])
+        tie_open_water(a.case, os.path.abspath(a.inputs) if a.inputs else os.path.join(run_dir, "summa_inputs"), values[s])
 
     def rerun(s):
         with SETUP:  # netCDF/HDF5 is not thread-safe; only the model runs overlap
