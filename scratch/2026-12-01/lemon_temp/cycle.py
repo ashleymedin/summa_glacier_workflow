@@ -23,10 +23,14 @@ d = nc.Dataset([f for f in glob.glob(f"{out}/*_day.nc") if "spinup" not in f][0]
 td = pd.to_datetime(nc.num2date(d["time"][:], d["time"].units, only_use_cftime_datetimes=False, only_use_python_datetimes=True))
 dom = np.asarray(d["domType"][:])
 day = {}
+hid = np.asarray(d["hruId"][:]).astype(int)
 for hh, k in zip(*np.nonzero(dom == 5)):
-    day[f"lake hru{hh+1} T"] = np.ma.filled(d["scalarStreamTemp_mean"][:, hh, k], np.nan) - 273.15
-    day[f"lake hru{hh+1} area km2"] = np.ma.filled(d["DOMarea_mean"][:, hh, k], np.nan) / 1e6
-    day[f"lake hru{hh+1} ice m"] = np.ma.filled(d["scalarLakeIceThick_mean"][:, hh, k], np.nan)
+    Tw = np.ma.filled(d["scalarStreamTemp_mean"][:, hh, k], np.nan)
+    if np.nanmax(Tw) < 0:  # an empty slot
+        continue
+    day[f"lake HRU{hid[hh]}.{k+1} T"] = Tw - 273.15
+    day[f"lake HRU{hid[hh]}.{k+1} area km2"] = np.ma.filled(d["DOMarea_mean"][:, hh, k], np.nan) / 1e6
+    day[f"lake HRU{hid[hh]}.{k+1} ice m"] = np.ma.filled(d["scalarLakeIceThick_mean"][:, hh, k], np.nan)
 for g in range(d.dimensions["gru"].size):
     for v, n in (("glacierRoutedRunoff_mean", "glac"), ("basin__SurfaceRunoff_mean", "surf"), ("basin__AquiferBaseflow_mean", "aqf")):
         day[f"G{g+1} {n} mm/d"] = np.ma.filled(d[v][:, g], np.nan) * 86400e3
