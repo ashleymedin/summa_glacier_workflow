@@ -21,7 +21,7 @@ import yaml
 from matplotlib.colors import ListedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from shapely.ops import substring
+from shapely.ops import linemerge, substring
 
 HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 sys.path.insert(0, HERE)
@@ -37,10 +37,10 @@ WETLAND = 5
 
 
 def last_day(run):
-    """Each wetland's (hru index, dom index, area m2) on the run's last day."""
+    """Each wetland's (hruId, dom index, area m2) on the run's last day, in the output's order (by GRU)."""
     with nc4.Dataset([f for f in glob.glob(os.path.join(run, "output", "*_day.nc")) if "spinup" not in f][0]) as d:
-        types = np.ma.filled(d["domType"][:], -1)
-        return [(h, k, float(d["DOMarea_mean"][-1, h, k])) for h, k in zip(*np.nonzero(types == WETLAND))]
+        types, ids = np.ma.filled(d["domType"][:], -1), np.asarray(d["hruId"][:]).astype(int)
+        return [(ids[h], k, float(d["DOMarea_mean"][-1, h, k])) for h, k in zip(*np.nonzero(types == WETLAND))]
 
 
 def end_surface(run):
@@ -65,7 +65,10 @@ def stream_overlay(ax, c, run, case):
         held = dist[..., u][np.isfinite(dist[..., u]) & (dist[..., u] > 0) & ice[..., u]]
         frac = 1.0 if held.size == 0 or d_all.size == 0 else float(held.min() / d_all.max())
         line = gru_line(c, k)
-        ax.plot(*substring(line, line.length * (1 - frac), line.length).xy, color=NAVY, lw=2.4, zorder=7.4, solid_capstyle="round")
+        line = linemerge(line) if line.geom_type == "MultiLineString" else line
+        parts = list(getattr(line, "geoms", [line])) if frac >= 1 else [substring(line, line.length * (1 - frac), line.length)]
+        for part in parts:
+            ax.plot(*part.xy, color=NAVY, lw=2.4, zorder=7.4, solid_capstyle="round")
         notes.append(f"R{k} {frac * line.length:.0f} of {line.length:.0f} m open")
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
     wets = spec["wetland"] if isinstance(spec["wetland"], list) else [spec["wetland"]]
@@ -77,9 +80,9 @@ def stream_overlay(ax, c, run, case):
         if w.get("basin") != "bed":  # an open lake at its outline, the one whose area is nearest its own
             g = min(outlines, key=lambda o: abs(o.area - w["area"]))
             gpd.GeoSeries([g]).plot(ax=ax, color=LAKE, edgecolor=LAKE_EDGE, linewidth=0.6, zorder=7.5)
-            notes.append(f"HRU {hru_ids[h]} lake {area / 1e6:.3f} km2 (fixed)")
+            notes.append(f"HRU {h} lake {area / 1e6:.3f} km2 (fixed)")
             continue
-        u, hid_k = int(w["gru"]) - 1, hru_ids[h]
+        u, hid_k = int(w["gru"]) - 1, h
         for g in range(ids.shape[0]):
             if ids[g, u] <= 0:
                 continue
@@ -115,6 +118,7 @@ def main():
         ax.set_title(f"Lemon Creek, {s} setup", fontsize=10)
     for line in stream_overlay(axes[1], load_config(cfg("lemon_creek_grus")), os.path.join(HERE, stream), "lemon_stream_grus"):
         print(line)
+    axes[1].set_xlabel(""); axes[1].set_ylabel("")
     handles = [Patch(fc=pge.ICE, ec=pge.PURPLE, lw=pge.OUTLINE_LW, label=f"model glacier, end of {year}"),
                Line2D([], [], color=pge.PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
                Line2D([], [], color=NAVY, lw=2.4, label="model reach open at the end"),
