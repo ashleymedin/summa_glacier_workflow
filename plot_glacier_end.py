@@ -30,6 +30,7 @@ import matplotlib.pyplot as plt
 import netCDF4 as nc4
 import numpy as np
 import rasterio
+from matplotlib import patheffects
 from matplotlib.colors import LightSource
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
@@ -40,10 +41,11 @@ from compare_glacier_change import MIN_DEBRIS, THICK4AREA, yearly
 from domain_config import load_config
 from glacier_cold_state import grid_transforms
 from glacier_rasters import image_ice_fraction
-from plot_basin_setup import BROWN, HRU_LW, DEBRIS_EDGE, OUTLINE_LW, CONTOUR, CONTOUR_INDEX, DIM_ALPHA, HILL_VMIN, ICE_ALPHA, VERT_EXAG, ICE_FILL, PURPLE, chaikin, legend_below, on_grid, soft
+from plot_basin_setup import BROWN, RED, HRU_LW, DEBRIS_EDGE, OUTLINE_LW, CONTOUR, CONTOUR_INDEX, DIM_ALPHA, HILL_VMIN, ICE_ALPHA, VERT_EXAG, ICE_FILL, PURPLE, chaikin, legend_below, on_grid, soft
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICE, ICE_EDGE, OBS = ICE_FILL, "#9e7bb5", "black"  # model ice in plot_basin_setup.py's glacier shade
+HALO = [patheffects.Stroke(linewidth=HRU_LW + 1.2, foreground="white", dashes=dict(dash_offset=0, dash_list=None)), patheffects.Normal()]  # under the observed debris line, hiding the outline it shares
 
 
 def model_end(c, run):
@@ -130,7 +132,7 @@ def panel(ax, config, obs_config, run, label, a, letter):
             ax.contour(gx, gy, soft(deb), levels=[0.5], colors=[DEBRIS_EDGE], linewidths=OUTLINE_LW, zorder=4.5)
     ax.contour(xs, ys, soft(obs_glacier), levels=[0.5], colors=[PURPLE], linewidths=HRU_LW, linestyles="--", zorder=6)
     if obs_debris.any():
-        ax.contour(xs, ys, soft(obs_debris), levels=[0.5], colors=[DEBRIS_EDGE], linewidths=HRU_LW, linestyles="--", zorder=7)
+        ax.contour(xs, ys, soft(obs_debris), levels=[0.5], colors=[RED], linewidths=HRU_LW, linestyles="--", zorder=7).set_path_effects(HALO)
 
     x0, y0, x1, y1 = basin.total_bounds  # the basin and margin of plot_basin_setup.py, so the panels of the two figures match
     pad = 0.06 * max(x1 - x0, y1 - y0)
@@ -180,7 +182,7 @@ def main():
         axes[i, j].set_title(f"{basin.removesuffix('_grus').replace('_', ' ').title()}, {'general' if setup == 'general' else 'added-data'} setup", fontsize=10)
     handles = [Patch(fc=ICE, ec=PURPLE, lw=OUTLINE_LW, label=f"model glacier, end of {year}"), Patch(fc=BROWN, ec=DEBRIS_EDGE, lw=OUTLINE_LW, alpha=0.6, label="model debris, 2 cm or more"),
                Line2D([], [], color=PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
-               Line2D([], [], color=DEBRIS_EDGE, lw=HRU_LW, ls="--", label="observed debris, late-summer imagery"),
+               Line2D([], [], color=RED, lw=HRU_LW, ls="--", path_effects=HALO, label="observed debris, late-summer imagery"),
                Line2D([], [], color="black", lw=1.8, label="basin")]
     fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=3.0)
     legend_below(fig, axes, handles, 3)
