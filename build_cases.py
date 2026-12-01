@@ -509,7 +509,14 @@ def set_decisions(inputs, decisions):
 
 
 def set_canopy_height(inputs, heights):
-    """Canopy top and bottom (HVT, HVB, m) of the given MODIS classes in TBL_MPTABLE.TBL's MODIS block."""
+    """Canopy top and bottom (HVT, HVB, m) of the given MODIS classes in TBL_MPTABLE.TBL's MODIS block, and their HRUs'
+    forcing height MHEIGHT_ABOVE the new top, as upland_domain.py sets it."""
+    from upland_domain import MHEIGHT_ABOVE
+    with nc4.Dataset(os.path.join(inputs, "attributes.nc"), "a") as d:
+        veg, m = d["vegTypeIndex"][:], d["mHeight"][:]
+        for cls, hb in heights.items():
+            m[veg == int(cls)] = float(hb[0]) + MHEIGHT_ABOVE
+        d["mHeight"][:] = m
     path = os.path.join(inputs, "TBL_MPTABLE.TBL")
     lines = open(path).read().split("\n")
     block = lines.index("&noah_mp_modis_parameters")

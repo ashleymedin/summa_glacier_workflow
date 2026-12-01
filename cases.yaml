@@ -306,6 +306,23 @@ slate_stream_canopy:  # slate_stream_lat with the snow seeing the sun: two-strea
   upland_soil: {class: loam, sand: 0.44}
   search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10]}
 
+slate_stream_short:  # slate_stream_lat with mixed tundra low enough for snow to bury (0.5/0.05 m), the canopy's radiation still Beer's law
+  domain: slate_creek
+  dest: runs/slate_stream_short
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow}
+  canopy_height: {19: [0.5, 0.05]}
+  calibrate: [2005-10-01, 2009-09-30]
+  evaluate: [2009-10-01, 2011-12-31]
+  targets: [discharge, stream_temperature, snotel_swe]  # added data; the general setup scores modis_sca in its place (--targets)
+  upland_soil: {class: loam, sand: 0.44}
+  search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10]}
+
 slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezing, for the deep thermal on/off test
   domain: slate_creek
   dest: runs/slate_stream_lat_none
