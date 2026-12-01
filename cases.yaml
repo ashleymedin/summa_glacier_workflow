@@ -417,7 +417,7 @@ lemon_stream_grus:
   gru_snow: [1, 2]                              # as lemon_grus_snow
   albedo_gru: [1, 2, 3]
   wetland: {area: 150000, hru: 1, elevation: 761, depth: 11, outlet_depth: [11, 7, 17], fetch: 250}
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, mass_balance, wgms_gru, stream_temperature]
