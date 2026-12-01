@@ -385,7 +385,7 @@ wolverine_general_stream:
   copy_forcing: false
   stream: {length: 2158, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   wetland: {area: 0, basin: bed, sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2022-10-01, 2026-09-30]
   targets: [discharge, wgms_amce, stream_temperature]
@@ -405,7 +405,7 @@ lemon_stream:
   forcing: station_corrected
   stream: {length: 4660, slope: 0.097, width: 12.5, elevation: 438, latitude: 58.4023, longitude: -134.3979, outlet_elevation: 221}
   wetland: {area: 150000, hru: 2, elevation: 761, depth: 11, outlet_depth: [11, 7, 17], fetch: 250}
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2019-09-30]
   evaluate: [2019-10-01, 2026-07-31]
   targets: [discharge, mass_balance, stream_temperature]
