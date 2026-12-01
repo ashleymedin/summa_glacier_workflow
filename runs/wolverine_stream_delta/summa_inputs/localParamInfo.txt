@@ -243,8 +243,8 @@ reachOutletElev           |   377.000000 |       0.0000 |    9000.0000
 wetlandMinDepth           |     2.250000 |       0.0100 |      50.0000
 wetlandMaxArea            | 57000.000000 |       0.0000 |   1.0000e+09
 wetlandShape              |     0.590000 |       0.1000 |      10.0000
-wetlandSedConc            |     0.000750 |       0.0000 |       0.0100
+wetlandSedConc            |   7.5000e-04 |       0.0000 |       0.0100
 lakeFetch                 |   200.000000 |       0.0000 |  100000.0000
 wetlandFlatArea           |  9100.000000 |       0.0000 |   1.0000e+07
-wetlandSettleVel          |     0.000010 |       0.0000 |       1.0000
+wetlandSettleVel          |   1.0000e-05 |       0.0000 |       1.0000
 wetlandPoolCooling        |     0.000000 |       0.0000 |      10.0000

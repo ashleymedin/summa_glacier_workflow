@@ -130,7 +130,7 @@ def chaikin(geom, n=3):
     return LineString(cut(geom.coords, geom.coords[0] == geom.coords[-1]))
 
 
-def panel(ax, config, a, setup, keep_out, letter, front_project=None):
+def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reach=True):
     c = load_config(config)
     project, name = c["project_dir"], c["domain"]
     with rasterio.open(os.path.join(project, "attributes", "elevation", "dem", f"domain_{name}_glacier_elv_utm.tif")) as r:
@@ -244,22 +244,13 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None):
             px, py = gpd.GeoSeries([Point(site["lon"], site["lat"])], crs=4326).to_crs(crs).iloc[0].coords[0]
             ax.plot(px, py, marker="D", ms=7, mfc=SKY, mec="black", mew=1.0, ls="none", zorder=14)
             ax.annotate(f"{site['elev']} m", (px, py), xytext=(8, 6), textcoords="offset points", fontsize=6, zorder=14, path_effects=HALO)
-    if a.reaches and not c.get("grus"):
+    if a.reaches and not c.get("grus") and front_reach:
         nhd = os.path.join(front_project or project, "shapefiles", "nhd.gpkg")  # the observed ice front is the same on both setups: the added-data domain's
         if os.path.exists(nhd):
             full = gpd.read_file(nhd, layer="reach").to_crs(crs).geometry.iloc[0]
             mapped = gpd.read_file(nhd, layer="reach_mapped").to_crs(crs)
             ax.plot(*full.xy, color=NAVY, lw=2.8, ls=(0, (2.2, 0.9)), zorder=15)
             mapped.plot(ax=ax, color=NAVY, linewidth=2.8, zorder=15)
-    if a.reaches and not c.get("grus") and (c.get("main_glacier") or name in ("Wolverine", "Gulkana")):
-        nhd = os.path.join(front_project or project, "shapefiles", "nhd.gpkg")
-        if os.path.exists(nhd):
-            tf = gpd.read_file(nhd, layer="terminus").to_crs(crs).geometry.iloc[0]
-            ax.plot(tf.x, tf.y, marker="o", ms=9, mfc="none", mec="#f1c40f", mew=2.2, ls="none", zorder=16)
-    if a.reaches and any(g.get("reach") for g in c.get("grus", [])):  # each GRU's recent ice edge, where its reach starts
-        for g in c["grus"]:
-            tf = gpd.GeoSeries([Point(*g["reach"]["points"][0])], crs=4326).to_crs(crs).iloc[0]
-            ax.plot(tf.x, tf.y, marker="o", ms=9, mfc="none", mec="#f1c40f", mew=2.2, ls="none", zorder=16)
     if a.reaches and c.get("lakes"):
         from add_stream_grus import yaml_lakes
         yaml_lakes(c).plot(ax=ax, color="#a6cee3", edgecolor=BLUE, linewidth=0.6, zorder=9)
@@ -327,17 +318,45 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None):
                 arrowprops=dict(arrowstyle="-|>", color="black"), zorder=21, path_effects=HALO)
 
 
-def draw_start_wetlands(ax, config, case):
-    """A stream case's lake basin mask (blue) or fan (amber) on a setup panel."""
+def draw_start_wetlands(ax, config, case, run=None, redraw=None):
+    """A stream case at the start of its run on a setup panel: its reach (as plot_lake_end.py's, at its starting length) and a
+    fan at its first day's area, to scale in an inset over it (redraw(inset) draws the panel's layers there). A lake or delta
+    that opens with the ice has no area at the start, so it is not drawn. Without a run, the lake's basin mask or the fan at its
+    cases.yaml area."""
     from matplotlib.colors import ListedColormap
-    from plot_lake_end import LAKE, SPREAD, start_wetlands
-    kind, *geom = start_wetlands(config, load_config(config)["utm_crs"], case)
-    if kind == "mask":
-        t, cells = geom
-        ext = (t.c, t.c + t.a * cells.shape[1], t.f + t.e * cells.shape[0], t.f)
-        ax.imshow(np.ma.masked_where(~cells, cells), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.9, interpolation="nearest", zorder=15.5)
-    else:
-        ax.add_patch(MplPolygon(np.asarray(geom[0].exterior.coords), fc=SPREAD, ec=SPREAD, lw=4.0, zorder=15.5))  # wider than to scale
+    from plot_lake_end import INSET, LAKE, SPREAD, draw_reach, fan_polygon, reach_span, start_wetlands, wetland_areas
+    crs = load_config(config)["utm_crs"]
+    if run is None:
+        kind, *geom = start_wetlands(config, crs, case)
+        if kind == "mask":
+            t, cells = geom
+            ext = (t.c, t.c + t.a * cells.shape[1], t.f + t.e * cells.shape[0], t.f)
+            ax.imshow(np.ma.masked_where(~cells, cells), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.9, interpolation="nearest", zorder=15.5)
+        else:
+            ax.add_patch(MplPolygon(np.asarray(geom[0].exterior.coords), fc=SPREAD, ec="none", alpha=0.9, zorder=15.5))
+        return None
+    span = reach_span(case, run, end=False)
+    draw_reach(ax, config, crs, span, lw=2.8, zorder=15)
+    kind, *_ = start_wetlands(config, crs, case)
+    areas = wetland_areas(run, day=0)
+    print(f"{case}: reach {span[1]:.0f} m at the start, its outlet {span[0]:.0f} m up from the gauge; wetlands "
+          + ", ".join(f"{x:.0f}" for x in areas) + " m2 on the first day")
+    if kind == "mask" or not areas or areas[0] <= 0:
+        return span
+    fan = fan_polygon(config, crs, case, areas[0])
+    pad = 250.0
+    x0, y0, x1, y1 = fan.bounds
+    inset = ax.inset_axes(INSET)
+    redraw(inset)
+    for txt in list(inset.texts):
+        txt.remove()
+    inset.set_xlim(x0 - pad, x1 + pad)
+    inset.set_ylim(y0 - pad, y1 + pad)
+    inset.set_title("")
+    draw_reach(inset, config, crs, span, lw=2.2, zorder=15)
+    inset.add_patch(MplPolygon(np.asarray(fan.exterior.coords), fc=SPREAD, ec="none", alpha=0.9, zorder=15.5))
+    ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
+    return span
 
 
 def main():
@@ -352,8 +371,8 @@ def main():
     p.add_argument("--reaches", action="store_true", help="the NHD stream from the recent ice front to the gauge, or each GRU's reach")
     p.add_argument("--glaciers", action="store_true", help="each RGI glacier's outline apart and its id, instead of the ice's outline")
     p.add_argument("--streams", action="store_true", help="the NHD streams and lakes, and the terminus-to-gauge windows of the YAML")
-    p.add_argument("--wetlands", nargs="+", default=[], metavar="BASIN:SETUP:CASE",
-                   help="each stream case's wetlands at the start: its lake's basin mask (where the lake and delta open) or its fan")
+    p.add_argument("--wetlands", nargs="+", default=[], metavar="BASIN:SETUP:CASE[:RUN]",
+                   help="each stream case's wetlands at the start: with RUN (a rerun's folder) its reach and fan at the run's start, else its lake's basin mask or its fan")
     p.add_argument("--split", action="store_true", help="the setups in their GRUs (<basin>_grus.yaml, <basin>_general_grus.yaml) where there are")
     a = p.parse_args()
     fig, axes = plt.subplots(len(a.basins), len(a.setups), figsize=(max(4.6 * len(a.setups), 6.6), 5.6 * len(a.basins)), squeeze=False)
@@ -371,11 +390,15 @@ def main():
             config = configs[setup]
             used.append(config)
             keep_crs = load_config(config)["utm_crs"]
-            panel(axes[i, j], config, a, setup, [g for g in gpd.GeoSeries(keep_out, crs=32606).to_crs(keep_crs)], "abcdefgh"[i * len(a.setups) + j],
-                  load_config(configs["added"])["project_dir"] if "added" in configs else None)
+            cases = [w.split(":", 3)[2:] for w in a.wetlands if w.split(":")[:2] == [basin, setup]]
+            started = any(len(cs) > 1 for cs in cases)  # the case's own reach at the start replaces the path to the recent front
+            args = (config, a, setup, [g for g in gpd.GeoSeries(keep_out, crs=32606).to_crs(keep_crs)])
+            front = load_config(configs["added"])["project_dir"] if "added" in configs else None
+            panel(axes[i, j], *args, "abcdefgh"[i * len(a.setups) + j], front, front_reach=not started)
             kind = "general setup" if setup == "general" else "added-data setup" if "general" in configs else "setup"
-            for case in [w.split(":")[2] for w in a.wetlands if w.split(":")[:2] == [basin, setup]]:
-                draw_start_wetlands(axes[i, j], config, case)
+            for case, *run in cases:
+                draw_start_wetlands(axes[i, j], config, case, os.path.join(HERE, run[0]) if run else None,
+                                    lambda inset: panel(inset, *args, "", front, front_reach=False))
             axes[i, j].set_title(f"{basin.replace('_', ' ').title()}, {kind}", fontsize=10)
     confs = [load_config(cfg) for cfg in used]
     glaciers = [c for c in confs if c.get("main_glacier") or c["domain"] in ("Wolverine", "Gulkana")]
@@ -408,10 +431,10 @@ def main():
     if a.stations and any(on_ice_sites(c["project_dir"]) for c in confs):
         handles.append(Line2D([], [], marker="D", ls="none", mfc=SKY, mec="black", ms=6, label="on-ice weather station"))
     if a.reaches:
-        handles.append(Line2D([], [], color=NAVY, lw=2.8, label="stream reach (R) of each GRU" if grus and not any(not c.get("grus") for c in confs) else "stream, ice front to gauge" + (", or reach (R) of each GRU" if grus else "")))
+        started = any(len(w.split(":")) > 3 for w in a.wetlands)
+        handles.append(Line2D([], [], color=NAVY, lw=2.8, label="stream reach (R) of each GRU" if grus and not any(not c.get("grus") for c in confs)
+                              else ("reach at the start" if started else "stream, ice front to gauge") + (", or reach (R) of each GRU" if grus else "")))
         handles[-1].set_label(handles[-1].get_label() + " (dashed: not on NHD)")
-    if a.reaches and glaciers:
-        handles.append(Line2D([], [], marker="o", ls="none", mfc="none", mec="#f1c40f", mew=2.2, ms=9, label="recent ice front"))
     if a.network:
         handles += [Line2D([], [], marker="o", ls="none", mfc="white", mec="#08306b", ms=9, label="network reach (R)"),
                     Line2D([], [], marker="*", ls="none", mfc="#b2df8a", mec="black", ms=11, label="tributary GRU (G)")]
@@ -423,7 +446,10 @@ def main():
             handles.append(Line2D([], [], color=YELLOW, lw=1.8, ls="--", label="area of the proglacial image"))
     if a.wetlands:
         from plot_lake_end import LAKE, SPREAD
-        handles += [Patch(fc=LAKE, alpha=0.9, label="lake basin, where the lake and delta open"), Patch(fc=SPREAD, label="fan (drawn wider than its 30-40 m)")]
+        if any(len(w.split(":")) > 3 for w in a.wetlands):  # the lakes and deltas open with the ice, so only a fan has area at the start
+            handles.append(Patch(fc=SPREAD, alpha=0.9, label="fan at the start"))
+        else:
+            handles += [Patch(fc=LAKE, alpha=0.9, label="lake basin, where the lake and delta open"), Patch(fc=SPREAD, alpha=0.9, label="fan")]
     fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=3.0)
     legend_below(fig, axes, handles, min(len(handles), 3 if len(a.setups) == 1 else 4))
     os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)

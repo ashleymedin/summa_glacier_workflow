@@ -1,0 +1,872 @@
+wolverine_test:
+  domain: wolverine_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine
+  first_month: 2016-01
+  last_month: 2019-12
+  forcing: raw
+  stream:
+    length: 2100
+    slope: 0.03
+    width: 5
+    elevation: 390
+    latitude: 60.374
+    longitude: -148.912
+wolverine_wetland_test:
+  domain: wolverine_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine_wetland
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2016-01
+  last_month: 2017-12
+  forcing: raw
+  stream:
+    length: 2100
+    slope: 0.03
+    width: 5
+    elevation: 390
+    latitude: 60.374
+    longitude: -148.912
+    outlet_elevation: 377
+  wetland:
+    area: 38000
+    max_area: 57000
+    depth: 2.0
+    elevation: 425
+    outlet_depth: 2.25
+    shape: 0.59
+    sed_conc: 0.00075
+    settle_vel: 1.0e-05
+    fetch: 200
+    use_mask: 0
+  delta:
+    area: 12000
+    max_area: 12000
+    elevation: 430
+    outlet_depth: 0.1
+    shape: 1.0
+    sed_conc: 0.0
+    settle_vel: 1.0
+    fetch: 0
+    use_mask: 0
+    feeds_next: 1
+  decisions:
+    deepTherml: bedrockLyrs
+    hyporhTdyn: proxy
+gulkana_test:
+  domain: gulkana_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/gulkana
+  first_month: 2008-01
+  last_month: 2012-12
+  forcing: raw
+gulkana_wolverine:
+  merge:
+  - domain: gulkana_general
+    stream:
+      length: 2600
+      slope: 0.03
+      width: 30
+      elevation: 1200
+      latitude: 63.247
+      longitude: -145.455
+  - domain: wolverine_general
+    stream:
+      length: 2100
+      slope: 0.03
+      width: 5
+      elevation: 390
+      latitude: 60.374
+      longitude: -148.912
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/../summa/utils/test/test_calibration/gulkana_wolverine
+  first_month: 2015-10
+  last_month: 2018-07
+  forcing: raw
+  forcing_name: GulkanaWolverine_{Y}-{M}-01-00-00-00.nc
+gulkana_wolverine_testcases:
+  merge:
+  - domain: gulkana_general
+  - domain: wolverine_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/gulkana_wolverine_testcases
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/../summa/utils/test/test_calibration/gulkana_wolverine/summa_inputs
+  first_month: 2008-10
+  last_month: 2009-12
+  forcing: raw
+  forcing_name: GulkanaWolverine_{Y}-{M}-01-00-00-00_double_precision.nc
+wolverine_general:
+  domain: wolverine_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/wolverine_general
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: raw
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2015-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - wgms_amce
+  upland_soil:
+    class: sandy loam
+    sand: 0.54
+wolverine_added_10b:
+  domain: wolverine
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/wolverine_added_10b
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: station_corrected
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2015-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - mass_balance
+  upland_soil:
+    class: sandy loam
+    sand: 0.54
+gulkana_general:
+  domain: gulkana_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/gulkana_general
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/gulkana/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: raw
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2015-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - wgms_amce
+  upland_soil:
+    class: loam
+    sand: 0.49
+gulkana_added_10b:
+  domain: gulkana
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/gulkana_added_10b
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/gulkana/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: station_corrected
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2015-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - mass_balance
+  upland_soil:
+    class: loam
+    sand: 0.49
+  air_cooling: site_b
+lemon_general:
+  domain: lemon_creek_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/lemon_general
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2015-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-07-31
+  targets:
+  - discharge
+  - wgms_amce
+  upland_soil:
+    class: sandy loam
+    sand: 0.55
+lemon_general_grus:
+  domain: lemon_creek_general_grus
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/lemon_general_grus
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2015-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-07-31
+  cal_obs:
+    flow: USGS_15052000_daily_flow_cal.nc
+  eval_obs:
+    flow: USGS_15052000_daily_flow_eval.nc
+  targets:
+  - discharge
+  - wgms_amce
+  glacier_k: length
+  balance_gru: 3
+  wgms_gru:
+    '01506': 1
+    '01105': 2
+  upland_soil:
+    class: sandy loam
+    sand: 0.55
+lemon_added:
+  domain: lemon_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/lemon_added
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: station_corrected
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2015-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-07-31
+  targets:
+  - discharge
+  - mass_balance
+  upland_soil:
+    class: sandy loam
+    sand: 0.55
+lemon_grus:
+  domain: lemon_creek_grus
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/lemon_grus
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: station_corrected
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2022-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-07-31
+  cal_obs:
+    flow: USGS_15052000_daily_flow_cal.nc
+  eval_obs:
+    flow: USGS_15052000_daily_flow_eval.nc
+    mb: lemoncreek_mass_balance_seasonal_2006_eval.nc
+    temp: USGS_15052000_daily_temperature_eval.nc
+  targets:
+  - discharge
+  - mass_balance
+  glacier_k: length
+  balance_gru: 3
+  mb_file: lemoncreek_mass_balance_seasonal_2006.nc
+  geodetic:
+    '01506':
+    - 1
+    - 1
+    '01105':
+    - 2
+    - 1
+  wgms_gru:
+    '01506': 1
+    '01105': 2
+  gru_snow:
+  - 1
+  - 2
+  albedo_gru:
+  - 1
+  - 2
+  - 3
+  upland_soil:
+    class: sandy loam
+    sand: 0.55
+lemon_grus_snow:
+  domain: lemon_creek_grus
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/lemon_grus_snow
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: station_corrected
+  copy_forcing: false
+  calibrate:
+  - 2005-10-01
+  - 2022-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-07-31
+  cal_obs:
+    flow: USGS_15052000_daily_flow_cal.nc
+    wgms_01506: lemoncreek_wgms_amce_01506_cal.nc
+    wgms_01105: lemoncreek_wgms_amce_01105_cal.nc
+  eval_obs:
+    flow: USGS_15052000_daily_flow_eval.nc
+    mb: lemoncreek_mass_balance_seasonal_2006_eval.nc
+    temp: USGS_15052000_daily_temperature_eval.nc
+    wgms_01506: lemoncreek_wgms_amce_01506_eval.nc
+    wgms_01105: lemoncreek_wgms_amce_01105_eval.nc
+  targets:
+  - discharge
+  - mass_balance
+  - wgms_gru
+  glacier_k: length
+  balance_gru: 3
+  mb_file: lemoncreek_mass_balance_seasonal_2006.nc
+  wgms_gru:
+    '01506': 1
+    '01105': 2
+  gru_snow:
+  - 1
+  - 2
+  albedo_gru:
+  - 1
+  - 2
+  - 3
+  upland_soil:
+    class: sandy loam
+    sand: 0.55
+  upland_snow_grad:
+  - 0.4
+  - 4.0
+slate_stream:
+  domain: slate_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/slate_stream
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions:
+    deepTherml: bedrockLyrs
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2009-09-30
+  evaluate:
+  - 2009-10-01
+  - 2011-12-31
+  targets:
+  - discharge
+  - stream_temperature
+  upland_soil:
+    class: loam
+    sand: 0.44
+slate_stream_none:
+  domain: slate_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/slate_stream_none
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions:
+    deepTherml: none
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2009-09-30
+  evaluate:
+  - 2009-10-01
+  - 2011-12-31
+  targets:
+  - discharge
+  - stream_temperature
+  upland_soil:
+    class: loam
+    sand: 0.44
+slate_stream_airgw:
+  domain: slate_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/slate_stream_airgw
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions:
+    deepTherml: none
+    gwTemp: airTemp
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2009-09-30
+  evaluate:
+  - 2009-10-01
+  - 2011-12-31
+  targets:
+  - discharge
+  - stream_temperature
+  upland_soil:
+    class: loam
+    sand: 0.44
+slate_stream_lat:
+  domain: slate_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/slate_stream_lat
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions:
+    deepTherml: bedrockLyrs
+    hyporhTdyn: proxy
+    groundwatr: bbLatflow
+  calibrate:
+  - 2005-10-01
+  - 2009-09-30
+  evaluate:
+  - 2009-10-01
+  - 2011-12-31
+  targets:
+  - discharge
+  - stream_temperature
+  - grace
+  upland_soil:
+    class: loam
+    sand: 0.44
+  search_add:
+    kAnisotropic:
+    - 1
+    - 1000
+    - log
+    snowUnloadingCoeff:
+    - 0
+    - 1.5e-06
+    refInterceptCapSnow:
+    - 1
+    - 10
+slate_stream_canopy:
+  domain: slate_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/slate_stream_canopy
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions:
+    deepTherml: bedrockLyrs
+    hyporhTdyn: proxy
+    groundwatr: bbLatflow
+    canopySrad: noah_mp
+  canopy_height:
+    19:
+    - 0.5
+    - 0.05
+  calibrate:
+  - 2005-10-01
+  - 2009-09-30
+  evaluate:
+  - 2009-10-01
+  - 2011-12-31
+  targets:
+  - discharge
+  - stream_temperature
+  - grace
+  upland_soil:
+    class: loam
+    sand: 0.44
+  search_add:
+    kAnisotropic:
+    - 1
+    - 1000
+    - log
+    snowUnloadingCoeff:
+    - 0
+    - 1.5e-06
+    refInterceptCapSnow:
+    - 1
+    - 10
+slate_stream_short:
+  domain: slate_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/slate_stream_short
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions:
+    deepTherml: bedrockLyrs
+    hyporhTdyn: proxy
+    groundwatr: bbLatflow
+  calibrate:
+  - 2005-10-01
+  - 2009-09-30
+  evaluate:
+  - 2009-10-01
+  - 2011-12-31
+  targets:
+  - discharge
+  - stream_temperature
+  - snotel_swe
+  upland_soil:
+    class: loam
+    sand: 0.44
+  search_add:
+    kAnisotropic:
+    - 1
+    - 1000
+    - log
+    snowUnloadingCoeff:
+    - 0
+    - 1.5e-06
+    refInterceptCapSnow:
+    - 1
+    - 10
+    refInterceptCapRain:
+    - 0.05
+    - 1.0
+    fieldCapacity@upland:
+    - 0.08
+    - 0.2
+slate_stream_lat_none:
+  domain: slate_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/slate_stream_lat_none
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  gauge_reach: 3
+  decisions:
+    deepTherml: none
+    hyporhTdyn: proxy
+    groundwatr: bbLatflow
+  calibrate:
+  - 2005-10-01
+  - 2009-09-30
+  evaluate:
+  - 2009-10-01
+  - 2011-12-31
+  targets:
+  - discharge
+  - stream_temperature
+  upland_soil:
+    class: loam
+    sand: 0.44
+wolverine_stream_delta:
+  domain: wolverine
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/wolverine_stream_delta
+  parent: wolverine_added_10b
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: station_corrected
+  stream:
+    length: 2100
+    slope: 0.03
+    width: 5
+    elevation: 390
+    latitude: 60.374
+    longitude: -148.912
+    outlet_elevation: 377
+    grow: true
+  wetland:
+    area: 0
+    max_area: 57000
+    mask: 0
+    elevation: 425
+    outlet_depth: 2.25
+    shape: 0.59
+    sed_conc: 0.00075
+    settle_vel: 1.0e-05
+    fetch: 200
+    flat_area: floor
+  delta:
+    area: 0
+    max_area: 12000
+    elevation: 430
+    outlet_depth: 0.1
+    shape: 1.0
+    sed_conc: 0.0
+    settle_vel: 1.0
+    fetch: 0
+    use_mask: 1
+    feeds_next: 1
+    flat_area: floor
+  decisions:
+    deepTherml: bedrockLyrs
+    gwTemp: airTemp
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2022-09-30
+  evaluate:
+  - 2022-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - mass_balance
+  - stream_temperature
+  routing: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/mizuroute.param
+wolverine_general_stream:
+  domain: wolverine_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/wolverine_general_stream
+  parent: wolverine_general
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: raw
+  copy_forcing: false
+  stream:
+    length: 2158
+    slope: 0.03
+    width: 5
+    elevation: 390
+    latitude: 60.374
+    longitude: -148.912
+    outlet_elevation: 377
+    grow: true
+  forefield: true
+  wetland:
+    area: 0
+    basin: bed
+    sed_conc: 0.00113
+    settle_vel: 0.0001
+    fetch: 200
+    flat_area: floor
+  delta:
+    outlet_depth: 0.1
+    shape: 1.0
+    sed_conc: 0.0
+    settle_vel: 1.0
+    fetch: 0
+    use_mask: 1
+    feeds_next: 1
+    flat_area: floor
+  decisions:
+    deepTherml: bedrockLyrs
+    gwTemp: airTemp
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2022-09-30
+  evaluate:
+  - 2022-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - wgms_amce
+  - stream_temperature
+lemon_stream:
+  domain: lemon_creek
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/lemon_stream
+  parent: lemon_added
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: station_corrected
+  stream:
+    length: 4660
+    slope: 0.097
+    width: 12.5
+    elevation: 438
+    latitude: 58.4023
+    longitude: -134.3979
+    outlet_elevation: 221
+  width_exp: 0.27
+  ref_runoff: 1.692e-07
+  wetland:
+    area: 150000
+    hru: 2
+    elevation: 761
+    depth: 11
+    outlet_depth:
+    - 11
+    - 7
+    - 17
+    fetch: 250
+  decisions:
+    deepTherml: bedrockLyrs
+    gwTemp: airTemp
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2019-09-30
+  evaluate:
+  - 2019-10-01
+  - 2026-07-31
+  targets:
+  - discharge
+  - mass_balance
+  - stream_temperature
+lemon_stream_grus:
+  domain: lemon_creek_grus
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/lemon_stream_grus
+  parent: lemon_grus_snow
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: station_corrected
+  copy_forcing: false
+  stream: grus
+  grow: true
+  gauge_reach: 3
+  balance_gru: 3
+  mb_file: lemoncreek_mass_balance_seasonal_2006.nc
+  wgms_gru:
+    '01506': 1
+    '01105': 2
+  cal_obs:
+    flow: USGS_15052000_daily_flow_cal.nc
+    wgms_01506: lemoncreek_wgms_amce_01506_cal.nc
+    wgms_01105: lemoncreek_wgms_amce_01105_cal.nc
+  eval_obs:
+    flow: USGS_15052000_daily_flow_eval.nc
+    mb: lemoncreek_mass_balance_seasonal_2006_eval.nc
+    temp: USGS_15052000_daily_temperature_eval.nc
+    wgms_01506: lemoncreek_wgms_amce_01506_eval.nc
+    wgms_01105: lemoncreek_wgms_amce_01105_eval.nc
+  wscale: 0.00221
+  width_exp: 0.27
+  ref_runoff: 1.692e-07
+  glacier_k: length
+  gru_snow:
+  - 1
+  - 2
+  albedo_gru:
+  - 1
+  - 2
+  - 3
+  wetland:
+  - hru: 1
+    area: 91500
+    elevation: 851
+    depth: 12.6
+    outlet_depth: 12.6
+    fetch: 470
+    feeds_next: 1
+    use_mask: 0
+  - hru: 1
+    area: 76200
+    elevation: 712
+    depth: 11.7
+    outlet_depth: 11.7
+    fetch: 390
+    feeds_next: 1
+    use_mask: 0
+  - hru: 1
+    area: 45000
+    elevation: 542
+    depth: 9.4
+    outlet_depth: 9.4
+    fetch: 380
+    use_mask: 0
+  - hru: 3
+    area: 0
+    basin: bed
+    gru: 2
+    under_ice: true
+    fetch: 160
+  - hru: 6
+    area: 0
+    basin: bed
+    gru: 3
+    under_ice: true
+    fetch: 360
+  decisions:
+    deepTherml: bedrockLyrs
+    gwTemp: airTemp
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2022-09-30
+  evaluate:
+  - 2015-10-01
+  - 2026-07-31
+  targets:
+  - discharge
+  - mass_balance
+  - wgms_gru
+  - stream_temperature
+gulkana_stream:
+  domain: gulkana
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/gulkana_stream
+  parent: gulkana_added_10b
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/gulkana/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: station_corrected
+  stream:
+    length: 1200
+    slope: 0.03
+    width: 3.5
+    elevation: 1220
+    latitude: 63.247
+    longitude: -145.455
+    outlet_elevation: 1137
+    grow: true
+    grow_from: 1362
+  wetland:
+    area: 56000
+    max_area: 40000
+    flat_area: floor
+    elevation: 1170
+    outlet_depth:
+    - 0.05
+    - 0.01
+    - 0.5
+  decisions:
+    deepTherml: bedrockLyrs
+    gwTemp: airTemp
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2019-09-30
+  evaluate:
+  - 2019-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - mass_balance
+  - stream_temperature
+  routing: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/wolverine/mizuroute.param
+gulkana_general_stream:
+  domain: gulkana_general
+  dest: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/runs/gulkana_general_stream
+  parent: gulkana_general
+  template: /Users/amedin/Research/SummaSundials/summa_glacier_workflow/tests/gulkana/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: raw
+  copy_forcing: false
+  forefield: true
+  stream:
+    slope: 0.03
+    width: 3.5
+    elevation: 1220
+    latitude: 63.247
+    longitude: -145.455
+    outlet_elevation: 1137
+    grow: true
+  wetland:
+    flat_area: floor
+    outlet_depth:
+    - 0.05
+    - 0.01
+    - 0.5
+  decisions:
+    deepTherml: bedrockLyrs
+    gwTemp: airTemp
+    hyporhTdyn: proxy
+  calibrate:
+  - 2005-10-01
+  - 2019-09-30
+  evaluate:
+  - 2019-10-01
+  - 2026-09-30
+  targets:
+  - discharge
+  - wgms_amce
+  - stream_temperature

@@ -46,11 +46,46 @@ WETLAND = 5  # SUMMA's wetland domain type
 INSET = (0.56, 0.03, 0.42, 0.36)  # lower right, axes fraction
 
 
-def wetland_areas(run):
-    """The stream case's wetland areas on its last day (m2), in domain order."""
+def wetland_areas(run, day=-1):
+    """The stream case's wetland areas on a day of its run (m2, the last by default), in domain order."""
     with nc4.Dataset(sorted(glob.glob(os.path.join(run, "output", "*sample*_day.nc")))[-1]) as d:
         types = np.ma.filled(d["domType"][:], -1)
-        return [float(d["DOMarea_mean"][-1, h, k]) for h, k in zip(*np.nonzero(types == WETLAND))]
+        return [float(d["DOMarea_mean"][day, h, k]) for h, k in zip(*np.nonzero(types == WETLAND))]
+
+
+def case_spec(case):
+    """A stream case's cases.yaml entry, with its forefield.json applied."""
+    from forefield import apply
+    with open(os.path.join(HERE, "cases.yaml")) as f:
+        return apply(yaml.safe_load(f)[case])
+
+
+def reach_span(case, run, end):
+    """Where a stream case's reach lies on its domain's path, as (distance of its outlet up from the gauge, its length), m, at the
+    run's start or end. A growing reach (reachDist) runs up to its lowest cell holding ice, as SUMMA has it; a fixed one its cases.yaml length."""
+    stream = case_spec(case)["stream"]
+    below = float(stream.get("grow_from", 0.0))
+    with nc4.Dataset(os.path.join(run + "_settings", "attributes.nc")) as d:
+        if "reachDist" not in d.variables:
+            return below, float(stream["length"])
+        dist, bed = (np.ma.filled(d[v][:].astype(float), 0.0) for v in ("reachDist", "bed_elev"))
+    if end:
+        with nc4.Dataset(sorted(glob.glob(os.path.join(run, "output", "*sample*_annual.nc")))[-1]) as d:
+            surf, debris = (np.ma.filled(d[v][-1].astype(float), np.nan) for v in ("surface_elev", "debris_thick"))
+    else:
+        with nc4.Dataset(glob.glob(os.path.join(run, "state", "*restart*.nc"))[0]) as d:
+            surf, debris = (np.ma.filled(d[v][:].astype(float), np.nan) for v in ("surface_elev", "debris_thick"))
+    on = dist > 0
+    ice = on & (np.nan_to_num(surf - debris - bed, nan=0.0) > THICK4AREA)
+    top = dist[on].max()
+    return below, min(dist[ice].min() if ice.any() else top, top)
+
+
+def reach_line(config, crs, span):
+    """The stretch of the domain's path (nhd.gpkg `reach`, front to gauge) a reach covers, from reach_span."""
+    path = gpd.read_file(os.path.join(load_config(config)["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
+    below, length = span
+    return substring(path, max(path.length - below - length, 0.0), path.length - below)
 
 
 def model_cells(config, obs_config, crs, run, areas):
@@ -90,18 +125,14 @@ def fan_polygon(config, crs, case, area):
     """The fan on the setup's path from the end of the stream case's reach (or its grow_from up from the gauge) to the gauge,
     its area spread across that length."""
     path = gpd.read_file(os.path.join(load_config(config)["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
-    from forefield import apply
-    with open(os.path.join(HERE, "cases.yaml")) as f:
-        stream = apply(yaml.safe_load(f)[case])["stream"]
+    stream = case_spec(case)["stream"]
     start = path.length - float(stream["grow_from"]) if "grow_from" in stream else float(stream["length"])
     return substring(path, start, path.length).buffer(0.5 * area / (path.length - start), cap_style=2)
 
 
 def start_wetlands(config, crs, case):
     """A stream case's wetlands at the start: the lake's basin mask cells (transform, cells) when it has one, else its fan."""
-    from forefield import apply
-    with open(os.path.join(HERE, "cases.yaml")) as f:
-        spec = apply(yaml.safe_load(f)[case])
+    spec = case_spec(case)
     with nc4.Dataset(os.path.join(HERE, spec["dest"], "summa_inputs", "attributes.nc")) as d:
         if "wetlandMask" in d.variables:
             mask = np.asarray(d["wetlandMask"][:], float)
@@ -129,18 +160,19 @@ def draw_wetlands(ax, model, water):
         ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=HRU_LW, linestyles="--", zorder=7.7)
 
 
-def draw_reach(ax, obs_config, crs):
-    """The reach from the recent ice front to the gauge (navy, dashed off NHD) and the front (yellow ring), the added-data domain's on both setups."""
-    nhd = os.path.join(load_config(obs_config)["project_dir"], "shapefiles", "nhd.gpkg")
+def draw_reach(ax, config, crs, span=None, lw=2.2, zorder=7.4):
+    """The reach (navy, dashed off NHD) on the domain's path: the stretch reach_span gives, or the path from the recent ice front to the gauge."""
+    nhd = os.path.join(load_config(config)["project_dir"], "shapefiles", "nhd.gpkg")
     if not os.path.exists(nhd):
         return
-    full = gpd.read_file(nhd, layer="reach").to_crs(crs).geometry.iloc[0]
-    ax.plot(*full.xy, color=NAVY, lw=2.2, ls=(0, (2.2, 0.9)), zorder=7.4)
+    line = reach_line(config, crs, span) if span else gpd.read_file(nhd, layer="reach").to_crs(crs).geometry.iloc[0]
+    ax.plot(*line.xy, color=NAVY, lw=lw, ls=(0, (2.2, 0.9)), zorder=zorder)
+    near = line.buffer(1.0)
     for part in gpd.read_file(nhd, layer="reach_mapped").to_crs(crs).geometry:
-        for g in getattr(part, "geoms", [part]):
-            ax.plot(*g.xy, color=NAVY, lw=2.2, zorder=7.4)
-    tf = gpd.read_file(nhd, layer="terminus").to_crs(crs).geometry.iloc[0]
-    ax.plot(tf.x, tf.y, marker="o", ms=8, mfc="none", mec="#f1c40f", mew=2.0, ls="none", zorder=7.8)
+        on = part.intersection(near) if span else part
+        for g in getattr(on, "geoms", [on]):
+            if g.geom_type == "LineString" and not g.is_empty:
+                ax.plot(*g.xy, color=NAVY, lw=lw, zorder=zorder)
 
 
 def main():
@@ -164,7 +196,11 @@ def main():
                              "abcdefgh"[i * len(setups) + j])
         ax.set_title(f"{basin.removesuffix('_grus').replace('_', ' ').title()}, {'general' if setup == 'general' else 'added-data'} setup", fontsize=10)
         crs = f"EPSG:{load_config(config)['utm_epsg']}"
-        draw_reach(ax, os.path.join(HERE, "domains", f"{basin}.yaml"), crs)
+        reach = (config, crs, reach_span(stream[0].split("/")[1], os.path.join(HERE, stream[0]), end=True)) if stream else \
+                (os.path.join(HERE, "domains", f"{basin}.yaml"), crs, None)
+        if stream:
+            print(f"{basin} {setup}: reach {reach[2][1]:.0f} m at the end, its outlet {reach[2][0]:.0f} m up from the gauge")
+        draw_reach(ax, *reach)
         model, box = None, None
         if stream:
             areas = wetland_areas(os.path.join(HERE, stream[0]))
@@ -193,7 +229,7 @@ def main():
             inset.set_xlim(box[0], box[2])
             inset.set_ylim(box[1], box[3])
             inset.set_title("")
-            draw_reach(inset, os.path.join(HERE, "domains", f"{basin}.yaml"), crs)
+            draw_reach(inset, *reach)
             draw_wetlands(inset, model, water)
             ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
         elif model:
@@ -201,8 +237,8 @@ def main():
     handles = [Patch(fc=pge.ICE, ec=PURPLE, lw=OUTLINE_LW, label=f"model glacier, end of {year}"), Patch(fc=BROWN, ec=DEBRIS_EDGE, lw=OUTLINE_LW, alpha=0.6, label="model debris, 2 cm or more"),
                Line2D([], [], color=PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
                Line2D([], [], color=RED, lw=HRU_LW, ls="--", path_effects=getattr(pge, "HALO", None), label="observed debris, late-summer imagery")]
-    handles.append(Line2D([], [], color=NAVY, lw=2.2, label="reach, ice front to gauge (dashed: not on NHD)"))
-    handles.append(Line2D([], [], marker="o", ms=8, mfc="none", mec="#f1c40f", mew=2.0, ls="none", label="recent ice front"))
+    handles.append(Line2D([], [], color=NAVY, lw=2.2, label=f"reach, end of {year} (dashed: not on NHD)" if any(len(s) > 4 for s in specs)
+                          else "reach, ice front to gauge (dashed: not on NHD)"))
     if any(len(s) > 4 for s in specs):
         handles.append(Patch(fc=LAKE, ec=LAKE_EDGE, lw=OUTLINE_LW, alpha=0.75, label=f"model lake, end of {year}"))
         handles.append(Patch(fc=SPREAD, ec="none", alpha=0.85, label=f"model delta or fan, end of {year}"))
