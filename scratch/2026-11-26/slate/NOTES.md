@@ -247,3 +247,29 @@ Data: `data/domain_SlateCreek/observations/snotel/coldfoot_958_daily.json` (AWDB
   | 154 (balanced) | 0.71 | 0.88 | 0.17 | 2.01 K |
 - Monthly flow May-Oct, gauge 6.20/4.02/2.95/2.65/2.00/1.20; 121 6.12/3.77/3.07/2.53/2.01/1.11; 154 4.88/4.58/3.26/2.61/2.05/1.17. Upland lateral flow Aug 1.16 mm/d (was 0.22). The late-summer store is fixed.
 - Still wrong: Aug-Oct rain peaks now too damped (2 rises >50% vs gauge 9, was 29); melt-out 15 d late (12 on 136; more snow); 2006/2009 peaks overshoot; the gauge's early-May rise is missed. Water T summer still +2-3 K. Figure `slate_fc.pdf` (`slate_full_before.pdf` for 136/147).
+
+## Why the melt is still late after the field-capacity fix (2 Dec, `../2026-12-02/slate_melt`)
+- Per HRU (`hru_meltout.py`, trial 121): the forest HRUs 1, 4, 7 (435-518 m) melt out last, after the 700 m tundra; HRU 7 runs 18-30 d behind the Coldfoot SNOTEL (326 m, a clearing). Its peak SWE matches the SNOTEL's (80-267 against 64-262 mm), so mass is right.
+- Forest snow energy (`rerun_energy.sh`, `energy.py`, `hru7.py`): class 1 LAI is the MODIS table's 4.0 all year (`LAI_method monTable`); under Beer's law the snow gets 0.8 of 207 W/m2 solar Apr-May and melts on 13 W/m2 of canopy longwave. LAI 1 or 2 (`rerun_lai.sh`) trades that longwave for solar (LAI 1: 12 W/m2 solar, 0.5 longwave) and lets more snow through, so the forest melts 2-9 d later.
+- Air: the forcing at HRU 7, carried to 326 m at 6.5 K/km, is under the SNOTEL by only 0.4 K in April and 0.7 K in May (the larger gap of SUMMA's daily airtemp output is the day window). `snotel_tcorr.py` adds the monthly offset (RH kept): melt-out moves 1-2 d, at twice the offset 1-3 d.
+- Albedo: `albedoMinSpring` is the 0.65 default, equal to albedoMinWinter, so melting snow never darkens below 0.65; it is not searched. 0.5 or 0.4: 0-8 d (mostly 1-2).
+- Spring snowfall: Apr 1-May 20 the tundra HRU 5 snows on 11-19 days (> 1 mm), 35-88 mm, against the SNOTEL's 4-13 days and 13-53 mm, since the x1.59 multiplier also scales ERA5's frequent spring snow. Halving Apr 1-Jun 15 precipitation (`spring_ppt.py`): 0-3 d.
+- Where the energy goes (`budget_melt.py`): from Apr 1 to melt-out the snow surface gains 57-110 MJ/m2 but the melt takes 23-95; 10-39 MJ/m2 (2-8 W/m2) more is gone, nearly all into soil at -11 to -14 C (SNOTEL soil -1.6 to +0.6 C). In 2007 the soil took more than the melt. Sublimation takes 30-49 mm on the tundra, 1 mm under the forest.
+- Snow conductivity fixed at 0.1 (smnv2000, against Jordan's 0.16-0.2 at this density; taiga depth hoar 0.05-0.15, Sturm et al. 1997): soil 3-4 K warmer (-7 to -10 C) but melt-out only 1-3 d earlier.
+- All levers together (LAI 2, conductivity 0.1, albedoMinSpring 0.5, SNOTEL air): 1-11 d earlier, mostly 2-5. 2007 still melts out May 22-27.
+- Six-year scores at trial 121's parameters (`scores.py`; Q KGE / May-Jun KGE / SWE KGE / SCA RMSE / T RMSE): 121 0.766/0.622/0.880/0.166/2.13; conductivity 0.1 0.775/0.643/0.913/0.154/2.41; SNOTEL air 0.779/0.640/0.885/0.163/2.07; combination 0.756/0.648/0.867/0.151/2.41; LAI 1 0.714/0.553/0.753/0.180/2.05.
+- The MODIS lag overstates the delay. In 2007 MODIS has the basin going 0.92 -> 0.29 between Apr 20 and May 4, but the gauge stays under 0.1 m3/s until May 10 and peaks May 24, as the model does; the gauge's spring peaks fall May 23-26 in five of six years, on the model's. MODIS likely misses snow under the forest (35% of the basin). Where the gauge rises early (2008, 11 m3/s on May 14), 121 is 4-10 d late and the combination matches.
+- Search `mc_kfix` (`search.sh`): case slate_stream_kfix (slate_stream_short's inputs, thCondSnow smnv2000), mc_added_fc's search plus fixedThermalCond_snow [0.1, 0.35] and albedoMinSpring [0.4, 0.65]; 16x10, seed 42.
+  - The whole front takes conductivity 0.104-0.105 (the bottom of the range) and albedoMinSpring 0.52; also faster albedo decay (2.8-4.1e5 s against 8.3e5), kAnisotropic 212-217 (was 45), upland field capacity 0.087, no macropores, snow x1.59.
+  - Reruns (`rerun_kfix.sh`), six years, Q KGE / May-Jun KGE / SWE KGE / SCA RMSE / T RMSE (T not fitted):
+    | trial | Q | May-Jun | SWE | SCA | T |
+    |---|---|---|---|---|---|
+    | 121 (mc_added_fc best Q) | 0.766 | 0.622 | 0.880 | 0.166 | 2.13 K |
+    | 160 (best Q) | 0.788 | 0.653 | 0.913 | 0.139 | 2.58 K |
+    | 150 (balanced) | 0.780 | 0.671 | 0.914 | 0.135 | 2.64 K |
+  - Basin melt-out after MODIS: 121 10, 27, 14, 14, 21, 2 d (mean 14.7); 160 6, 23, 12, 6, 19, 1 (11.2); 150 10.8. HRU 7 melts 2-5 d earlier.
+  - Monthly flow May-Oct, gauge 6.20/4.02/2.95/2.65/2.00/1.20; 160 6.82/2.93/2.56/2.46/2.29/1.34. The early-May rise is caught, but the June recession falls too fast and Sep-Oct runs high.
+  - Water temperature 0.45-0.5 K worse: the earlier melt opens the reach about two weeks before the gauge warms (late May-June).
+  - Figure `../2026-12-02/slate_melt/slate_kfix.pdf` (121, 160, 150).
+- Rain peaks: on 121 rain gives no surface runoff and no lateral response (7 mm days, Aug 2008); qSurfScale 5 or 20 changes nothing (KGE 0.764/0.766), the root zone never near full. The rain soaks into the thawed mineral column.
+- Soil conductivity: funcSoilWet takes the mineral value from sand and clay, 7.7 W/m/K at sand 0.44 (thCond_soil unused). mixConstit with thCond_soil 1.5 (`rerun_mix.sh`, `thaw.py`): thaw 1.5-2.5 m against 2.5 m every year (Coldfoot 63 cm); scores 0.753 / SWE 0.885 / T 2.26 K. Mineral conductivity alone can't make a 63 cm active layer; an organic layer is what's left for the cold ground, the late melt and the damped rain peaks.

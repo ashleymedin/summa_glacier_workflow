@@ -10,7 +10,7 @@ Each trial is the output of runs/rerun_trials.py --aligned --targets discharge,s
 so every score is the calibration driver's own (its evaluation groups in the timestep file). Rows: (a) daily discharge at
 the gauge's reach, each trial's KGE; (b) its mean annual cycle; (c) SWE of the forest HRU against SNOTEL 958 (Coldfoot);
 (d) the basin's snow-covered fraction against MODIS MOD10A1F; (e) daily water temperature; (f) its mean annual cycle.
-Scores are calibration / held out, in parentheses where that target was not in the trial's search (the label's setup).
+Scores are calibration / held out, in parentheses where that target was not in the trial's search (the label's setup, its first word).
 --no-held: every year calibrated (calibrate.py --cal-end), one score each.
 """
 import glob
@@ -97,7 +97,7 @@ def main():
             cal, hold = f(e[e.index < held]), (f(e[e.index >= held]) if held <= end else None)
             fmt = "{:.2f}"
             c_txt = fmt.format(cal)
-            if target in SEARCHED.values() and SEARCHED.get(label) != target:
+            if target in SEARCHED.values() and SEARCHED.get(label.split()[0]) != target:
                 c_txt = f"({c_txt})"
             score = f"{c_txt} / {fmt.format(hold)}" if held <= end else c_txt
             units = " K" if target == "stream_temperature" else ""

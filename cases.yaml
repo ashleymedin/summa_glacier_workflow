@@ -314,6 +314,27 @@ slate_stream_short:  # slate_stream_lat on the template's mixed tundra, low enou
                refInterceptCapRain: [0.05, 1.0],  # ERA5 drizzles on most summer days, so the canopy's rain store sets ET
                fieldCapacity@upland: [0.08, 0.2]}  # thawed ground ice held below field capacity never drains sideways
 
+slate_stream_kfix:  # slate_stream_short with a fixed snow thermal conductivity, searched with the spring albedo floor (inputs copied from its 1 Dec build)
+  domain: slate_creek
+  dest: runs/slate_stream_kfix
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  calibrate: [2005-10-01, 2009-09-30]
+  evaluate: [2009-10-01, 2011-12-31]
+  targets: [discharge, stream_temperature, snotel_swe]
+  upland_soil: {class: loam, sand: 0.44}
+  search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10],
+               refInterceptCapRain: [0.05, 1.0], fieldCapacity@upland: [0.08, 0.2],
+               fixedThermalCond_snow: [0.1, 0.35],  # taiga depth hoar 0.05-0.15 (Sturm et al. 1997); Jordan gives 0.16-0.2 here
+               albedoMinSpring: [0.4, 0.65]}  # melting snow below the 0.65 default
+
 slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezing, for the deep thermal on/off test
   domain: slate_creek
   dest: runs/slate_stream_lat_none
