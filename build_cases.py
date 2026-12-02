@@ -714,6 +714,8 @@ def build_inputs(name, spec, cases_dir):
         shutil.copy(table, inputs)
     if os.path.exists(os.path.join(inputs, "coldState_cold.nc")):  # spinup.py would start from the old domain's state
         os.remove(os.path.join(inputs, "coldState_cold.nc"))
+    if os.path.exists(os.path.join(inputs, "trialParams_noOrganic.nc")):  # organic_layer.py lays its mat on this one again
+        os.replace(os.path.join(inputs, "trialParams_noOrganic.nc"), os.path.join(inputs, "trialParams.nc"))
     months = months_between(spec["first_month"], spec["last_month"])
     copy_forcing = spec.get("copy_forcing", True)
     with tempfile.TemporaryDirectory() as tmp:

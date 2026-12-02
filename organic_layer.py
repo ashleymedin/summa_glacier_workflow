@@ -31,9 +31,11 @@ def main():
     a = p.parse_args()
     organic = dict(ORGANIC, **{k: float(v) for k, v in (s.split("=") for s in a.set)})
     with nc4.Dataset(os.path.join(a.settings, "coldState.nc")) as c:
-        dom_type = np.asarray(c["domType"][:], int).T  # (dom, hru)
+        hru_dom = lambda name: np.asarray(c[name][:]).reshape(c[name].shape[-2:])  # (hru, dom), with or without scalarv
+        dom_type = hru_dom("domType").astype(int).T  # (dom, hru)
         dz = c["mLayerDepth"][:]  # (midToto, hru, dom)
-        n_soil, n_bed = np.asarray(c["nSoil"][:]), np.asarray(c["nBedrock"][:])
+        n_soil = hru_dom("nSoil")
+        n_bed = hru_dom("nBedrock") if "nBedrock" in c.variables else np.zeros_like(n_soil)  # SUMMA adds bedrock layers itself
     k = np.flatnonzero(dom_type[0] == UPLAND)[0]
     n_hyd = int(n_soil[k, 0] - n_bed[k, 0])
     bottom = np.cumsum(np.ma.compressed(dz[:, k, 0]))[:n_hyd]
