@@ -34,3 +34,13 @@ finds ice on the path in every year, so the reach can lengthen as the glacier me
 - Gulkana general's RMSE went from 0.64 to 0.60 K. The others moved by 0.01 K or less, because their gauge records predate the
   retreat.
 - Scripts: scratch/2026-12-02/stream_bed/.
+
+## Also on the next SUMMA (branch hyporheic-store, merging into multi-calib after the 4 glacier stream reruns)
+- `hyporhTdyn proxy` is gone (it returned lagged reach heat with no store). Use `bedStore`: hypFrac of the reach inflow
+  passes through the bed's top layer and back. It costs nothing, and on Wolverine and Gulkana it changes the daily scores by
+  0.002 K or less. `hypLag` is ignored with a warning.
+- With a bucket aquifer (`bigBuckt`, `bbLatflow`) `gwTemp soilBase` is rejected: the bucket's baseflow left at the soil
+  base's temperature without the heat its recharge carried in. `aquiferTemp` is now the default with a bucket.
+  `gwMixDepth` is gone.
+- cases.yaml is already switched (380a8d5): every proxy is now bedStore, and every soilBase is now aquiferTemp, Lemon included.
+  Spin up again: a state written under soilBase has a stale scalarAquiferTemp.
