@@ -1,6 +1,6 @@
 # Lemon Creek: restart after area-conserve merges (written 3 Dec 2026)
 
-The Lemon work is on hold until SUMMA branch `area-conserve` is merged into multi-calib. That branch makes area changes conserve mass and energy: reach growth, wetland opening and glacier domains. Its first-step stream runoff artefact (branch `first-step-runoff`) has to be fixed first. After it lands, every Lemon run on older builds is stale: both the parent calibration and the stream reruns.
+The Lemon work was on hold until SUMMA branch `area-conserve` was merged into multi-calib. It is now merged, at 01ed6791 with the first-step runoff fix and the bucket heat in the rock (see `HANDOFF.md`, same folder, which also has what the stopped search found). Every Lemon run on older builds is stale: both the parent calibration and the stream reruns.
 
 Background: `scratch/2026-12-02/HANDOFF_lemon.md` (wrong annual shape), `HANDOFF_lemon_bed_reach.md` (reaches under the ice), `HANDOFF_conservation.md` (which options are gone).
 
@@ -10,7 +10,7 @@ Background: `scratch/2026-12-02/HANDOFF_lemon.md` (wrong annual shape), `HANDOFF
 |---|---|
 | SUMMA `rain-multiplier` (`liquidPrecipMultip`, rain times a multiplier, default 1, bounds 0.5–3) | Branch at b291387b on multi-calib 18b12fb5, changelog entry 101. **Not merged: the user decides.** Worktree `summa_lemon`, built in `build/cmake_build_mizu`. |
 | Reach friction over the open length only (open-fall) | Merged into multi-calib as f2151299, with no changelog entry. Worktree `summa_openfall` can be removed. |
-| `lemon_grus_snow` `calibration_rain` (seed 42, then seed 43 as `calibration_rain_s43`) | Running from `scratch/2026-12-02/rain_mult/lemon_rain.sh` on pre-conservation builds: seed 42 on `bin_old`, seed 43 on `summa_rain/bin` (30405030). The user said to let it finish. Treat its trials as a guide to the rain and snow multipliers, not as the final calibration. |
+| `lemon_grus_snow` `calibration_rain` (seed 42, then seed 43 as `calibration_rain_s43`) | Stopped 3 Dec in seed 42's generation 8 (259 trials, on `summa_rain/bin` 30405030); seed 43 never ran. A guide only: see `HANDOFF.md` (Lemon). |
 | `lemon_stream_grus` (3 GRUs) | Rebuilt on 18b12fb5 + rain-multiplier, with `aquiferTemp` + `bedStore` and bed-stem reaches (`grow: true`), and spun up (`scratch/2026-12-02/lemon_bed/run_cons.sh`). Reruns `cons` / `cons_rain` of trial 458 are unscored. |
 | 1-GRU `lemon_stream` | Deleted, along with its cases.yaml entry. |
 
@@ -24,8 +24,8 @@ The `lemon_grus_snow` search in cases.yaml covers upland snow `upland_snow_grad:
    - Then set entry 101's hash in `docs/assets/changes_fromV3Summa.txt` to the new code commit, and renumber if multi-calib has added entries.
    - Rebuild with `FC=/opt/local/bin/gfortran LIBRARY_LINKS='-llapack' make -j8`.
    - Never `commit -a` in a worktree.
-   - Once `calibration_rain_s43` has ended, `summa_rain` can be removed. `summa_lemon` is the build to use.
-2. **Read the finished `calibration_rain` searches.** Use them to narrow the bounds, not to pick the final trial. For the best trials, check:
+   - `summa_rain` can be removed now. `summa_lemon` is the build to use.
+2. **Done, see `HANDOFF.md` (Lemon): read the stopped `calibration_rain` search.** Use them to narrow the bounds, not to pick the final trial. For the best trials, check:
    - April–May gauge flow (trial 458 gives 0.3–0.5 of observed; June–July about 1.3×);
    - upland melt-out: HRU2 never melted out and HRU7 melted out in late September under 458;
    - that no HRU keeps snow from year to year;

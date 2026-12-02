@@ -66,6 +66,29 @@ Paste into the Lemon and Slate sessions:
 
 > Read `summa_glacier_workflow/scratch/2026-12-03/HANDOFF.md`. SUMMA multi-calib 01ed6791 merges the bucket heat in the rock, open-stream snow melt, seepage needing GWE, and area changes that conserve water and heat through a runoff debt. Merge it into your worktree, fix any `hyporhTdyn proxy` left in your built cases (a rebuild does not), rebuild, spin up again, then restart. Commit locally, never push.
 
+## Lemon
+
+Restart steps, worktrees, reference scores and cleanup are in `HANDOFF_lemon_restart.md`. Do steps 1, 3, 4 and 5 there. Step 2 (reading the old search) is done below.
+
+- **`calibration_rain` stopped 3 Dec.**
+  - It ran on the pre-conservation build (`summa_rain` 30405030). Seed 42 finished 259 of 480 trials (generation 8 of 15) with no failures; seed 43 never started.
+  - The output stays in `runs/lemon_grus_snow/calibration_rain` as a guide. Don't rerun from it.
+- **What it found (targets: discharge KGE, WGMS 01506 and 01105 RMSE, mass balance RMSE).** Discharge and the glaciers want opposite precipitation:
+
+  | Best on | Q KGE | rain | upland snow | glacier snow GRU1 / GRU2 |
+  |---|---|---|---|---|
+  | discharge (trial 231) | 0.804 | 2.0 | 1.27 | 0.59 / 0.54 |
+  | mass balance (trial 180) | 0.46 | 0.80 | 1.25 | — |
+
+  - The best WGMS 01506 trials also have rain at 0.8.
+  - Discharge's best trials give WGMS RMSEs about 5× worse.
+  - Upland snow settles near 1.25 either way (population range 1.22–1.39), inside the 0.8–1.6 bound.
+  - Rain does not settle: the population spans 0.79–2.42.
+  - So no rain and snow split fits both: the gauge wants more water than the glaciers' balance allows.
+  - Look at this again on the conserving build before setting the rain bounds. Area conservation and the rock-coupled bucket move water and heat between years, which the old build did not do.
+- **`lemon_grus_snow` decision file still says `hyporhTdyn proxy`** (see Cases above). Fix it before the rebuild.
+- **`summa_lemon`** (rain-multiplier b291387b) needs multi-calib 01ed6791 merged in, or rebasing onto it. Then update changelog entry 101's hash.
+
 ## Still open
 
 - **Spring spikes:** 7–9 jumps over 1 K on Wolverine against none at the gauge. They follow reach cover appearing and going (2 Dec). The next thing to look at is how the cover breaks up (`lakeIceMinThick`, snow on a thin cover).
