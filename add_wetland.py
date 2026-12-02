@@ -49,7 +49,9 @@ def main():
                 d.createDimension(name, None if dim.isunlimited() else (nDom + grow if name == 'dom' else len(dim)))
             for name, v in s.variables.items():
                 fill = v.getncattr('_FillValue') if '_FillValue' in v.ncattrs() else None
-                o = d.createVariable(name, v.dtype, v.dimensions, fill_value=fill)
+                f = v.filters() or {}                          # keep the source's compression, else the file grows ~10x
+                o = d.createVariable(name, v.dtype, v.dimensions, fill_value=fill, zlib=bool(f.get('zlib')),
+                                     complevel=f.get('complevel') or 4, shuffle=bool(f.get('shuffle')))
                 o.setncatts({k: v.getncattr(k) for k in v.ncattrs() if k != '_FillValue'})
                 x = np.ma.filled(v[:], fill if fill is not None else 0)
                 if 'dom' not in v.dimensions or ('hru' not in v.dimensions and not grow):
