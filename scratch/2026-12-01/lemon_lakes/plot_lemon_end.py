@@ -2,7 +2,7 @@
 """Fig lemon_end: plot_glacier_end.py's Lemon Creek panels, with the stream case's reaches and lakes at the run's end on the added-data panel.
 
 Each GRU's reach is drawn from its outlet up its open length on the last day (SUMMA reachOpenFraction: up to the lowest reachDist
-cell that holds ice). Thomas Glacier's three lakes are drawn as their outlines, at the area they keep. A lake from the bed fills the
+cell that holds ice), the rest of its path up the bed under the ice dashed. Thomas Glacier's three lakes are drawn as their outlines, at the area they keep. A lake from the bed fills the
 mask cells of its HRU free of ice at the end, lowest bed first, up to its last day's area (DOMarea); the part of its basin still
 under ice is not drawn.
 
@@ -27,7 +27,7 @@ from shapely.ops import linemerge, substring
 HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 sys.path.insert(0, HERE)
 import plot_glacier_end as pge  # noqa: E402
-from add_stream_grus import gru_line  # noqa: E402
+from add_stream_grus import gru_path  # noqa: E402
 from compare_glacier_change import THICK4AREA  # noqa: E402
 from domain_config import load_config  # noqa: E402
 from glacier_cold_state import grid_transforms  # noqa: E402
@@ -65,11 +65,13 @@ def stream_overlay(ax, c, run, case):
         d_all = dist[..., u][np.isfinite(dist[..., u]) & (dist[..., u] > 0)]
         held = dist[..., u][np.isfinite(dist[..., u]) & (dist[..., u] > 0) & ice[..., u]]
         frac = 1.0 if held.size == 0 or d_all.size == 0 else float(held.min() / d_all.max())
-        line = gru_line(c, k)
+        line = gru_path(c, k)
         line = linemerge(line) if line.geom_type == "MultiLineString" else line
         parts = list(getattr(line, "geoms", [line])) if frac >= 1 else [substring(line, line.length * (1 - frac), line.length)]
         for part in parts:
             ax.plot(*part.xy, color=NAVY, lw=2.4, zorder=7.4, solid_capstyle="round")
+        if frac < 1:
+            ax.plot(*substring(line, 0, line.length * (1 - frac)).xy, color=NAVY, lw=1.0, ls=(0, (3, 2)), zorder=7.3)
         notes.append(f"R{k} {frac * line.length:.0f} of {line.length:.0f} m open")
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
     wets = spec["wetland"] if isinstance(spec["wetland"], list) else [spec["wetland"]]
@@ -121,6 +123,7 @@ def main():
     handles = [Patch(fc=pge.ICE, ec=pge.PURPLE, lw=pge.OUTLINE_LW, label=f"model glacier, end of {year}"),
                Line2D([], [], color=pge.PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
                Line2D([], [], color=NAVY, lw=2.4, label="model reach open at the end"),
+               Line2D([], [], color=NAVY, lw=1.0, ls=(0, (3, 2)), label="reach path under the ice"),
                Patch(fc=LAKE, ec=LAKE_EDGE, lw=0.6, label="model lake at the end"),
                Line2D([], [], color="black", lw=1.8, label="basin")]
     fig.tight_layout(rect=(0, 0.07, 1, 1))
