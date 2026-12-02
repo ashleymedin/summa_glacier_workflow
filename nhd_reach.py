@@ -12,6 +12,11 @@ flowlines (acquire_nhd.py) between the vertices nearest the front and the gauge,
 Its length is printed beside the model reach (stream: length in cases.yaml), which should agree. NHD has no channel width; that has to come
 from imagery or the gauge's field measurements.
 
+`reach_bed` continues the path up the bed under the ice: from the front, the main stem of the bed's flow network (pysheds on the bed DEM,
+as glacier_extend.py) climbed by the upstream cell of most accumulation until it drains fewer than --stem-cells cells, at the glacier's head.
+A growing reach (reach_dist.py) runs on the two joined (stream_path), so it lengthens as the glacier leaves the bed and shortens as it
+advances. --bed-only writes reach_bed alone, keeping the path below the front.
+
     ./nhd_reach.py domains/wolverine.yaml
 """
 
@@ -74,6 +79,52 @@ def terminus(c, crs, lowering=-0.3, min_cells=20, thickness=5.0):
     return gpd.GeoSeries([Point(x, y)], crs=4326).to_crs(crs).iloc[0], how
 
 
+def bed_stem(c, crs, top, stem_cells=3):
+    """The bed's main stem from the cell of most accumulation within 4 cells of `top` (a point in `crs`) up to where it drains fewer than
+    `stem_cells` cells, as a line from its head down to `top`."""
+    import rasterio.transform
+    from pyproj import Transformer
+    from glacier_extend import NEXT_CELL, delineate
+    bed = os.path.join(c["project_dir"], "attributes", "elevation", "dem", f"domain_{c['domain']}_bedrock_elv.tif")
+    lat, lon = (float(v) for v in c["pour_point"].split("/"))
+    streams = None
+    if c.get("burn_streams"):
+        with rasterio.open(bed) as src:
+            streams = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="flowlines").to_crs(src.crs).geometry
+    grid, _, fdir, acc, catch = delineate(bed, lat, lon, streams=streams, burn=float(c.get("burn_streams", 0.0)))
+    fdir, acc, catch = np.asarray(fdir), np.asarray(acc), np.asarray(catch, bool)
+    to_bed, to_utm = (Transformer.from_crs(a, b, always_xy=True) for a, b in ((crs, grid.crs.srs), (grid.crs.srs, crs)))
+    r0, c0 = rasterio.transform.rowcol(grid.affine, *to_bed.transform(top.x, top.y))
+    near = [(r, k) for r in range(r0 - 4, r0 + 5) for k in range(c0 - 4, c0 + 5)
+            if 0 <= r < acc.shape[0] and 0 <= k < acc.shape[1] and catch[r, k]]
+    cur = max(near, key=lambda rk: acc[rk])
+    cells = [cur]
+    while True:
+        up = [(cur[0] + dr, cur[1] + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)
+              and 0 <= cur[0] + dr < acc.shape[0] and 0 <= cur[1] + dc < acc.shape[1] and catch[cur[0] + dr, cur[1] + dc]
+              and NEXT_CELL.get(int(fdir[cur[0] + dr, cur[1] + dc])) == (-dc, -dr)]
+        if not up:
+            break
+        cur = max(up, key=lambda rk: acc[rk])
+        if acc[cur] < stem_cells:
+            break
+        cells.append(cur)
+    xy = [to_utm.transform(*rasterio.transform.xy(grid.affine, r, k)) for r, k in cells]
+    first = int(np.argmin([np.hypot(x - top.x, y - top.y) for x, y in xy]))  # the stem joins the front at its nearest cell, no hook
+    return LineString(xy[first:][::-1] + [(top.x, top.y)])
+
+
+def stream_path(project_dir, crs):
+    """The domain's stream path, from the head of reach_bed (when written) through the front to the gauge, in `crs`."""
+    nhd = os.path.join(project_dir, "shapefiles", "nhd.gpkg")
+    path = gpd.read_file(nhd, layer="reach").to_crs(crs).geometry.iloc[0]
+    import fiona
+    if "reach_bed" not in fiona.listlayers(nhd):
+        return path
+    stem = gpd.read_file(nhd, layer="reach_bed").to_crs(crs).geometry.iloc[0]
+    return LineString(list(stem.coords)[:-1] + list(path.coords))
+
+
 def model_reach_length(c):
     """The stream length (m) the model's cases give this domain's reach, or None."""
     with open(os.path.join(HERE, "cases.yaml")) as f:
@@ -102,10 +153,18 @@ def main():
     p.add_argument("--lowering", type=float, default=-0.3, help="surface trend (m yr-1) below which ice is taken as still lowering")
     p.add_argument("--thickness", type=float, default=5.0, help="m the late surface stands above the bed for the cell to be ice")
     p.add_argument("--min-cells", type=int, default=20, help="cells of a lowering patch for it to count")
+    p.add_argument("--stem-cells", type=int, default=3, help="bed cells the stem's head still drains")
+    p.add_argument("--bed-only", action="store_true", help="write reach_bed alone, from the front of the existing reach")
     a = p.parse_args()
     c = load_config(a.config)
     project, name, crs = c["project_dir"], c["domain"], c["utm_crs"]
     nhd = os.path.join(project, "shapefiles", "nhd.gpkg")
+    if a.bed_only:
+        front = Point(gpd.read_file(nhd, layer="reach").to_crs(crs).geometry.iloc[0].coords[0])
+        stem = bed_stem(c, crs, front, a.stem_cells)
+        gpd.GeoDataFrame({"length_m": [stem.length]}, geometry=[stem], crs=crs).to_file(nhd, layer="reach_bed", driver="GPKG")
+        print(f"{name}: bed stem {stem.length:.0f} m up from the front")
+        return
     lines = gpd.read_file(nhd, layer="flowlines").to_crs(crs).rename(columns=str.lower)
     lines = lines[lines["ftype"].isin((460, 558))]
     graph = nx.Graph()
@@ -128,6 +187,9 @@ def main():
                       "straight_m": [float(top.distance(gauge))]}, geometry=[full], crs=crs).to_file(nhd, layer="reach", driver="GPKG")
     gpd.GeoDataFrame({"length_m": [mapped]}, geometry=[LineString(path)], crs=crs).to_file(nhd, layer="reach_mapped", driver="GPKG")
     gpd.GeoDataFrame({"how": [how]}, geometry=[top], crs=crs).to_file(nhd, layer="terminus", driver="GPKG")
+    stem = bed_stem(c, crs, top, a.stem_cells)
+    gpd.GeoDataFrame({"length_m": [stem.length]}, geometry=[stem], crs=crs).to_file(nhd, layer="reach_bed", driver="GPKG")
+    print(f"{name}: bed stem {stem.length:.0f} m up from the front")
     print(f"{name}: ice front by {how}; stream path to the gauge {full.length:.0f} m (NHD maps {mapped:.0f} m, {gaps[0]:.0f} m unmapped at the "
           f"front and {gaps[1]:.0f} m at the gauge; {top.distance(gauge):.0f} m straight); model reach {model_reach_length(c)} m")
 

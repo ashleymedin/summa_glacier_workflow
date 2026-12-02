@@ -82,8 +82,9 @@ def reach_span(case, run, end):
 
 
 def reach_line(config, crs, span):
-    """The stretch of the domain's path (nhd.gpkg `reach`, front to gauge) a reach covers, from reach_span."""
-    path = gpd.read_file(os.path.join(load_config(config)["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
+    """The stretch of the domain's path (nhd.gpkg `reach_bed` and `reach`, head to gauge) a reach covers, from reach_span."""
+    from nhd_reach import stream_path
+    path = stream_path(load_config(config)["project_dir"], crs)
     below, length = span
     return substring(path, max(path.length - below - length, 0.0), path.length - below)
 

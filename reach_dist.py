@@ -3,7 +3,8 @@
 the path inside it from the reach's outlet (m), 0 elsewhere, so SUMMA's reach runs up to the lowest of them that holds ice. With --start the reach begins that far up the path from the gauge
 (a fan below it), its distances measured from there.
 
-The path is the domain's nhd.gpkg `reach` layer (nhd_reach.py), drawn from the recent ice front to the gauge. With --grus, each
+The path is the domain's nhd.gpkg `reach` layer (nhd_reach.py), drawn from the recent ice front to the gauge, continued up the bed
+under the ice by `reach_bed` when it is written (stream_path), so the reach can lengthen as the glacier leaves the bed and shorten as it advances. With --grus, each
 GRU's own reach (add_stream_grus.py, its YAML `grus:` entry, water bodies kept) in that GRU's grids only, from that reach's outlet.
 
     ./reach_dist.py ATTRIBUTES DOMAIN_YAML [--step 2] [--grus] [--start 0]
@@ -43,7 +44,8 @@ def main():
         paths = {k: sample(gru_line({**c, "grus": [{**g, "reach": {**g["reach"], "lakes": True}} if g.get("reach") else g for g in c["grus"]]}, k))
                  for k in range(1, len(c["grus"]) + 1)}
     else:
-        xy, d = sample(gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0])
+        from nhd_reach import stream_path
+        xy, d = sample(stream_path(c["project_dir"], crs))
         whole = (xy[d > a.start], d[d > a.start] - a.start)
     with nc4.Dataset(a.attributes, "a") as at:
         if "reachDist" not in at.variables:

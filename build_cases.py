@@ -405,6 +405,10 @@ def stream_domain(c, spec, stream, first, last, tmp, files, source):
                         settings, source, built, "--attributes", "attributes_glac.nc", "--cold-state", "coldstate_glac.nc",
                         "--first-month", first, "--last-month", last, "--wscale", wscale], check=True)
         return built
+    if stream.get("grow"):  # a growing reach's HRU spans its whole path, from the fan's head (or the gauge) up the bed to the glacier's head
+        from nhd_reach import stream_path
+        stream = {**stream, "length": round(stream_path(c["project_dir"], c["utm_crs"]).length - float(stream.get("grow_from", 0.0)))}
+        print(f"growing reach: {stream['length']} m of path above its outlet")
     subprocess.run([sys.executable, os.path.join(HERE, "add_stream_hru.py"),
                     settings, source, built, "--attributes", "attributes_glac.nc", "--cold-state", "coldstate_glac.nc",
                     "--first-month", first, "--last-month", last,
