@@ -224,7 +224,7 @@ slate_stream:
   forcing: raw
   stream: grus
   gauge_reach: 3                                # the lower reach, at the gauge
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature]
@@ -240,7 +240,7 @@ slate_stream_none:
   forcing: raw
   stream: grus
   gauge_reach: 3                                # the lower reach, at the gauge
-  decisions: {deepTherml: none, hyporhTdyn: proxy}
+  decisions: {deepTherml: none, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature]
@@ -256,7 +256,7 @@ slate_stream_airgw:
   forcing: raw
   stream: grus
   gauge_reach: 3                                # the lower reach, at the gauge
-  decisions: {deepTherml: none, gwTemp: airTemp, hyporhTdyn: proxy}
+  decisions: {deepTherml: none, gwTemp: airTemp, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature]
@@ -272,7 +272,7 @@ slate_stream_lat:
   forcing: raw
   stream: grus
   gauge_reach: 3                                # the lower reach, at the gauge
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature, grace]
@@ -289,7 +289,7 @@ slate_stream_canopy:  # slate_stream_lat with Noah-MP's radiation (its own snow 
   forcing: raw
   stream: grus
   gauge_reach: 3
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, canopySrad: noah_mp}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow, canopySrad: noah_mp}
   canopy_height: {19: [0.5, 0.05]}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
@@ -308,7 +308,7 @@ slate_stream_short:  # slate_stream_lat on the template's mixed tundra, low enou
   width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 1.207e-08                         # the gauge's mean flow, 2.29 m3 s-1 over its 189 km2
   gauge_reach: 3
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature, snotel_swe]  # added data; the general setup scores modis_sca in its place (--targets)
@@ -328,7 +328,7 @@ slate_stream_kfix:  # slate_stream_short with a fixed snow thermal conductivity,
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow, thCondSnow: smnv2000}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature, snotel_swe]
@@ -349,7 +349,7 @@ slate_stream_org:  # slate_stream_kfix with a 0.25 m organic mat on the upland s
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow, thCondSnow: smnv2000}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature, snotel_swe]
@@ -371,7 +371,7 @@ slate_stream_org3:  # slate_stream_org with fibric peat in the mat, conductivity
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow, thCondSnow: smnv2000}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature, snotel_swe]
@@ -392,7 +392,7 @@ slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezin
   forcing: raw
   stream: grus
   gauge_reach: 3
-  decisions: {deepTherml: none, hyporhTdyn: proxy, groundwatr: bbLatflow}
+  decisions: {deepTherml: none, hyporhTdyn: bedStore, groundwatr: bbLatflow}
   calibrate: [2005-10-01, 2009-09-30]
   evaluate: [2009-10-01, 2011-12-31]
   targets: [discharge, stream_temperature]
@@ -429,7 +429,7 @@ wolverine_stream_delta:
             fetch: 200, flat_area: floor}
   delta: {area: 0, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
           use_mask: 1, feeds_next: 1, flat_area: floor}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2022-10-01, 2026-09-30]
   targets: [discharge, mass_balance, stream_temperature]
@@ -453,7 +453,7 @@ wolverine_general_stream:
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
   wetland: {area: 0, basin: bed, sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}
   delta: {outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0, use_mask: 1, feeds_next: 1, flat_area: floor}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2022-10-01, 2026-09-30]
   targets: [discharge, wgms_amce, stream_temperature]
@@ -488,7 +488,7 @@ lemon_stream_grus:
     - {hru: 1, area: 45000, elevation: 542, depth: 9.4, outlet_depth: 9.4, fetch: 380, use_mask: 0}                  # lower lake
     - {hru: 3, area: 0, basin: bed, gru: 2, under_ice: true, fetch: 160}                                          # below Ptarmigan Glacier
     - {hru: 6, area: 0, basin: bed, gru: 3, under_ice: true, fetch: 360}                                          # at Lemon Creek Glacier's tongue
-  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, mass_balance, wgms_gru, stream_temperature]
@@ -506,7 +506,7 @@ gulkana_stream:
   width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 7.475e-08                         # the gauge's mean flow, 2.34 m3 s-1 over its 31.3 km2
   wetland: {area: 56000, max_area: 40000, flat_area: floor, elevation: 1170, outlet_depth: [0.05, 0.01, 0.5]}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2019-09-30]
   evaluate: [2019-10-01, 2026-09-30]
   targets: [discharge, mass_balance, stream_temperature]
@@ -528,7 +528,7 @@ gulkana_general_stream:
   width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 7.475e-08                         # the gauge's mean flow, 2.34 m3 s-1 over its 31.3 km2
   wetland: {flat_area: floor, outlet_depth: [0.05, 0.01, 0.5]}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
   calibrate: [2005-10-01, 2019-09-30]
   evaluate: [2019-10-01, 2026-09-30]
   targets: [discharge, wgms_amce, stream_temperature]
