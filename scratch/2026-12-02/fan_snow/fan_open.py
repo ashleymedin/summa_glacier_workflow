@@ -28,7 +28,7 @@ for spec in sys.argv[2:]:
         out[y] = run5[run5].index[0].strftime("%m-%d") if run5.any() else "shut"
     rows[lab or run] = out
 obs = {}
-for y in range(2016, 2027):
+for y in range(2006, 2027):
     a = s2[s2.date.dt.year == y].sort_values("date")
     snowy, clear = a[a.snow > 0.5], a[a.snow < 0.2]
     if len(snowy):
