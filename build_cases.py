@@ -822,6 +822,8 @@ def build_inputs(name, spec, cases_dir):
         shutil.copy(os.path.join(tmp, "coldstate_glac.nc"), os.path.join(inputs, "coldState.nc"))
         fit_trial_params(inputs)  # the template may be a case with another number of HRUs, as with a stream HRU
         set_glacier_snowfall(inputs, source, c.get("snow_top"), spec.get("upland_snow_grad"))
+        for q, (v, lo, hi) in spec.get("local_params", {}).items():  # parameter lines the template lacks, which a stream case inherits
+            set_param_line(os.path.join(inputs, "localParamInfo.txt"), q, v, lo, hi)
         write_file_list(os.path.join(inputs, "forcingFileList.txt"), [os.path.basename(f) for f in files])
         if copy_forcing:
             forcing = os.path.join(dest, "forcing")
