@@ -8,6 +8,9 @@ parameters, soil and forcing (add_stream_hru.py --gru, once per GRU, in turn). W
 coldState,trialParams}.nc and forcingFileList.txt, the forcing months to <output>/forcing and <output>/topology.nc.
 
     ./add_stream_grus.py domains/slate_creek.yaml <settings> <forcing> <output> --first-month 2004-10 --last-month 2026-07
+
+With --grow (cases.yaml `grow: true`) each glacier GRU's reach length runs on up its bed stem, written once by
+    python -c "from domain_config import load_config; import add_stream_grus as A; A.write_bed_stems(load_config('domains/lemon_creek_grus.yaml'))"
 """
 
 import argparse
@@ -77,6 +80,50 @@ def gru_line(c, k):
     return linemerge(line) if line.geom_type == "MultiLineString" else line
 
 
+def bed_layer(k):
+    return f"reach_bed_gru{k}"
+
+
+def write_bed_stems(c, stem_cells=3):
+    """nhd.gpkg layer reach_bed_gru<k> for each GRU with glaciers and reach points: the bed's main stem from the reach's top
+    (its first point, the start front) up to the glacier's head (nhd_reach.bed_stem), the part inside the GRU that joins the front."""
+    import fiona
+    from nhd_reach import bed_stem
+    nhd, crs = os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), c["utm_crs"]
+    grus = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "catchment", f"{c['domain']}_GRUs.shp")).to_crs(crs).set_index("GRU_ID")
+    for k, g in enumerate(c["grus"], start=1):
+        if bed_layer(k) in fiona.listlayers(nhd):
+            fiona.remove(nhd, layer=bed_layer(k))
+        if not g.get("glaciers") or not g.get("reach"):
+            continue
+        top = gpd.GeoSeries([Point(*g["reach"]["points"][0])], crs=4326).to_crs(crs).iloc[0]
+        stem = bed_stem(c, crs, top, stem_cells).intersection(grus.loc[k].geometry.buffer(1.0))
+        if stem.geom_type == "MultiLineString":  # the piece that reaches the front
+            stem = min(stem.geoms, key=lambda q: Point(q.coords[-1]).distance(top))
+        if stem.is_empty or stem.length < 1.0:
+            continue
+        stem = LineString(list(stem.coords)[:-1] + [(top.x, top.y)])
+        gpd.GeoDataFrame({"gru": [k]}, geometry=[stem], crs=crs).to_file(nhd, layer=bed_layer(k), driver="GPKG")
+        print(f"GRU {k}: bed stem {stem.length:.0f} m above the reach's top")
+
+
+def bed_stem_of(c, k):
+    """GRU k's reach_bed_gru<k> line (head down to the reach's top) in the domain's UTM, or None when not written."""
+    import fiona
+    nhd = os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg")
+    if bed_layer(k) not in fiona.listlayers(nhd):
+        return None
+    return gpd.read_file(nhd, layer=bed_layer(k)).to_crs(c["utm_crs"]).geometry.iloc[0]
+
+
+def gru_path(c, k):
+    """GRU k's whole path, its bed stem (when written) then its reach with the water bodies kept, from the head down."""
+    g = c["grus"][k - 1]
+    line = gru_line({**c, "grus": [{**q, "reach": {**q["reach"], "lakes": True}} if q.get("reach") else q for q in c["grus"]]}, k)
+    stem = bed_stem_of(c, k)
+    return line if stem is None or not g.get("reach") else LineString(list(stem.coords)[:-1] + list(line.coords))
+
+
 def reach_parts(c, k, tol=10.0):
     """The reach of GRU k, and its parts within tol m of the NHD flowlines and off them."""
     line = gru_line(c, k)
@@ -84,8 +131,9 @@ def reach_parts(c, k, tol=10.0):
     return line, line.intersection(near), line.difference(near)
 
 
-def reaches(c, wscale):
-    """{gru: dict(length, slope, elevation, latitude, longitude, down, width, donor)} from the GRUs, NHD and the surface DEM."""
+def reaches(c, wscale, grow=False):
+    """{gru: dict(length, slope, elevation, latitude, longitude, down, width, donor)} from the GRUs, NHD and the surface DEM; with
+    grow the length takes in the bed stem above the start front, the slope and elevation stay the reach's below it."""
     project, name = c["project_dir"], c["domain"]
     crs = c["utm_crs"]
     hrus = gpd.read_file(os.path.join(project, "shapefiles", "catchment", f"{name}_HRUs_elevation.shp"))
@@ -98,7 +146,8 @@ def reaches(c, wscale):
         z = np.array([v[0] for v in dem.sample([(p.x, p.y) for p in ll])], float)
         mid = gpd.GeoSeries([line.interpolate(0.5, normalized=True)], crs=crs).to_crs(4326).iloc[0]
         lowest = hrus[hrus.GRU_ID == k].sort_values("elev_mean").iloc[0]
-        out[k] = dict(length=float(line.length), slope=float((np.percentile(z, 95) - np.percentile(z, 5)) / line.length),
+        stem = bed_stem_of(c, k) if grow else None
+        out[k] = dict(length=float(line.length + (stem.length if stem is not None else 0.0)), slope=float((np.percentile(z, 95) - np.percentile(z, 5)) / line.length),
                       elevation=float(z.mean()), latitude=mid.y, longitude=mid.x, down=int(g.get("to", 0)),
                       land=float(hrus[hrus.GRU_ID == k].HRU_area.sum()), donor=int(lowest.HRU_ID))
     up = {}
@@ -123,9 +172,10 @@ def main():
     p.add_argument("--first-month", required=True)
     p.add_argument("--last-month", required=True)
     p.add_argument("--wscale", type=float, default=0.001, help="mizuRoute wscale, m m-1")
+    p.add_argument("--grow", action="store_true", help="each reach's length runs on up its bed stem (reach_bed_gru<k>)")
     a = p.parse_args()
     c = load_config(a.config)
-    net = reaches(c, a.wscale)
+    net = reaches(c, a.wscale, a.grow)
     settings, forcing = a.settings, a.forcing
     names = dict(attributes=a.attributes, cold=a.cold_state, trial=a.trial_params)
     with tempfile.TemporaryDirectory() as tmp:

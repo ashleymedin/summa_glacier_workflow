@@ -5,7 +5,8 @@ the path inside it from the reach's outlet (m), 0 elsewhere, so SUMMA's reach ru
 
 The path is the domain's nhd.gpkg `reach` layer (nhd_reach.py), drawn from the recent ice front to the gauge, continued up the bed
 under the ice by `reach_bed` when it is written (stream_path), so the reach can lengthen as the glacier leaves the bed and shorten as it advances. With --grus, each
-GRU's own reach (add_stream_grus.py, its YAML `grus:` entry, water bodies kept) in that GRU's grids only, from that reach's outlet.
+GRU's own reach (add_stream_grus.py, its YAML `grus:` entry, water bodies kept), continued up its bed stem (reach_bed_gru<k>) when
+written, in that GRU's grids only, from that reach's outlet.
 
     ./reach_dist.py ATTRIBUTES DOMAIN_YAML [--step 2] [--grus] [--start 0]
 """
@@ -40,9 +41,8 @@ def main():
         return np.array([path.interpolate(path.length - s).coords[0][:2] for s in d]), d
 
     if a.grus:
-        from add_stream_grus import gru_line
-        paths = {k: sample(gru_line({**c, "grus": [{**g, "reach": {**g["reach"], "lakes": True}} if g.get("reach") else g for g in c["grus"]]}, k))
-                 for k in range(1, len(c["grus"]) + 1)}
+        from add_stream_grus import gru_path
+        paths = {k: sample(gru_path(c, k)) for k in range(1, len(c["grus"]) + 1)}
     else:
         from nhd_reach import stream_path
         xy, d = sample(stream_path(c["project_dir"], crs))

@@ -403,7 +403,7 @@ def stream_domain(c, spec, stream, first, last, tmp, files, source):
         wscale = str(spec.get("wscale") or re.search(r"(?m)^\s*wscale\s*=\s*(\S+)", routing).group(1))
         subprocess.run([sys.executable, os.path.join(HERE, "add_stream_grus.py"), os.path.join(HERE, "domains", f"{spec['domain']}.yaml"),
                         settings, source, built, "--attributes", "attributes_glac.nc", "--cold-state", "coldstate_glac.nc",
-                        "--first-month", first, "--last-month", last, "--wscale", wscale], check=True)
+                        "--first-month", first, "--last-month", last, "--wscale", wscale] + (["--grow"] if spec.get("grow") else []), check=True)
         return built
     if stream.get("grow"):  # a growing reach's HRU spans its whole path, from the fan's head (or the gauge) up the bed to the glacier's head
         from nhd_reach import stream_path
