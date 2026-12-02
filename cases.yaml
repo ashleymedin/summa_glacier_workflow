@@ -383,6 +383,51 @@ slate_stream_org3:  # slate_stream_org with fibric peat in the mat, conductivity
                fixedThermalCond_snow: [0.1, 0.35], albedoMinSpring: [0.4, 0.65],
                f_impede: [1, 10]}  # a frozen mat sheds spring melt
 
+slate_stream_org_ir:  # slate_stream_org starting ice-rich: permafrost below the active layer holds ground ice near saturation
+  domain: slate_creek
+  dest: runs/slate_stream_org_ir
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  calibrate: [2005-10-01, 2009-09-30]
+  evaluate: [2009-10-01, 2011-12-31]
+  targets: [discharge, stream_temperature, snotel_swe]
+  upland_soil: {class: loam, sand: 0.44}
+  organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
+  ice_rich: 0.9                                 # soil water at 0.9 of porosity, frozen in the October cold state
+  search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10],
+               refInterceptCapRain: [0.05, 1.0], fieldCapacity@upland: [0.08, 0.3],
+               fixedThermalCond_snow: [0.1, 0.35], albedoMinSpring: [0.4, 0.65],
+               f_impede: [1, 10]}  # a frozen mat sheds spring melt
+
+slate_stream_kfix_ir:  # slate_stream_kfix starting ice-rich, without the organic mat
+  domain: slate_creek
+  dest: runs/slate_stream_kfix_ir
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  calibrate: [2005-10-01, 2009-09-30]
+  evaluate: [2009-10-01, 2011-12-31]
+  targets: [discharge, stream_temperature, snotel_swe]
+  upland_soil: {class: loam, sand: 0.44}
+  ice_rich: 0.9
+  search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10],
+               refInterceptCapRain: [0.05, 1.0], fieldCapacity@upland: [0.08, 0.3],
+               fixedThermalCond_snow: [0.1, 0.35], albedoMinSpring: [0.4, 0.65],
+               f_impede: [1, 10]}
+
 slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezing, for the deep thermal on/off test
   domain: slate_creek
   dest: runs/slate_stream_lat_none
