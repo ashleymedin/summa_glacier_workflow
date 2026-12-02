@@ -43,6 +43,8 @@ that differ between the upland soil and the debris are then written into its tri
            stream may have a `wetland` and a `delta`, whose parameters are set by domain in trialParams.nc
   decisions  choices of modelDecisions.txt that differ from the template's
   canopy_height  {MODIS class: [top, bottom]} (m) in TBL_MPTABLE.TBL's MODIS block, e.g. a tundra that snow buries
+  organic        organic mat thickness (m) on the upland soil, its parameters by layer in trialParams.nc (organic_layer.py);
+                 organic_set {name: value} replaces its peat values
   parent   the non-stream case a stream case is built on: every parameter line of its localParamInfo.txt and
            basinParamInfo.txt replaces the stream case's, which keeps only its own stream, wetland and reach lines
 
@@ -614,6 +616,9 @@ def build(name, spec, cases_dir):
     soil = spec.get("upland_soil")
     subprocess.run([sys.executable, os.path.join(HERE, "domain_soil_params.py"), inputs]
                    + (["--upland", soil["class"], str(soil["sand"])] if soil else []), check=True)
+    if "organic" in spec:
+        subprocess.run([sys.executable, os.path.join(HERE, "organic_layer.py"), inputs, "--depth", str(spec["organic"])]
+                       + [f"--set={k}={v}" for k, v in spec.get("organic_set", {}).items()], check=True)
     if "delta" in spec:
         wetland_trial_params(inputs, spec["wetland"], spec["delta"])
     for part in spec.get("merge", []):  # a merged part's lake and delta (one part may have them)

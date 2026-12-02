@@ -335,6 +335,51 @@ slate_stream_kfix:  # slate_stream_short with a fixed snow thermal conductivity,
                fixedThermalCond_snow: [0.1, 0.35],  # taiga depth hoar 0.05-0.15 (Sturm et al. 1997); Jordan gives 0.16-0.2 here
                albedoMinSpring: [0.4, 0.65]}  # melting snow below the 0.65 default
 
+slate_stream_org:  # slate_stream_kfix with a 0.25 m organic mat on the upland soil (organic_layer.py; inputs copied from its build)
+  domain: slate_creek
+  dest: runs/slate_stream_org
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  calibrate: [2005-10-01, 2009-09-30]
+  evaluate: [2009-10-01, 2011-12-31]
+  targets: [discharge, stream_temperature, snotel_swe]
+  upland_soil: {class: loam, sand: 0.44}
+  organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
+  search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10],
+               refInterceptCapRain: [0.05, 1.0], fieldCapacity@upland: [0.08, 0.3],
+               fixedThermalCond_snow: [0.1, 0.35], albedoMinSpring: [0.4, 0.65],
+               f_impede: [1, 10]}  # a frozen mat sheds spring melt
+
+slate_stream_org3:  # slate_stream_org with fibric peat in the mat, conductivity 1e-3 m s-1 (upper peat, Quinton et al. 2008)
+  domain: slate_creek
+  dest: runs/slate_stream_org3
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2011-12
+  forcing: raw
+  stream: grus
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy, groundwatr: bbLatflow, thCondSnow: smnv2000}
+  calibrate: [2005-10-01, 2009-09-30]
+  evaluate: [2009-10-01, 2011-12-31]
+  targets: [discharge, stream_temperature, snotel_swe]
+  upland_soil: {class: loam, sand: 0.44}
+  organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
+  organic_set: {k_soil: 1.0e-3}
+  search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10],
+               refInterceptCapRain: [0.05, 1.0], fieldCapacity@upland: [0.08, 0.3],
+               fixedThermalCond_snow: [0.1, 0.35], albedoMinSpring: [0.4, 0.65],
+               f_impede: [1, 10]}  # a frozen mat sheds spring melt
+
 slate_stream_lat_none:  # slate_stream_lat with the soil base floored at freezing, for the deep thermal on/off test
   domain: slate_creek
   dest: runs/slate_stream_lat_none

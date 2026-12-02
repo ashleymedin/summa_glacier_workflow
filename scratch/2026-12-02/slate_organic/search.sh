@@ -1,0 +1,8 @@
+#!/bin/bash
+# mc_kfix's search on the 0.25 m organic mat (slate_stream_org), each layer draining at its own conductivity (SUMMA layer-transmissivity), field capacity widened to 0.3, ice impedance searched
+cd "$(dirname "$0")/../../../runs"
+export SUMMA_DIR=~/Research/SummaSundials/summa_layerk OMPI_MCA_mpi_yield_when_idle=1
+PY=~/miniconda3/envs/glacier/bin/python; L=../scratch/2026-12-02/slate_organic
+caffeinate -ims -w $$ & disown
+$PY calibrate.py calibrate slate_stream_org --search domain --population 16 --generations 10 --ranks 4 --seed 42 \
+  --cal-end 2011-12-31 --name mc_org --targets discharge snotel_swe > $L/search.log 2>&1
