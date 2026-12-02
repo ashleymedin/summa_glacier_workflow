@@ -245,6 +245,7 @@ slate_stream_none:
   upland_soil: {class: loam, sand: 0.44}
 
 slate_stream_airgw:
+  # gwTemp airTemp was removed from SUMMA (4770b0ec): it does not conserve energy; this case runs only on older builds
   domain: slate_creek
   dest: runs/slate_stream_airgw
   template: tests/wolverine/summa_inputs
@@ -426,7 +427,7 @@ wolverine_stream_delta:
             fetch: 200, flat_area: floor}
   delta: {area: 0, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
           use_mask: 1, feeds_next: 1, flat_area: floor}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2022-10-01, 2026-09-30]
   targets: [discharge, mass_balance, stream_temperature]
@@ -450,7 +451,7 @@ wolverine_general_stream:
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
   wetland: {area: 0, basin: bed, sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}
   delta: {outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0, use_mask: 1, feeds_next: 1, flat_area: floor}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2022-10-01, 2026-09-30]
   targets: [discharge, wgms_amce, stream_temperature]
@@ -472,7 +473,7 @@ lemon_stream:
   width_exp: 0.27                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 1.692e-07                         # the gauge's mean flow, 5.39 m3 s-1 over its 31.9 km2
   wetland: {area: 150000, hru: 2, elevation: 761, depth: 11, outlet_depth: [11, 7, 17], fetch: 250}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2019-09-30]
   evaluate: [2019-10-01, 2026-07-31]
   targets: [discharge, mass_balance, stream_temperature]
@@ -507,7 +508,7 @@ lemon_stream_grus:
     - {hru: 1, area: 45000, elevation: 542, depth: 9.4, outlet_depth: 9.4, fetch: 380, use_mask: 0}                  # lower lake
     - {hru: 3, area: 0, basin: bed, gru: 2, under_ice: true, fetch: 160}                                          # below Ptarmigan Glacier
     - {hru: 6, area: 0, basin: bed, gru: 3, under_ice: true, fetch: 360}                                          # at Lemon Creek Glacier's tongue
-  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, mass_balance, wgms_gru, stream_temperature]
@@ -525,7 +526,7 @@ gulkana_stream:
   width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 7.475e-08                         # the gauge's mean flow, 2.34 m3 s-1 over its 31.3 km2
   wetland: {area: 56000, max_area: 40000, flat_area: floor, elevation: 1170, outlet_depth: [0.05, 0.01, 0.5]}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2019-09-30]
   evaluate: [2019-10-01, 2026-09-30]
   targets: [discharge, mass_balance, stream_temperature]
@@ -547,7 +548,7 @@ gulkana_general_stream:
   width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 7.475e-08                         # the gauge's mean flow, 2.34 m3 s-1 over its 31.3 km2
   wetland: {flat_area: floor, outlet_depth: [0.05, 0.01, 0.5]}
-  decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: soilBase, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2019-09-30]
   evaluate: [2019-10-01, 2026-09-30]
   targets: [discharge, wgms_amce, stream_temperature]

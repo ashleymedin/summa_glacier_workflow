@@ -239,6 +239,7 @@ def main():
                 (os.path.join(HERE, "domains", f"{basin}.yaml"), crs, None)
         if stream:
             print(f"{basin} {setup}: reach {reach[2][1]:.0f} m at the end, its outlet {reach[2][0]:.0f} m up from the gauge")
+            reach = (config, crs, (0.0, sum(reach[2])))  # drawn on down to the gauge, under its fan, as a reach under its delta
         draw_reach(ax, *reach)
         model, box = None, None
         if stream:

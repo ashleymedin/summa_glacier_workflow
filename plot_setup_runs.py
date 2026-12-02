@@ -226,8 +226,8 @@ def main():
     ax[1].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
     ax[1].set_xlim(1, 365)
     ax[1].set_ylabel("Discharge (m$^3$ s$^{-1}$)")
-    ROOM.append((ax[1], 0.35))
-    ax[1].legend(fontsize=7, loc="upper left", ncol=3)
+    ROOM.append((ax[1], 0.16))
+    ax[1].legend(fontsize=6.5, loc="upper left", ncol=2 * len(sims) + 1, borderaxespad=0.2, handlelength=1.5, columnspacing=1)
     ax[1].set_title("(b) Mean annual cycle, WY2006–2026: on gauged days (solid), over all days (dotted)", loc="left", fontsize=10)
 
     bars(ax[2], sims, "mass_balance", "USGS stakes",
@@ -274,9 +274,9 @@ def main():
             ax[5].plot(on.index, on.values, color=c, lw=1.2, label=label, zorder=4 if c in (TEMP_COLORS[1], COLORS[0]) else 3)
             ax[5].plot(doy(t).index, doy(t).values, color=c, lw=0.8, ls=":")  # over all days, the gauge's gaps too
         ax[5].set_xticks(ticks.day_of_year, ticks.strftime("%b"))
-        ax[5].set_xlim(max(kept.min() - 15, 1), min(kept.max() + 15, 365))
-        lo, hi = min(np.nanmin(doy(to).reindex(kept)), *(np.nanmin(doy(t.reindex(to.index)).reindex(kept)) for t, _, _ in cycles)), \
-            max(np.nanmax(doy(to).reindex(kept)), *(np.nanmax(doy(t.reindex(to.index)).reindex(kept)) for t, _, _ in cycles))
+        ax[5].set_xlim(1, 365)
+        lo, hi = min(np.nanmin(doy(to).reindex(kept)), *(np.nanmin(doy(t)) for t, _, _ in cycles)), \
+            max(np.nanmax(doy(to).reindex(kept)), *(np.nanmax(doy(t)) for t, _, _ in cycles))
         ax[5].set_ylim(lo - 0.1 * (hi - lo), hi + 0.1 * (hi - lo))
         ax[5].set_ylabel("Water temp. (°C)")
         ax[5].legend(fontsize=6.5, loc="best", ncol=len(cycles) + 1, borderaxespad=0.2, handlelength=1.5, columnspacing=1)
