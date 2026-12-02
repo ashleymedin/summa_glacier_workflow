@@ -380,6 +380,8 @@ wolverine_general_stream:
   copy_forcing: false
   stream: {length: 2158, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   forefield: true
+  width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
+  ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
   wetland: {area: 0, basin: bed, sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}
   delta: {outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0, use_mask: 1, feeds_next: 1, flat_area: floor}
   decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
@@ -476,6 +478,8 @@ gulkana_general_stream:
   copy_forcing: false
   forefield: true
   stream: {slope: 0.03, width: 3.5, elevation: 1220, latitude: 63.247, longitude: -145.455, outlet_elevation: 1137, grow: true}
+  width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
+  ref_runoff: 7.475e-08                         # the gauge's mean flow, 2.34 m3 s-1 over its 31.3 km2
   wetland: {flat_area: floor, outlet_depth: [0.05, 0.01, 0.5]}
   decisions: {deepTherml: bedrockLyrs, gwTemp: airTemp, hyporhTdyn: proxy}
   calibrate: [2005-10-01, 2019-09-30]

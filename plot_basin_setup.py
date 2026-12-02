@@ -329,7 +329,7 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None):
     that opens with the ice has no area at the start, so it is not drawn. Without a run, the lake's basin mask or the fan at its
     cases.yaml area."""
     from matplotlib.colors import ListedColormap
-    from plot_lake_end import INSET, LAKE, SPREAD, draw_reach, fan_polygon, reach_span, start_wetlands, wetland_areas
+    from plot_lake_end import INSET, LAKE, SPREAD, draw_reach, fan_cells, inset_box, reach_span, start_wetlands, wetland_areas
     crs = load_config(config)["utm_crs"]
     if run is None:
         kind, *geom = start_wetlands(config, crs, case)
@@ -348,18 +348,18 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None):
           + ", ".join(f"{x:.0f}" for x in areas) + " m2 on the first day")
     if kind == "mask" or not areas or areas[0] <= 0:
         return span
-    fan = fan_polygon(config, crs, case, areas[0])
-    pad = 250.0
-    x0, y0, x1, y1 = fan.bounds
+    t, w = fan_cells(config, crs, case, areas[0])
+    x0, y0, x1, y1 = inset_box(t, w)
     inset = ax.inset_axes(INSET)
     redraw(inset)
     for txt in list(inset.texts):
         txt.remove()
-    inset.set_xlim(x0 - pad, x1 + pad)
-    inset.set_ylim(y0 - pad, y1 + pad)
+    inset.set_xlim(x0, x1)
+    inset.set_ylim(y0, y1)
     inset.set_title("")
     draw_reach(inset, config, crs, span, lw=2.2, zorder=15)
-    inset.add_patch(MplPolygon(np.asarray(fan.exterior.coords), fc=SPREAD, ec="none", alpha=0.9, zorder=15.5))
+    ext = (t.c, t.c + t.a * w.shape[1], t.f + t.e * w.shape[0], t.f)
+    inset.imshow(np.ma.masked_where(~w, w), cmap=ListedColormap([SPREAD]), extent=ext, alpha=0.9, interpolation="nearest", zorder=15.5)
     ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
     return span
 

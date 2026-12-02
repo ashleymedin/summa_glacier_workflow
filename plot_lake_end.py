@@ -130,6 +130,35 @@ def fan_polygon(config, crs, case, area):
     return substring(path, start, path.length).buffer(0.5 * area / (path.length - start), cap_style=2)
 
 
+def fan_cells(config, crs, case, area):
+    """The fan as cells of its glacier grid on the path below the stream case's reach: the cells the path crosses from the fan's
+    head down, then their neighbours, until they hold its area; (transform, cells) on a grid over the fan's stretch of path."""
+    from affine import Affine
+    from shapely.geometry import box
+    c = load_config(config)
+    path = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
+    stream = case_spec(case)["stream"]
+    start = path.length - float(stream["grow_from"]) if "grow_from" in stream else float(stream["length"])
+    line = substring(path, start, path.length)
+    t = next(iter(grid_transforms(c["project_dir"], c["domain"], c["utm_epsg"])[0].values()))
+    d = t.a
+    x0, y0, x1, y1 = line.bounds
+    c0, r0 = int(np.floor((x0 - t.c) / d)) - 3, int(np.floor((t.f - y1) / d)) - 3
+    m, n = int(np.ceil((x1 - x0) / d)) + 7, int(np.ceil((y1 - y0) / d)) + 7
+    g = Affine(d, 0.0, t.c + c0 * d, 0.0, -d, t.f - r0 * d)
+    ring, along = np.full((n, m), np.inf), np.zeros((n, m))
+    for i in range(n):
+        for j in range(m):
+            cell = box(g.c + j * d, g.f - (i + 1) * d, g.c + (j + 1) * d, g.f - i * d)
+            dist = line.distance(cell)
+            ring[i, j] = 0 if dist == 0 else np.ceil(dist / d)
+            along[i, j] = line.project(cell.centroid)
+    order = np.lexsort((along.ravel(), ring.ravel()))[:int(round(area / d ** 2))]
+    w = np.zeros((n, m), bool)
+    w.flat[order] = True
+    return g, w
+
+
 def start_wetlands(config, crs, case):
     """A stream case's wetlands at the start: the lake's basin mask cells (transform, cells) when it has one, else its fan."""
     spec = case_spec(case)
@@ -147,10 +176,10 @@ def start_wetlands(config, crs, case):
 
 def draw_wetlands(ax, model, water):
     """The modelled lake (blue) and delta or fan (amber), and the scene's open water (dashed), on one axes."""
-    if model and model[0] == "cells":
+    if model and model[0] in ("cells", "fan_cells"):
         t, cells = model[1], model[2]
         ext = (t.c, t.c + t.a * cells[0].shape[1], t.f + t.e * cells[0].shape[0], t.f)
-        for w, colour in zip(cells, [LAKE, SPREAD]):
+        for w, colour in zip(cells, [LAKE, SPREAD] if model[0] == "cells" else [SPREAD]):
             ax.imshow(np.ma.masked_where(~w, w), cmap=ListedColormap([colour]), extent=ext, alpha=0.85, interpolation="nearest", zorder=7.5)
     elif model:
         ax.add_patch(Polygon(np.asarray(model[1].exterior.coords), fc=SPREAD, ec="none", alpha=0.9, zorder=7.5))
@@ -158,6 +187,16 @@ def draw_wetlands(ax, model, water):
         w, tr = water[0], water[1]
         xs, ys = tr.c + tr.a * (np.arange(w.shape[1]) + 0.5), tr.f + tr.e * (np.arange(w.shape[0]) + 0.5)
         ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=HRU_LW, linestyles="--", zorder=7.7)
+
+
+def inset_box(t, w, pad=150.0):
+    """An inset's box over a wetland's cells, padded and widened to the inset's shape."""
+    rows, cols = np.nonzero(w)
+    x0, x1 = t.c + t.a * cols.min() - pad, t.c + t.a * (cols.max() + 1) + pad
+    y1, y0 = t.f + t.e * rows.min() + pad, t.f + t.e * (rows.max() + 1) - pad
+    aspect = INSET[3] * 5.6 / (INSET[2] * 4.6)  # the inset's height over its width, on the panel's size
+    xc, yc, h = 0.5 * (x0 + x1), 0.5 * (y0 + y1), max(y1 - y0, (x1 - x0) * aspect)
+    return xc - 0.5 * h / aspect, yc - 0.5 * h, xc + 0.5 * h / aspect, yc + 0.5 * h
 
 
 def draw_reach(ax, config, crs, span=None, lw=2.2, zorder=7.4):
@@ -209,12 +248,10 @@ def main():
                 model = ("cells", grid[0], grid[1])
                 print(f"{basin} {setup}: wetlands {', '.join(f'{x / 1e6:.4f}' for x in areas)} km2 at the end, {grid[2] / 1e6:.4f} km2 of the mask free of ice")
             elif areas:
-                fan = fan_polygon(config, crs, stream[0].split("/")[1], areas[0])
-                model = ("fan", fan)
-                pad = 250.0
-                x0, y0, x1, y1 = fan.bounds
-                box = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
-                print(f"{basin} {setup}: fan {areas[0] / 1e6:.4f} km2 at the end over {fan.area / 1e6:.4f} km2 drawn")
+                t, w = fan_cells(config, crs, stream[0].split("/")[1], areas[0])
+                model = ("fan_cells", t, [w])
+                box = inset_box(t, w)
+                print(f"{basin} {setup}: fan {areas[0] / 1e6:.4f} km2 at the end over {w.sum() * t.a ** 2 / 1e6:.4f} km2 drawn")
         water = None
         if basin in observed:
             with rasterio.open(os.path.join(HERE, observed[basin])) as r:

@@ -260,9 +260,9 @@ def main():
         if to.index.max() >= pd.Timestamp(held_t):
             ax[4].axvspan(wy_t - 0.5, WY_LAST + 0.5, color="0.93", zorder=0)
         wy_axis(ax[4])
-        ROOM.append((ax[4], 0.35))
+        ROOM.append((ax[4], 0.16))
         ax[4].set_ylabel("Water temp. (°C)")
-        ax[4].legend(fontsize=6.5, loc="upper left", ncol=2)
+        ax[4].legend(fontsize=6.5, loc="upper left", ncol=len(ax[4].get_lines()), borderaxespad=0.2, handlelength=1.5, columnspacing=1)
         ax[4].set_title("(e) Daily water temperature at the gauge, stream-case reruns of the trials "
                         + (f"(RMSE WY2016–{wy_t - 2001} / WY{wy_t}–26)" if to.index.max() >= pd.Timestamp(held_t) else
                            f"(RMSE over {to.index.min():%b}–{to.index.max():%b %Y})"), loc="left", fontsize=10)
@@ -277,10 +277,9 @@ def main():
         ax[5].set_xlim(max(kept.min() - 15, 1), min(kept.max() + 15, 365))
         lo, hi = min(np.nanmin(doy(to).reindex(kept)), *(np.nanmin(doy(t.reindex(to.index)).reindex(kept)) for t, _, _ in cycles)), \
             max(np.nanmax(doy(to).reindex(kept)), *(np.nanmax(doy(t.reindex(to.index)).reindex(kept)) for t, _, _ in cycles))
-        ax[5].set_ylim(lo - 0.15 * (hi - lo), hi + 0.15 * (hi - lo))
-        ROOM.append((ax[5], 0.62 if len(temps) > 3 else 0.35))
+        ax[5].set_ylim(lo - 0.1 * (hi - lo), hi + 0.1 * (hi - lo))
         ax[5].set_ylabel("Water temp. (°C)")
-        ax[5].legend(fontsize=6.5, loc="upper left", ncol=3 if len(temps) > 3 else 2, columnspacing=1)
+        ax[5].legend(fontsize=6.5, loc="best", ncol=len(cycles) + 1, borderaxespad=0.2, handlelength=1.5, columnspacing=1)
         ax[5].set_title(f"(f) Mean annual cycle of water temperature, {to.index.min():%Y}" + (f"–{to.index.max():%Y}" if to.index.max().year > to.index.min().year else "") + ": on gauged days (solid), "
                         "over all days (dotted)", loc="left", fontsize=10)
     fig.tight_layout()
