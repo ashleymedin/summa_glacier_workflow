@@ -17,24 +17,6 @@ wolverine_test:
   forcing: raw
   stream: {length: 2100, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912}
 
-# wolverine_test with wolverine_stream_delta's lake and delta, shortened: spin-up 2016, scored 2017
-# (summa multi-calib's utils/test/test_calibration/wolverine_wetland). The 2016 cold start still has ice on the lake's bed
-# cells, so both start open at wolverine_stream_delta's 2016 areas, unmasked, rather than waiting on the ice
-wolverine_wetland_test:
-  domain: wolverine_general
-  dest: tests/wolverine_wetland
-  template: tests/wolverine/summa_inputs
-  first_month: 2016-01
-  last_month: 2017-12
-  forcing: raw
-  stream: {length: 2100, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377}
-  wetland: {area: 38000, max_area: 57000, depth: 2.0, elevation: 425, outlet_depth: 2.25, shape: 0.59, sed_conc: 7.5e-4,
-            settle_vel: 1.0e-5, fetch: 200, use_mask: 0}
-  delta: {area: 12000, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
-          use_mask: 0, feeds_next: 1}
-  decisions: {deepTherml: bedrockLyrs, hyporhTdyn: proxy}
-
-
 # a short Gulkana calibration, discharge and mass balance: spin-up 2008, scored 2009-2012
 gulkana_test:
   domain: gulkana_general
@@ -50,8 +32,9 @@ gulkana_test:
 # summa's calibration test domain: both glaciers as one domain of 2 GRUs, each with a stream HRU and a reach,
 # Oct 2015 - Jul 2018: a spin-up year, then the shortest span that holds two seasonal balances (Oct 2017 and
 # May 2018), each with a year before it and 60 days after. The Gulkana reach, from the glacier to USGS 15478040, is
-# an estimate. Wolverine's terminus HRU holds wolverine_wetland_test's lake and delta, both open from the start
-# (the 2015 cold state has ice on the lake's bed cells), so the test covers wetland domains and wetlands in series.
+# an estimate. Wolverine's terminus HRU holds wolverine_stream_delta's lake and delta, both open from the start at their
+# 2016 areas, unmasked (the 2015 cold state has ice on the lake's bed cells), so the test covers wetland domains and
+# wetlands in series.
 gulkana_wolverine:
   merge:
     - domain: gulkana_general

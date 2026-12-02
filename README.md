@@ -23,8 +23,6 @@ elsewhere.
 | `cases.yaml`, `build_cases.py` | builds the tests and runs from the domains |
 | `tests/` | short calibrations of each glacier (`test_calibration_{wolverine,gulkana}.sh`) |
 | `runs/` | the four full runs and `calibrate.py`, which calibrates them and evaluates their fronts |
-| `notebooks/glacier_setup.ipynb` | the pipeline step by step, with plots |
-| `notebooks/glacier_plots.ipynb` | discharge, storage and glacier-surface plots of a glacier run |
 
 The pipeline's scripts: `glacier_rasters.py`, `glacier_extend.py`, `glacier_zonal_stats.py`,
 `acquire_era5.py`, `remap_forcing.py`, `correct_forcing_to_station.py`, `spechum_ratio_from_campaign.py` and `glacier_cold_state.py`; and
