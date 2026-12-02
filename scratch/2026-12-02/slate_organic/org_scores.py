@@ -27,12 +27,14 @@ def thaw(case, run, lab):
     row = []
     for H in (5, 7):
         k = list(d["hruId"][:]).index(H)
-        dz = np.ma.compressed(cs["mLayerDepth"][:, H - 1, 0])
-        bottom = np.cumsum(dz)
+        bottom = np.cumsum(np.ma.compressed(cs["mLayerDepth"][:, H - 1, 0]))
         T = d["mLayerTemp"][:, :, k, 0]
+        valid = (T > 100) & (T < 400)
+        n_soil = valid.sum(axis=1).min()  # the snow-free days hold the soil and the bedrock SUMMA adds below it
+        bottom = np.concatenate([bottom, np.full(n_soil - len(bottom), np.inf)])[:n_soil]  # thaw into bedrock shows as inf
         depth = []
         for i in range(len(t)):
-            v = T[i][(T[i] > 100) & (T[i] < 400)][-len(dz):]
+            v = T[i][valid[i]][-n_soil:]
             cold = np.flatnonzero(v <= 273.16)
             depth.append(0.0 if v[0] <= 273.16 else bottom[(cold[0] if len(cold) else len(v)) - 1])
         s = pd.Series(depth, index=t)
