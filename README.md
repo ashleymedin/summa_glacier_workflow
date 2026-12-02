@@ -180,6 +180,14 @@ to the end of the evaluation years with its parameters pinned and scores those y
 temperature, which the gauge records only from 2016. It writes `<name>_evaluation/evaluation.csv`. The observations
 are in each domain's `observations/calibration`.
 
+### Delete what is finished
+
+The disk is nearly full. When a search, rerun or experiment is done with, delete its output folders (`runs/<case>/<name>`,
+`_rerun`, `_evaluation`) and its scratch inputs, and remove temporary SUMMA checkouts and worktrees once their runs are kept.
+Before deleting run output, check that no paper figure reads it: the `figs.sh` and `redraw.sh` scripts in `scratch/` hold the
+figure commands, and the open `HANDOFF*.md` notes say what is still in use. Superseded rounds (an `_r9` beside a final, the
+`cheap_*` searches once a full search replaces them) go as soon as the newer one is in the figures.
+
 ## Data
 
 Downloaded by hand to the paths in the domain YAMLs:
