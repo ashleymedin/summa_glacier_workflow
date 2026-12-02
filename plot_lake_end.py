@@ -187,7 +187,26 @@ def draw_wetlands(ax, model, water):
     if water:
         w, tr = water[0], water[1]
         xs, ys = tr.c + tr.a * (np.arange(w.shape[1]) + 0.5), tr.f + tr.e * (np.arange(w.shape[0]) + 0.5)
-        ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=HRU_LW, linestyles="--", zorder=7.7)
+        ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=1.6, linestyles="--", zorder=9)
+
+
+def draw_plain(ax, config, crs, zorder=7.3):
+    """The delta or fan forefield.py finds on the imagery (amber dashed band), the stretch of the path its plain covers."""
+    import json
+    from nhd_reach import stream_path
+    project = load_config(config)["project_dir"]
+    f = os.path.join(project, "observations", "forefield", "forefield.json")
+    if not os.path.exists(f):
+        return None
+    with open(f) as h:
+        ff = json.load(h)
+    if ff.get("kind") not in ("delta", "fan"):
+        return None
+    path = stream_path(project, crs)
+    lo, hi = float(ff["from_gauge_m"]) - float(ff["length_m"]), float(ff["from_gauge_m"])  # from_gauge_m is the plain's upper end
+    seg = substring(path, path.length - hi, path.length - lo)
+    ax.plot(*seg.xy, color=SPREAD, lw=6, ls=(0, (1.5, 0.8)), solid_capstyle="butt", zorder=zorder)
+    return ff["kind"]
 
 
 def inset_box(t, w, pad=150.0):
@@ -227,6 +246,7 @@ def main():
     basins = list(dict.fromkeys(s[0] for s in specs))
     setups = list(dict.fromkeys(s[1] for s in specs))
     fig, axes = plt.subplots(len(basins), len(setups), figsize=(max(4.6 * len(setups), 6.6), 5.6 * len(basins)), squeeze=False)
+    plains = set()
     for basin, setup, run, label, *stream in specs:
         i, j = basins.index(basin), setups.index(setup)
         ax = axes[i, j]
@@ -242,6 +262,7 @@ def main():
             print(f"{basin} {setup}: reach {reach[2][1]:.0f} m at the end, its outlet {reach[2][0]:.0f} m up from the gauge")
             reach = (config, crs, (0.0, sum(reach[2])))  # drawn on down to the gauge, under its fan, as a reach under its delta
         draw_reach(ax, *reach)
+        plains.add(draw_plain(ax, config, crs))
         model, box = None, None
         if stream:
             areas = wetland_areas(os.path.join(HERE, stream[0]))
@@ -269,6 +290,7 @@ def main():
             inset.set_ylim(box[1], box[3])
             inset.set_title("")
             draw_reach(inset, *reach)
+            draw_plain(inset, config, crs)
             draw_wetlands(inset, model, water)
             ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
         elif model:
@@ -281,8 +303,10 @@ def main():
     if any(len(s) > 4 for s in specs):
         handles.append(Patch(fc=LAKE, ec=LAKE_EDGE, lw=OUTLINE_LW, alpha=0.75, label=f"model lake, end of {year}"))
         handles.append(Patch(fc=SPREAD, ec="none", alpha=0.85, label=f"model delta or fan, end of {year}"))
+    if plains - {None}:
+        handles.append(Line2D([], [], color=SPREAD, lw=6, ls=(0, (1.5, 0.8)), label="observed delta or fan, Sentinel-2 plain along the path"))
     if observed:
-        handles.append(Line2D([], [], color=LAKE_EDGE, lw=HRU_LW, ls="--", label="observed lake, late-summer scene"))
+        handles.append(Line2D([], [], color=LAKE_EDGE, lw=1.6, ls="--", label="observed lake, late-summer scene"))
     handles.append(Line2D([], [], color="black", lw=1.8, label="basin"))
     fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=3.0)
     legend_below(fig, axes, handles, 3)
