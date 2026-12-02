@@ -40,8 +40,8 @@ from glacier_cold_state import grid_transforms
 from plot_basin_setup import NAVY, BROWN, DEBRIS_EDGE, HRU_LW, OUTLINE_LW, PURPLE, RED, legend_below, soft
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LAKE, LAKE_EDGE = "#4a90d9", "#17a2b8"  # the observed lake apart from the navy reach
-SPREAD = "#d8a03a"  # a delta or fan, braided water over sediment
+LAKE, LAKE_EDGE = "#a8d8f8", "#0e7c8c"  # a light model lake under the navy reach, the observed one a dark outline
+SPREAD, SPREAD_EDGE = "#f5d79a", "#b35806"  # a light model delta or fan, the observed one a dark outline
 WETLAND = 5  # SUMMA's wetland domain type
 INSET = (0.56, 0.03, 0.42, 0.36)  # lower right, axes fraction
 
@@ -187,11 +187,11 @@ def draw_wetlands(ax, model, water):
     if water:
         w, tr = water[0], water[1]
         xs, ys = tr.c + tr.a * (np.arange(w.shape[1]) + 0.5), tr.f + tr.e * (np.arange(w.shape[0]) + 0.5)
-        ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=1.6, linestyles="--", zorder=9)
+        ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=1.3, linestyles="--", zorder=9)
 
 
 def draw_plain(ax, config, crs, zorder=7.3):
-    """The delta or fan forefield.py finds on the imagery (amber dashed band), the stretch of the path its plain covers."""
+    """The delta or fan forefield.py finds on the imagery (dark dashed outline): the stretch of the path its plain covers, at its mean width."""
     import json
     from nhd_reach import stream_path
     project = load_config(config)["project_dir"]
@@ -205,7 +205,8 @@ def draw_plain(ax, config, crs, zorder=7.3):
     path = stream_path(project, crs)
     lo, hi = float(ff["from_gauge_m"]) - float(ff["length_m"]), float(ff["from_gauge_m"])  # from_gauge_m is the plain's upper end
     seg = substring(path, path.length - hi, path.length - lo)
-    ax.plot(*seg.xy, color=SPREAD, lw=6, ls=(0, (1.5, 0.8)), solid_capstyle="butt", zorder=zorder)
+    band = seg.buffer(0.5 * max(float(ff["plain_km2"]) * 1e6 / float(ff["length_m"]), 20.0), cap_style=2)
+    ax.plot(*band.exterior.xy, color=SPREAD_EDGE, lw=1.3, ls=(0, (3, 1.5)), zorder=9)
     return ff["kind"]
 
 
@@ -301,12 +302,12 @@ def main():
     handles.append(Line2D([], [], color=NAVY, lw=2.2, label=f"reach, end of {year} (dashed: not on NHD)" if any(len(s) > 4 for s in specs)
                           else "reach, ice front to gauge (dashed: not on NHD)"))
     if any(len(s) > 4 for s in specs):
-        handles.append(Patch(fc=LAKE, ec=LAKE_EDGE, lw=OUTLINE_LW, alpha=0.75, label=f"model lake, end of {year}"))
+        handles.append(Patch(fc=LAKE, ec="none", alpha=0.85, label=f"model lake, end of {year}"))
         handles.append(Patch(fc=SPREAD, ec="none", alpha=0.85, label=f"model delta or fan, end of {year}"))
     if plains - {None}:
-        handles.append(Line2D([], [], color=SPREAD, lw=6, ls=(0, (1.5, 0.8)), label="observed delta or fan, Sentinel-2 plain along the path"))
+        handles.append(Line2D([], [], color=SPREAD_EDGE, lw=1.3, ls=(0, (3, 1.5)), label="observed delta or fan, Sentinel-2 plain"))
     if observed:
-        handles.append(Line2D([], [], color=LAKE_EDGE, lw=1.6, ls="--", label="observed lake, late-summer scene"))
+        handles.append(Line2D([], [], color=LAKE_EDGE, lw=1.3, ls="--", label="observed lake, late-summer scene"))
     handles.append(Line2D([], [], color="black", lw=1.8, label="basin"))
     fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=3.0)
     legend_below(fig, axes, handles, 3)
