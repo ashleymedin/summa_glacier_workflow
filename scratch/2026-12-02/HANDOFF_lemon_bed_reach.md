@@ -26,7 +26,7 @@ finds ice on the path in every year, so the reach can lengthen as the glacier me
 3. **Rebuild on SUMMA multi-calib b8b58479 or later.**
    - gwTemp airTemp is removed (it has no energy source), and C_ATGW and gwTempWindow are gone.
    - Old parameter files listing those two still run, with a warning.
-   - cases.yaml already has `gwTemp: soilBase` for both Lemon stream cases.
+   - cases.yaml now has `gwTemp: aquiferTemp` for both Lemon stream cases (see the end of this note).
 4. **Check Fig 9-style:** at the end of the run the reach should reach the modelled ice. Use `plot_lake_end.py`, which draws
    `stream_path`.
 
