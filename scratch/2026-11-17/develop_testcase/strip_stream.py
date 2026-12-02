@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """summa develop's gulkana_wolverine calibration test case from multi-calib's: the stream HRUs (domType 6) and
 streamSegId dropped from attributes, cold state, trial parameters and forcing; the topology keeps develop's reaches,
-each GRU's area the sum of its remaining HRUs. Develop's text settings are left as they are.
+each GRU's area the sum of its remaining HRUs. Wetland domains (domType 5) become empty domain slots again and their
+parameters leave trialParams.nc, since develop has neither. Develop's text settings are left as they are.
 
     strip_stream.py <multi-calib test folder> <develop test folder>
 """
@@ -19,8 +20,20 @@ def stream_hrus(folder):
     return np.any(t == 6, axis=1)
 
 
-def copy_without(src, dst, drop, skip_vars=("streamSegId",)):
-    """src to dst with the hru positions in drop removed along every hru axis."""
+# wetland parameters develop does not have
+WETLAND_VARS = ("wetlandMinDepth", "wetlandMaxArea", "wetlandShape", "wetlandSedConc", "wetlandSettleVel", "lakeFetch",
+                "wetlandFeedsNext", "wetlandUseMask", "wetlandFlatArea", "wetlandStorageK", "wetlandPoolCooling")
+
+
+def wetland_slots(folder):
+    """(hru, dom) of the wetland domains."""
+    with nc4.Dataset(os.path.join(folder, "summa_inputs", "coldState.nc")) as c:
+        return np.ma.filled(c["domType"][0], -1) == 5
+
+
+def copy_without(src, dst, drop, skip_vars=("streamSegId",), wetland=None):
+    """src to dst with the hru positions in drop removed along every hru axis; with wetland, the (hru, dom) slots
+    it marks set to each variable's fill value, as an empty domain slot."""
     keep = np.where(~drop)[0]
     with nc4.Dataset(src) as s, nc4.Dataset(dst + ".tmp", "w", format=s.data_model) as d:
         d.setncatts({k: s.getncattr(k) for k in s.ncattrs()})
@@ -36,6 +49,11 @@ def copy_without(src, dst, drop, skip_vars=("streamSegId",)):
             v.set_auto_maskandscale(False)
             out.set_auto_maskandscale(False)
             data = v[:]
+            if wetland is not None and "dom" in v.dimensions and "hru" in v.dimensions and fill is not None:
+                ih, idm = v.dimensions.index("hru"), v.dimensions.index("dom")
+                mask = np.expand_dims(wetland if ih < idm else wetland.T,
+                                      [k for k in range(data.ndim) if k not in (ih, idm)])
+                data = np.where(np.broadcast_to(mask, data.shape), fill, data)
             if "hru" in v.dimensions:
                 data = np.take(data, keep, axis=v.dimensions.index("hru"))
             out[:] = data
@@ -46,8 +64,13 @@ def main():
     mc, dev = (os.path.abspath(p) for p in sys.argv[1:3])
     drop = stream_hrus(mc)
     print(f"dropping HRU positions {list(np.where(drop)[0])}")
-    for f in ("attributes.nc", "coldState.nc", "trialParams.nc"):
-        copy_without(os.path.join(mc, "summa_inputs", f), os.path.join(dev, "summa_inputs", f), drop)
+    wet = wetland_slots(mc)
+    print(f"emptying wetland domain slots (hru, dom) {[tuple(x) for x in np.argwhere(wet).tolist()]}")
+    copy_without(os.path.join(mc, "summa_inputs", "attributes.nc"), os.path.join(dev, "summa_inputs", "attributes.nc"), drop)
+    copy_without(os.path.join(mc, "summa_inputs", "coldState.nc"), os.path.join(dev, "summa_inputs", "coldState.nc"), drop,
+                 wetland=wet)
+    copy_without(os.path.join(mc, "summa_inputs", "trialParams.nc"), os.path.join(dev, "summa_inputs", "trialParams.nc"), drop,
+                 skip_vars=("streamSegId",) + WETLAND_VARS)
     names = sorted(os.path.basename(p) for p in glob.glob(os.path.join(mc, "forcing", "*.nc")))
     for n in names:
         copy_without(os.path.join(mc, "forcing", n), os.path.join(dev, "forcing", n), drop)

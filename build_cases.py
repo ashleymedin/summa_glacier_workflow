@@ -39,7 +39,8 @@ that differ between the upland soil and the debris are then written into its tri
   width_exp  a stream case's at-a-station width exponent b (streamWidthExp): the wetted width is the reach's times
            min(1, (Q/Q_ref)^b), Q_ref `ref_runoff` (streamRefRunoff, m s-1, the gauge's mean runoff) times the upstream area;
            fixed, written to basinParamInfo.txt; b is fitted at the gauge (scratch/2026-12-02/width_exp/fit_b.py)
-  merge    two domains become one, one GRU each, with their HRUs, glacier grids and forcing side by side
+  merge    two domains become one, one GRU each, with their HRUs, glacier grids and forcing side by side; a part with a
+           stream may have a `wetland` and a `delta`, whose parameters are set by domain in trialParams.nc
   decisions  choices of modelDecisions.txt that differ from the template's
   canopy_height  {MODIS class: [top, bottom]} (m) in TBL_MPTABLE.TBL's MODIS block, e.g. a tundra that snow buries
   parent   the non-stream case a stream case is built on: every parameter line of its localParamInfo.txt and
@@ -422,8 +423,9 @@ def set_reach_width(routing, topology, width):
     open(routing, "w").write(text)
 
 
-def wetland_domain(inputs, wetland, domain):
-    """A wetland domain in one land HRU of the cold state in inputs (add_wetland.py); returns that HRU's id."""
+def wetland_domain(inputs, wetland, domain, param_lines=True):
+    """A wetland domain in one land HRU of the cold state in inputs (add_wetland.py); returns that HRU's id.
+    param_lines=False leaves localParamInfo.txt to the caller (a merged part has none)."""
     spec = wetland
     with nc4.Dataset(os.path.join(inputs, "attributes.nc")) as a:
         ids, elev = np.array(a["hruId"][:]), np.array(a["elevation"][:], float)
@@ -452,7 +454,23 @@ def wetland_domain(inputs, wetland, domain):
     subprocess.run([sys.executable, os.path.join(HERE, "add_wetland.py"), cold, cold + ".wet", "--hru", str(ix),
                     "--area", str(wetland["area"]), "--elev", str(wetland["elevation"]), *args], check=True)
     os.replace(cold + ".wet", cold)
-    params = os.path.join(inputs, "localParamInfo.txt")
+    if param_lines:
+        wetland_param_lines(os.path.join(inputs, "localParamInfo.txt"), wetland)
+    if wetland.get("basin") == "bed":
+        subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path,
+                        "--write", "--hru", str(int(ids[ix])), *opts], check=True)
+    elif "mask" in wetland:
+        if max_area <= 0:
+            raise SystemExit("wetland: a mask needs max_area")
+        subprocess.run([sys.executable, os.path.join(HERE, "wetland_mask.py"), os.path.join(inputs, "attributes.nc"),
+                        os.path.join(HERE, "domains", f"{domain}.yaml"), str(max_area), str(int(ids[ix])),
+                        "--box", str(wetland["mask"])], check=True)
+    return int(ids[ix])
+
+
+def wetland_param_lines(params, wetland):
+    """A wetland's values as the parameter lines of a localParamInfo.txt (the defaults other domains take)."""
+    max_area = float(wetland.get("max_area", 0))
     if "outlet_depth" in wetland:
         depth = wetland["outlet_depth"]
         set_param_line(params, "wetlandMinDepth", *(depth if isinstance(depth, list) else [depth, 0.01, 50.0]))
@@ -469,16 +487,6 @@ def wetland_domain(inputs, wetland, domain):
     if "settle_vel" in wetland:
         set_param_line(params, "wetlandSettleVel", wetland["settle_vel"], 0.0, 1.0)
     set_param_line(params, "wetlandPoolCooling", wetland.get("pool_cooling", 0.0), 0.0, 10.0)  # K; listed so a rerun can --set it
-    if wetland.get("basin") == "bed":
-        subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path,
-                        "--write", "--hru", str(int(ids[ix])), *opts], check=True)
-    elif "mask" in wetland:
-        if max_area <= 0:
-            raise SystemExit("wetland: a mask needs max_area")
-        subprocess.run([sys.executable, os.path.join(HERE, "wetland_mask.py"), os.path.join(inputs, "attributes.nc"),
-                        os.path.join(HERE, "domains", f"{domain}.yaml"), str(max_area), str(int(ids[ix])),
-                        "--box", str(wetland["mask"])], check=True)
-    return int(ids[ix])
 
 
 def wetland_domains(inputs, wetlands, domain):
@@ -608,6 +616,10 @@ def build(name, spec, cases_dir):
                    + (["--upland", soil["class"], str(soil["sand"])] if soil else []), check=True)
     if "delta" in spec:
         wetland_trial_params(inputs, spec["wetland"], spec["delta"])
+    for part in spec.get("merge", []):  # a merged part's lake and delta (one part may have them)
+        if "delta" in part:
+            wetland_param_lines(os.path.join(inputs, "localParamInfo.txt"), part["wetland"])
+            wetland_trial_params(inputs, part["wetland"], part["delta"])
     if isinstance(spec.get("wetland"), list):
         wetland_list_params(inputs, spec["wetland"])
     if spec.get("glacier_k") == "length":
@@ -705,8 +717,10 @@ def build_inputs(name, spec, cases_dir):
                 if "stream" in part:
                     built = stream_domain(c, spec, part["stream"], spec["first_month"], spec["last_month"], out, files,
                                           forcing_dir_of(c, spec["forcing"]))
-                    if "wetland" in part:
-                        wetland_domain(os.path.join(built, "summa_inputs"), part["wetland"], part["domain"])
+                    if "wetland" in part:  # its parameters go into the merged trialParams.nc by domain (build)
+                        wetland_domain(os.path.join(built, "summa_inputs"), part["wetland"], part["domain"], param_lines=False)
+                    if "delta" in part:
+                        delta_domain(os.path.join(built, "summa_inputs"), part["delta"], part["wetland"])
                     parts.append((c, os.path.join(built, "summa_inputs"), sorted(glob.glob(os.path.join(built, "forcing", "*.nc"))),
                                   os.path.join(built, "topology.nc")))
                 else:

@@ -50,13 +50,18 @@ gulkana_test:
 # summa's calibration test domain: both glaciers as one domain of 2 GRUs, each with a stream HRU and a reach,
 # Oct 2015 - Jul 2018: a spin-up year, then the shortest span that holds two seasonal balances (Oct 2017 and
 # May 2018), each with a year before it and 60 days after. The Gulkana reach, from the glacier to USGS 15478040, is
-# an estimate.
+# an estimate. Wolverine's terminus HRU holds wolverine_wetland_test's lake and delta, both open from the start
+# (the 2015 cold state has ice on the lake's bed cells), so the test covers wetland domains and wetlands in series.
 gulkana_wolverine:
   merge:
     - domain: gulkana_general
       stream: {length: 2600, slope: 0.03, width: 30, elevation: 1200, latitude: 63.247, longitude: -145.455}
     - domain: wolverine_general
       stream: {length: 2100, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912}
+      wetland: {area: 38000, max_area: 57000, depth: 2.0, elevation: 425, outlet_depth: 2.25, shape: 0.59, sed_conc: 7.5e-4,
+                settle_vel: 1.0e-5, fetch: 200, use_mask: 0}
+      delta: {area: 12000, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
+              use_mask: 0, feeds_next: 1}
   dest: ../summa/utils/test/test_calibration/gulkana_wolverine
   first_month: 2015-10
   last_month: 2018-07
