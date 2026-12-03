@@ -32,3 +32,65 @@ single lever.
 5. Any fix: rerun 113, score with `stream_shade/shade_scores.py` and `slate_rise/rise.py`.
 
 Note `rise.py` was buggy before 130bd7a (read land HRUs 8, 9 for reaches); numbers from earlier runs need redoing.
+
+---
+
+# Results (3 Dec, late): the ground is frozen to infiltration all summer, because rootingDepth is 2 m
+
+Scripts in `scratch/2026-12-03/slate_june/`. All reruns of 113 on the maps' start with the map shade (`inputs_pf`), on the
+summa_layerk build with runoff-mat (e19400d7), so `pfinf` is the reference, not `pfbud`. `pfinf`, `pfr50` and `pfr100` are kept
+(`rerun_root.sh`); they write the infiltration diagnostics and the soil layers.
+
+## Not a forcing or snow problem
+
+- **Rain (`june_rain.py`).** ERA5's June rain is already above both stations. The gauge's June rises nearly all follow rain in
+  the forcing, but the model barely answers: 8 Jun 2006 gauge 3.9 → 8.0 m³/s, model 2.8 → 3.2; 3 Jun 2010 gauge 4.3 → 10.8,
+  model 0.7 → 1.2.
+- **Snow (`meltout.py`, MODIS MOD10A1F by elevation band, `modis_bands.sh`).**
+  - The model's band melt-out is within a few days of MODIS in most years. The high band melts 1–2 weeks early in 2008 and 2009.
+  - MODIS shows almost no snow (fSCA ≤ 0.04) in any band by 15 June. No late snow is left to feed late June.
+  - HRU 7 melts out 4–23 days after SNOTEL 958.
+- **Volume.** Summed over May–June, the gauge and the model agree (20.2 vs 20.1). The model's late-May peak is too big (11.1 vs
+  10.0) and June too small. Late-June rain alone (2.3 m³/s) is less than the gauge (3.1), so the gauge is draining stored water.
+
+## The water never gets into the soil (`sources.py`, `infil.py`)
+
+- **Melt runs straight off.** In late May, snowpack outflow is 11.8 m³/s and surface runoff 11.7. Soil lateral flow is at most
+  0.36 m³/s, and drainage to the aquifer and aquifer baseflow are zero all summer.
+- **The thawed soil is nearly dry.** Thaw reaches 0.9 m by late June on the low and mid HRUs (0.5 m on the high ones). The
+  organic mat (θsat 0.9) holds only 0.12–0.24, the mineral layers 0.09–0.14 of 0.43, and nothing is perched on the frost table.
+- **The cause is the frozen area.** It is computed from the ice in the root zone (`soilLiqFlux.f90` ~L1473–1494, then
+  `soilIceScale` 0.13 m, `soilIceCV` 0.45), and `rootingDepth` is 2 m. On Slate that zone holds the ice-rich permafrost.
+  - Frozen area is 0.85–0.95 in May, 0.64–0.92 in late June, and stays at 0.90 on the high HRUs all summer.
+  - So 70–90% of rain plus melt leaves as surface runoff.
+- **Every case has rootingDepth 2.0 m** (all 28 `localParamInfo.txt`). That includes the glacier basins' uplands; Gulkana has
+  mapped permafrost.
+
+## A shallower root zone alone overshoots
+
+Same trial 113 parameters; flow in m³/s by half-month, mean 2006–2011:
+
+| rootingDepth | late-May frozen area, HRU 1/2/3 | 05b | 06a | 06b | 07a | 09a | Q KGE | May–Jun | Jul–Sep |
+|---|---|---|---|---|---|---|---|---|---|
+| gauge | | 10.01 | 4.96 | 3.09 | 2.97 | 2.06 | | | |
+| 2 m (`pfinf`) | 0.83 / 0.84 / 0.94 | 11.14 | 3.85 | 1.99 | 2.93 | 1.35 | 0.78 | 0.71 | 0.43 |
+| 1.0 m (`pfr100`) | | 7.46 | 2.71 | 1.48 | 1.58 | 1.93 | 0.53 | 0.53 | −0.21 |
+| 0.75 m | | 6.45 | 2.37 | 1.44 | 1.60 | 2.02 | 0.46 | 0.42 | −0.23 |
+| 0.5 m (`pfr50`) | 0.17 / 0.23 / 0.38 | 4.94 | 2.01 | 1.44 | 1.62 | 2.19 | 0.36 | 0.24 | −0.23 |
+| 0.25 m | | 2.95 | 1.58 | 1.52 | 1.73 | 2.66 | 0.21 | −0.02 | −0.22 |
+
+- With 0.5 m, the frozen area is gone by mid-June and runoff is 1% of the input from late June on.
+- The soil then keeps the water instead of draining it in weeks. Late June gets *less* (1.44), May–September flow falls from 30
+  to 22–23 m³/s (half-month sums), and the surplus comes out in September (2.2 against the gauge's 2.1, where 2 m gives 1.35).
+- Trial 113's soil parameters were searched around ground that refuses water. The mat has to drain the stored water within
+  2–4 weeks, which it can't today: it stays below saturation, and lateral flow needs saturated layers.
+
+## Recommended next step (not done; the user decides)
+
+Search Slate with a tundra root zone (0.3–0.5 m; Arctic tundra roots sit in the top 0.2–0.3 m) together with the mat's drainage:
+`kAnisotropic`, mat `k_soil`, mat `vGn_alpha`/`vGn_n` (peat drains faster than n = 1.5), and `f_impede`. Run it on the
+`wet_days_bettles` forcing. Score late June with `infil.py` and `rise.py`.
+- `rootingDepth` also sets transpiration's reach. Changing it for the general setup touches every case and needs the glacier
+  basins rechecked.
+- An alternative that leaves roots alone is a code option that counts only ice above the frost table, or within a fixed depth,
+  for the frozen area. That changes a BE solution (`-` entry).
