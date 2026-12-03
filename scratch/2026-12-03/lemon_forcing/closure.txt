@@ -1,0 +1,3 @@
+Wolverine 24.3 km2 {'raw': 4227, 'corrected': 1899, 'Q': 3672}
+Gulkana 31.1 km2 {'raw': 1065, 'corrected': 1784, 'Q': 2377}
+LemonCreek 31.9 km2 {'raw': 3048, 'corrected': 2558, 'Q': 5584}
