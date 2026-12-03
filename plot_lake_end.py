@@ -215,6 +215,20 @@ def inset_box(t, w, pad=150.0):
     rows, cols = np.nonzero(w)
     x0, x1 = t.c + t.a * cols.min() - pad, t.c + t.a * (cols.max() + 1) + pad
     y1, y0 = t.f + t.e * rows.min() + pad, t.f + t.e * (rows.max() + 1) - pad
+    return fit_box(x0, y0, x1, y1)
+
+
+def union_box(boxes):
+    """One inset box over several (x0, y0, x1, y1), so a glacier's setups share it; None without any."""
+    boxes = [b for b in boxes if b]
+    if not boxes:
+        return None
+    x0, y0, x1, y1 = zip(*boxes)
+    return fit_box(min(x0), min(y0), max(x1), max(y1))
+
+
+def fit_box(x0, y0, x1, y1):
+    """The box widened to the inset's shape about its centre."""
     aspect = INSET[3] * 5.6 / (INSET[2] * 4.6)  # the inset's height over its width, on the panel's size
     xc, yc, h = 0.5 * (x0 + x1), 0.5 * (y0 + y1), max(y1 - y0, (x1 - x0) * aspect)
     return xc - 0.5 * h / aspect, yc - 0.5 * h, xc + 0.5 * h / aspect, yc + 0.5 * h
@@ -248,11 +262,25 @@ def main():
     setups = list(dict.fromkeys(s[1] for s in specs))
     fig, axes = plt.subplots(len(basins), len(setups), figsize=(max(4.6 * len(setups), 6.6), 5.6 * len(basins)), squeeze=False)
     plains = set()
+
+    def setup_config(basin, setup):
+        general = basin.replace("_grus", "_general_grus") if basin.endswith("_grus") else f"{basin}_general"
+        return os.path.join(HERE, "domains", f"{general if setup == 'general' else basin}.yaml")
+
+    fan_boxes = {}  # each glacier's fans share one inset box
+    for basin, setup, run, label, *stream in specs:
+        if not stream or basin in observed:
+            continue
+        config = setup_config(basin, setup)
+        crs = f"EPSG:{load_config(config)['utm_epsg']}"
+        areas = wetland_areas(os.path.join(HERE, stream[0]))
+        if areas and not model_cells(config, os.path.join(HERE, "domains", f"{basin}.yaml"), crs, os.path.join(HERE, stream[0]), areas):
+            fan_boxes.setdefault(basin, []).append(inset_box(*fan_cells(config, crs, stream[0].split("/")[1], areas[0])))
+    fan_boxes = {b: union_box(v) for b, v in fan_boxes.items()}
     for basin, setup, run, label, *stream in specs:
         i, j = basins.index(basin), setups.index(setup)
         ax = axes[i, j]
-        general = basin.replace("_grus", "_general_grus") if basin.endswith("_grus") else f"{basin}_general"
-        config = os.path.join(HERE, "domains", f"{general if setup == 'general' else basin}.yaml")
+        config = setup_config(basin, setup)
         year, *_ = pge.panel(ax, config, os.path.join(HERE, "domains", f"{basin}.yaml"), os.path.join(HERE, run), label, a,
                              "abcdefgh"[i * len(setups) + j])
         ax.set_title(f"{basin.removesuffix('_grus').replace('_', ' ').title()}, {'general' if setup == 'general' else 'added-data'} setup", fontsize=10)
@@ -275,7 +303,7 @@ def main():
             elif areas:
                 t, w = fan_cells(config, crs, stream[0].split("/")[1], areas[0])
                 model = ("fan_cells", t, [w])
-                box = inset_box(t, w)
+                box = fan_boxes[basin]
                 print(f"{basin} {setup}: fan {areas[0] / 1e6:.4f} km2 at the end over {w.sum() * t.a ** 2 / 1e6:.4f} km2 drawn")
         water = None
         if basin in observed:

@@ -323,7 +323,18 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
                 arrowprops=dict(arrowstyle="-|>", color="black"), zorder=21, path_effects=HALO)
 
 
-def draw_start_wetlands(ax, config, case, run=None, redraw=None):
+def start_fan_box(config, case, run):
+    """The inset box over a stream case's fan on its first day, None without one."""
+    from plot_lake_end import fan_cells, inset_box, start_wetlands, wetland_areas
+    crs = load_config(config)["utm_crs"]
+    kind, *_ = start_wetlands(config, crs, case)
+    areas = wetland_areas(run, day=0)
+    if kind == "mask" or not areas or areas[0] <= 0:
+        return None
+    return inset_box(*fan_cells(config, crs, case, areas[0]))
+
+
+def draw_start_wetlands(ax, config, case, run=None, redraw=None, box=None):
     """A stream case at the start of its run on a setup panel: its reach (as plot_lake_end.py's, at its starting length) and a
     fan at its first day's area, to scale in an inset over it (redraw(inset) draws the panel's layers there). A lake or delta
     that opens with the ice has no area at the start, so it is not drawn. Without a run, the lake's basin mask or the fan at its
@@ -349,7 +360,7 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None):
     if kind == "mask" or not areas or areas[0] <= 0:
         return span
     t, w = fan_cells(config, crs, case, areas[0])
-    x0, y0, x1, y1 = inset_box(t, w)
+    x0, y0, x1, y1 = box or inset_box(t, w)
     inset = ax.inset_axes(INSET)
     redraw(inset)
     for txt in list(inset.texts):
@@ -406,6 +417,14 @@ def main():
     fig, axes = plt.subplots(len(a.basins), len(a.setups), figsize=(max(4.6 * len(a.setups), 6.6), 5.6 * len(a.basins)), squeeze=False)
     from plot_proglacial import SCENES
     used = []
+    from plot_lake_end import union_box
+    boxes = {}  # each glacier's start fans share one inset box
+    for w in a.wetlands:
+        basin, setup, case, *run = w.split(":", 3)
+        if run:
+            cfg = os.path.join(HERE, "domains", f"{basin}{'_general' if setup == 'general' else ''}.yaml")
+            boxes.setdefault(basin, []).append(start_fan_box(cfg, case, os.path.join(HERE, run[0])))
+    boxes = {b: union_box(v) for b, v in boxes.items()}
     for i, basin in enumerate(a.basins):
         configs = {st: os.path.join(HERE, "domains", f"{basin}{'_general' if st == 'general' else ''}.yaml") for st in ("general", "added")}
         if a.split and os.path.exists(os.path.join(HERE, "domains", f"{basin}_grus.yaml")):
@@ -426,7 +445,7 @@ def main():
             kind = "general setup" if setup == "general" else "added-data setup" if "general" in configs else "setup"
             for case, *run in cases:
                 draw_start_wetlands(axes[i, j], config, case, os.path.join(HERE, run[0]) if run else None,
-                                    lambda inset: panel(inset, *args, "", front, front_reach=False))
+                                    lambda inset: panel(inset, *args, "", front, front_reach=False), boxes.get(basin))
             axes[i, j].set_title(f"{basin.replace('_', ' ').title()}, {kind}", fontsize=10)
     confs = [load_config(cfg) for cfg in used]
     glaciers = [c for c in confs if c.get("main_glacier") or c["domain"] in ("Wolverine", "Gulkana")]
