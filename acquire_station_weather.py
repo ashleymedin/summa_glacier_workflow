@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch hourly weather from a NOAA ISD station or a USGS NWIS weather station into a domain's station folder.
+"""Fetch hourly weather from a NOAA ISD station, a USGS NWIS weather station or a SNOTEL into a domain's station folder.
 
 Writes <stations>/<elevation>/LVL2/<name>_hourly_LVL2_<year>.csv, the layout of the USGS Benchmark Glacier station
 records that correct_forcing_to_station.py reads, one row an hour, stamped at the hour's end (UTC_time):
@@ -16,9 +16,12 @@ records that correct_forcing_to_station.py reads, one row an hour, stamped at th
   nwis  USGS instantaneous values (waterservices.usgs.gov) of a weather station, hourly means; precipitation the rise over
         the hour of the cumulative gauge's running maximum, so its jitter is not counted, the hour of an emptying (a fall
         of more than RESET_MM) left out.
+  snotel  NRCS AWDB (no login) hourly air temperature (TOBS, the reading on the hour, station standard time) of a
+        SNOTEL station triplet; its precipitation is in 0.1 inch steps and is not written.
 
     ./acquire_station_weather.py isd 70381025309 juneau_airport 2004-10 2026-09 data/domain_LemonCreek/observations/stations
     ./acquire_station_weather.py nwis 582202134215701 lemoncreek1280 2026-07 2026-11 data/domain_LemonCreek/observations/stations
+    ./acquire_station_weather.py snotel 958:AK:SNTL coldfoot_snotel 2004-10 2026-09 data/domain_SlateCreek/observations/stations
 """
 
 import argparse
@@ -36,6 +39,7 @@ import pandas as pd
 ISD = "https://www.ncei.noaa.gov/access/services/data/v1"
 NWIS = "https://waterservices.usgs.gov/nwis/iv/"
 NWIS_SITE = "https://waterservices.usgs.gov/nwis/site/"
+AWDB = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1"
 ISD_BAD = set("2367")  # ISD quality codes of suspect or erroneous values
 COLUMNS = ("site_temp", "RelHum", "Barom", "WindSpeed", "Precip_Incremental")
 FT = 0.3048
@@ -130,10 +134,23 @@ def from_nwis(site, first, last):
     return pd.DataFrame(out), elevation
 
 
+def from_snotel(triplet, first, last):
+    """Hourly table (UTC hour end index) of a SNOTEL station's air temperature, and its elevation (m)."""
+    with urllib.request.urlopen(f"{AWDB}/stations?{urllib.parse.urlencode({'stationTriplets': triplet})}") as r:
+        meta = json.load(r)[0]
+    q = urllib.parse.urlencode({"stationTriplets": triplet, "elements": "TOBS", "duration": "HOURLY",
+                                "beginDate": first.strftime("%Y-%m-%d %H:%M"), "endDate": last.strftime("%Y-%m-%d %H:%M")})
+    with urllib.request.urlopen(f"{AWDB}/data?{q}", timeout=600) as r:
+        values = json.load(r)[0]["data"][0]["values"]
+    utc = pd.Timedelta(hours=-meta["dataTimeZone"])
+    t = pd.Series({pd.Timestamp(v["date"]) + utc: (v["value"] - 32.0) / 1.8 for v in values if v.get("value") is not None})
+    return pd.DataFrame({"site_temp": t.sort_index()}), meta["elevation"] * FT
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
-    p.add_argument("source", choices=("isd", "nwis"))
-    p.add_argument("station", help="ISD station id (USAF+WBAN) or USGS site number")
+    p.add_argument("source", choices=("isd", "nwis", "snotel"))
+    p.add_argument("station", help="ISD station id (USAF+WBAN), USGS site number or SNOTEL triplet")
     p.add_argument("name", help="file name prefix")
     p.add_argument("first", help="first month, YYYY-MM")
     p.add_argument("last", help="last month, YYYY-MM")
@@ -142,7 +159,7 @@ def main():
     a = p.parse_args()
     first = datetime.strptime(a.first, "%Y-%m")
     last = (datetime.strptime(a.last, "%Y-%m") + timedelta(days=32)).replace(day=1) - timedelta(minutes=1)
-    table, elevation = (from_isd if a.source == "isd" else from_nwis)(a.station, first, last)
+    table, elevation = {"isd": from_isd, "nwis": from_nwis, "snotel": from_snotel}[a.source](a.station, first, last)
     table = table.reindex(columns=COLUMNS)
     z = a.elevation if a.elevation is not None else int(round(elevation))
     folder = os.path.join(a.stations, str(z), "LVL2")

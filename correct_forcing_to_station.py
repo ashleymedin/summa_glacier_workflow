@@ -7,7 +7,8 @@ copies of the forcing.  Longwave is copied unchanged.
 
   airtemp   K added, per HRU, calendar month and forcing hour type (wet or dry, by the forcing's own
             precipitation against --wet-threshold): the mean station-minus-forcing difference, with the
-            station moved to each HRU's elevation by that month's lapse rate between the two stations
+            station moved to each HRU's elevation by that month's lapse rate between the two stations, or with
+            --temp-station by the forcing's own hourly difference between the HRU and that station's elevation
   spechum   multiplied, per HRU, calendar month and hour type: the ratio of mean station to mean forcing
             specific humidity, the station's from its relative humidity at the HRU's temperature (above) and
             pressure (below, or the forcing's without a barometer).
@@ -299,6 +300,9 @@ def main():
                    help="stations (folder elevation) whose wind is at 10 m, carried to the gauge's 2 m for the catch efficiency")
     p.add_argument("--wind-station", type=int, metavar="ELEV",
                    help="station (folder elevation) the wind is scaled to; default the one with the longest wind record")
+    p.add_argument("--temp-station", type=int, metavar="ELEV",
+                   help="station (folder elevation) the temperature comes from alone, carried to each HRU by the forcing's "
+                        "own hourly difference in elevation; no second station or lapse rate needed")
     p.add_argument("--fit-years", type=int, nargs=2, metavar=("FIRST", "LAST"),
                    help="fit every correction on water years FIRST to LAST (1 Oct to 30 Sep) only; it is applied to all of the forcing")
     a = p.parse_args()
@@ -311,13 +315,14 @@ def main():
         gru_of = dict(zip(np.array(d["hruId"][:]).astype(int), np.array(d["hru2gruId"][:]).astype(int)))
     stations = {int(os.path.basename(s)): read_station(s)
                 for s in sorted(glob.glob(os.path.join(a.stations, "*"))) if os.path.basename(s).isdigit()}
-    if len(stations) < 2:
-        raise SystemExit("two stations are needed for the temperature lapse rate")
-    main_z = max(stations, key=lambda z: len(stations[z].get("T", {})))
-    upper_z = [z for z in stations if z != main_z][0]
+    if a.temp_station is None and len(stations) < 2:
+        raise SystemExit("two stations are needed for the temperature lapse rate, or name one with --temp-station")
+    main_z = a.temp_station if a.temp_station is not None else max(stations, key=lambda z: len(stations[z].get("T", {})))
+    upper_z = None if a.temp_station is not None else [z for z in stations if z != main_z][0]
     st_main = stations[main_z]
     sw_z = max(stations, key=lambda z: len(stations[z].get("SW", {})))
-    print(f"temperature from {main_z} m, lapse rate against {upper_z} m; shortwave from {sw_z} m "
+    print(f"temperature from {main_z} m, " + (f"lapse rate against {upper_z} m" if upper_z else "the forcing's own lapse")
+          + f"; shortwave from {sw_z} m "
           f"({len(stations[sw_z].get('SW', {}))} h)")
 
     # forcing, all files
@@ -344,13 +349,16 @@ def main():
 
     # monthly lapse rate between the two stations
     t_main = on_hours(st_main.get("T", {}))
-    t_up = on_hours(stations[upper_z].get("T", {}))
     lapse = np.full(13, DEFAULT_LAPSE)
-    for m in range(1, 13):
-        ok = (month == m) & np.isfinite(t_main) & np.isfinite(t_up)
-        if ok.sum() > 24 * 30:
-            lapse[m] = np.mean(t_up[ok] - t_main[ok]) / (upper_z - main_z)
-    t_hru = t_main[:, None] + lapse[month][:, None] * (z[None, :] - main_z) + 273.15
+    if upper_z is None:
+        t_hru = t_main[:, None] + 273.15 + frc["airtemp"] - along_elevation(z, frc["airtemp"], main_z)[:, None]
+    else:
+        t_up = on_hours(stations[upper_z].get("T", {}))
+        for m in range(1, 13):
+            ok = (month == m) & np.isfinite(t_main) & np.isfinite(t_up)
+            if ok.sum() > 24 * 30:
+                lapse[m] = np.mean(t_up[ok] - t_main[ok]) / (upper_z - main_z)
+        t_hru = t_main[:, None] + lapse[month][:, None] * (z[None, :] - main_z) + 273.15
 
     # hour type per HRU: 1 where the forcing precipitates, 0 where it is dry
     wet = (frc["pptrate"] * 3600.0 > a.wet_threshold).astype(int)
