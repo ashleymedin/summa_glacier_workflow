@@ -19,3 +19,9 @@ commit into beyond the user's normal flow — edit only.
 
 Wait until at least `HANDOFF_slate_june_water.md` or `HANDOFF_slate_runoff_mat.md` has a result if you want the paragraph to state
 the fix, not just the diagnosis.
+
+## Done (3 Dec, late)
+
+Text updated with the diagnosis (rise paragraph, shade paragraph, the "not merged" bullet ~L1121). No figure yet: once `sample_113_pfjw`
+and `sample_113_pfmat0` finish, make one Slate figure (`plot_slate_runs.py`, panels as `slate_wetdays`) with 113 c01/shd/pf/pfshd and the
+fix, then state the fix in the rise paragraph ("Each is being followed up") and point the shade paragraph at the figure.
