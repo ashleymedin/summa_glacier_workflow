@@ -48,6 +48,11 @@ wetland domain (a proglacial lake or wetted forefield) copied from the stream do
 empty domain slot; a case's `stream:` and `wetland:` keys in `cases.yaml` run both from `build_cases.py`, and
 `acquire_lake_area.py` measures open water in a box on every Sentinel-2 or Landsat scene, beside the gauged flow, to size it, and `acquire_velocity.py` puts ITS_LIVE annual speeds on the flow grid. `acquire_observations.py` runs all of them from the YAML.
 
+`acquire_permafrost.py` cuts ESA CCI Permafrost v5 (ground temperature at 0–10 m, active layer thickness, permafrost
+fraction; annual, 1 km) out over a domain into `attributes/permafrost`, and `acquire_soil_organic.py` SoilGrids 2.0 organic
+carbon into `attributes/soil_organic`; both print the values per upland HRU, the evidence for a case's `ice_rich:` and
+`organic:` keys.
+
 ## Building
 
 ```bash
