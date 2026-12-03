@@ -116,7 +116,7 @@ The user: the frozen area was only switched on recently (entry −76, 11bbe07b; 
     (running min of ice/0.01).
   - Ice under a thawed layer no longer seals the ground. Columns with no ice, and columns frozen from the top, are unchanged.
   - Derivatives are carried. Not ported to develop, which has no frozen area.
-- **Not yet in layer-params / layer-transmissivity:** the other session is working there and was asked to merge it.
+- **In layer-params (5bc7df7f) and layer-transmissivity (aaa19e7f)**, both rebuilt; their source equals multi-calib. Runs on summa_slate or summa_layerk include frozen-cap and runoff-mat.
 
 Trial 113, maps start, same parameters, rootingDepth 2 m (`rerun_frzcap.sh`; the test worktree was layer-transmissivity +
 d820622c, now removed):
