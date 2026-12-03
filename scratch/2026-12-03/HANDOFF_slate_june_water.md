@@ -84,6 +84,15 @@ Same trial 113 parameters; flow in m³/s by half-month, mean 2006–2011:
   to 22–23 m³/s (half-month sums), and the surplus comes out in September (2.2 against the gauge's 2.1, where 2 m gives 1.35).
 - Trial 113's soil parameters were searched around ground that refuses water. The mat has to drain the stored water within
   2–4 weeks, which it can't today: it stays below saturation, and lateral flow needs saturated layers.
+- **Water temperature (`rise.py`).** `pfinf` matches `pfmat`, the other session's runoff-mat run. A shallow root zone on its own
+  makes late June warmer, because there is less water:
+
+  | Run | Outlet (°C) | Inflow (°C) |
+  |---|---|---|
+  | 2 m | 10.1 | 3.1 |
+  | 1.0 m | 11.1 | 5.0 |
+  | 0.5 m | 11.1 | 5.0 |
+  | gauge | 7.8 | |
 
 ## Recommended next step (not done; the user decides)
 
