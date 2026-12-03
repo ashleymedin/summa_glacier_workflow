@@ -43,3 +43,32 @@ m), slopes 0.036 / 0.013 / 0.005 (`runs/slate_stream_org_ir/mizuroute.param`, `t
 2. Try mann_n 0.04 (and Q_ref/b as set) on trial 113; see what changes in depth, velocity and water RMSE.
 3. Check the glacier stream cases' mizuroute.param for the same n.
 4. Any SUMMA coupling change: branch off multi-calib, changelog entry, merge into layer-params → layer-transmissivity.
+
+## Results (3 Dec, late)
+
+**Lower Slate's 2.3 m was not hydraulics.** KW/MC/DW route discharge; REACH_VOL is only the running sum of (Q_in − Q_out)·dt,
+and the Q-form scheme is not volume-conservative, so the sum ratchets: Lower Slate (the one routed reach) gained 40–150 thousand
+m³ every melt season and never drained (130k m³ in 2006 → 475k m³ in 2011; 2.36 m deep in March at Q = 0.001 m³/s). Myrtle and
+Upper Slate are headwaters fed at the outlet: mizuRoute does not route them, and their depth was already the normal depth.
+
+**Fix** (`reach-depth` a1d59859 off multi-calib, changelog note under the stream block 069c0fb9; cherry-picked into layer-params
+51e4fe48 + 563afe00, merged into layer-transmissivity 3722b5eb — not rebuilt there, its binary is in use): a routed reach's volume is
+the Manning flow area along the method's sub-reach discharge profile (outlet lateral inflow spread evenly along the reach); unrouted
+reaches keep the outflow normal depth, so the single-reach Wolverine/Gulkana cases are unchanged. A first try that ramped the
+lateral inflow through the headwaters too (0.63 × their depth) made the water RMSE worse (2.57).
+
+Trial 113 as pfbud, `mizu_hydraulics/rerun_rd.sh` (binary: summa_reachdepth = layer-transmissivity + fix):
+
+| run | n | KGE Q | water RMSE (°C) | Jun bias | Jul bias | Lower Slate Jun depth / velocity |
+|---|---|---|---|---|---|---|
+| pfbud | 0.01 | 0.776 | 2.386 | +3.18 | +3.03 | 3.2 m / 0.03 m/s |
+| rd2 | 0.01 | 0.774 | 1.863 | +1.88 | +0.24 | 0.09 m / 1.2 m/s |
+| rd2n04 | 0.04 | 0.774 | 1.858 | +1.88 | +0.30 | 0.18 m / 0.55 m/s |
+
+The deep stagnant lower reach was overheating July–August (1.5 days in the sun). June keeps +1.9 °C (break-up / snow-melt water).
+
+**Roughness.** USGS open-water measurements since 2000 at the Slate gauge (`mizu_hydraulics/gauge_n.py`, reach slope 0.0052): depth
+0.31 m and velocity 0.44 m/s at 1–2 m³/s, Manning n 0.05–0.07 (median 0.057). n = 0.01 is 5× too smooth; n 0.04 gives 0.18 m
+and 0.55 m/s, about right; it barely moves temperature. Every stream case and `tests/wolverine/mizuroute.param` (the build_cases
+template) has 0.01. Not changed: n also sets the single-reach glacier cases' depth, so that is a decision for all stream cases.
+`rerun_trials.py --routing <namelist>` (fcfac7a) reruns with another namelist.
