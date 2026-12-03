@@ -49,6 +49,8 @@ that differ between the upland soil and the debris are then written into its tri
   permafrost     cci or jorgenson: the upland soil starts from the domain's permafrost maps (soil_permafrost.py on
                  attributes/permafrost/hru_permafrost.csv of acquire_permafrost.py): temperatures from ESA CCI, and ice-saturated
                  below the active layer where the named map puts permafrost; permafrost_frac its water fraction of porosity (0.9)
+  stream_shade  maps: each stream HRU's streamShadeFrac, the share of its sky its valley walls and bank vegetation hide, from
+           the domain's attributes/stream_shade.json (stream_shade.py), by its GRU; fixed, written into trialParams.nc
   parent   the non-stream case a stream case is built on: every parameter line of its localParamInfo.txt and
            basinParamInfo.txt replaces the stream case's, which keeps only its own stream, wetland and reach lines
 
@@ -567,6 +569,21 @@ def delta_domain(inputs, delta, lake):
     return int(ids[ix])
 
 
+def stream_shade_params(inputs, c):
+    """streamShadeFrac of each stream HRU in trialParams.nc from the domain's stream_shade.json (stream_shade.py), by its GRU; 0 elsewhere."""
+    shade = json.load(open(os.path.join(c["project_dir"], "attributes", "stream_shade.json")))
+    with nc4.Dataset(os.path.join(inputs, "attributes.nc")) as a:
+        seg, gru, gru_ids = a["streamSegId"][:], a["hru2gruId"][:], list(a["gruId"][:])
+    value = np.zeros(len(seg))
+    for i in np.flatnonzero(seg > 0):
+        value[i] = shade[str(gru_ids.index(gru[i]) + 1)]["shade"]
+    set_param_line(os.path.join(inputs, "localParamInfo.txt"), "streamShadeFrac", 0.0, 0.0, 1.0)
+    with nc4.Dataset(os.path.join(inputs, "trialParams.nc"), "a") as t:
+        var = t["streamShadeFrac"] if "streamShadeFrac" in t.variables else t.createVariable("streamShadeFrac", "f8", ("hru",))
+        var[:] = value
+    print(f"{inputs}/trialParams.nc: streamShadeFrac of the stream HRUs", " ".join(f"{x:.3f}" for x in value[seg > 0]))
+
+
 def fit_trial_params(inputs):
     """trialParams.nc rewritten when it was made for another number of HRUs or domains than the case has."""
     trial, attributes = os.path.join(inputs, "trialParams.nc"), os.path.join(inputs, "attributes.nc")
@@ -644,6 +661,8 @@ def build(name, spec, cases_dir):
         wetland_list_params(inputs, spec["wetland"])
     if spec.get("glacier_k") == "length":
         glacier_k_by_length(inputs, load_config(os.path.join(HERE, "domains", f"{spec['domain']}.yaml")))
+    if spec.get("stream_shade") == "maps":
+        stream_shade_params(inputs, load_config(os.path.join(HERE, "domains", f"{spec['domain']}.yaml")))
 
 
 def glacier_k_by_length(inputs, c):

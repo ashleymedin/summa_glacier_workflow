@@ -432,6 +432,7 @@ slate_stream_org_pf:  # slate_stream_org started from the permafrost maps, the d
   upland_soil: {class: loam, sand: 0.44}
   permafrost: jorgenson                         # ESA CCI temperatures, ice-saturated below the mapped active layer (0.8-1.0 m)
   organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
+  stream_shade: maps                            # stream_shade.py: Myrtle 0.38, upper Slate 0.21, lower Slate 0.38
   search_add: {kAnisotropic: [1, 1000, log], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapSnow: [1, 10],
                refInterceptCapRain: [0.05, 1.0], fieldCapacity@upland: [0.08, 0.3],
                fixedThermalCond_snow: [0.1, 0.35], albedoMinSpring: [0.4, 0.65],
