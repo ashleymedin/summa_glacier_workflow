@@ -74,6 +74,9 @@ Scores from `stream_permafrost/pair_scores.py <case>:<rerun>:<trial>` (the drive
      −0.5 to +1 °C under the pack, and July reaches +8 to +15 °C. The mean GST is +1 to +4 °C every year.
      `scratch/2026-12-03/gulkana_warm/`. **This waits on the precipMultip pair** (`HANDOFF_precip_multiplier.md`); if the pair is
      adopted, check GST again on the round-12 stream reruns. The checks below are kept for that point.
+     - MODIS (HRU 1, WY2006–2012) puts the model's melt-out date within about a week in most years. So the warm ground
+       comes from the winter insulation of a 1.5–2.5 m pack more than from late snow. Nothing measures snow depth at
+       1300 m. The 1480 m station has no depth sensor.
    - Compare the model's ground surface temperature (HRU 1, `mLayerTemp` top layer in `sample_440_pf/output/*_day.nc`) with ESA
      CCI's GST (in `data/domain_Gulkana/attributes/permafrost/esacci_permafrost.nc`), by year.
    - Check the snow's insulation (snow depth against any station, `snowThermCond`) and the summer ground heat flux.

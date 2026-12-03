@@ -57,6 +57,10 @@ default, a second seed-42 32 × 15 search that swaps only the knob is a pair who
      (`modis_hru1.sh`). Round 11's trials melt HRU 1's upland out on 24 June – 23 July under 1.3–2.7 m of SWE (440: snow
      ×2.55; 465 general: 2.2 m/yr). That keeps the ground at +1 to +4 °C against ESA CCI's −0.7 to −2 °C, so it is
      also the test for Gulkana's permafrost start (`HANDOFF_permafrost_mat.md`, item 0).
+     - **First look (3 Dec), WY2006–2012:** MODIS keeps a summer floor of about 0.2 (the HRU's ice). Its half-cover date is
+       1 June – 12 July, and it reaches the floor about when the model melts out: within a week in 2007, 2008 and 2011. 2009
+       is 4 weeks late. So the melt-out date alone barely separates the trials. The pair test must compare the fSCA curve's
+       decline through June, and peak SWE (insulation), not only the last snow day.
 
 ## Decision (the user's)
 
