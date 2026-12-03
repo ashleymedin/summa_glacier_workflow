@@ -9,12 +9,13 @@ import netCDF4 as nc, numpy as np, pandas as pd
 WF = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 sys.path.insert(0, WF)
 from plot_slate_runs import aligned
-STREAM_HRUS = [9, 10, 11]  # 0-based index of HRUs 10-12, the stream HRUs
+STREAM_IDS = [10, 11, 12]  # hruId of the stream HRUs; the output orders HRUs by GRU
 for arg in sys.argv[1:]:
     case, run, lab = arg.split(":")
     d = nc.Dataset(f"{WF}/runs/{case}/{run}/sample_{lab}/output/{case}_rank0001_sample000001_day.nc")
     t = pd.to_datetime(nc.num2date(d["time"][:], d["time"].units, only_use_cftime_datetimes=False, only_use_python_datetimes=True))
     t = pd.DatetimeIndex(t).normalize()
+    STREAM_HRUS = [list(d['hruId'][:]).index(h) for h in STREAM_IDS]
     g = lambda v: np.asarray(d[v][:]).reshape(len(t), d[v].shape[1], -1)[:, :, 0]  # (time, hru), stream HRU's first domain
     # stream variables sit on the stream domain; take the largest-magnitude domain per HRU
     def dom(v):
