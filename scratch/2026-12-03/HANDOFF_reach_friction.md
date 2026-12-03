@@ -29,3 +29,22 @@ The physics is right as an upper bound (all potential energy dissipated as heat)
 
 Glacier reaches use the front-to-outlet drop, so any change also moves Wolverine and Gulkana; rerun 420/440/454/465 with
 `scratch/2026-12-03/stream_shade/rerun_glacier.sh` and Slate 113 with `stream_shade/rerun_budget.sh`.
+
+## Result (3 Dec, late)
+
+Branch `reach-friction` 72e77110 (worktree `summa_shade`, off multi-calib f653168a), not merged. Friction now uses the discharge that
+falls each part of the reach: qUp + qLat/2 on a slope reach, qUp + qLat below a glacier front. That is SNTEMP's 9805·Q·S/W
+(Theurer et al. 1984) integrated along a reach with uniform lateral inflow. It also matches the column's advection, which treats
+the outflow as qUp + qLat, not mizuRoute's qOut. No changelog entry (post-V3 stream code, like the open-fall fix).
+
+1. Yes, it was double-counted on headwater reaches. Slate 113 (`pffric`, built on layer-transmissivity + the fix in `summa_fric_lk`),
+   Jun–Jul friction: Myrtle 49.5 → 24.7 W/m², Upper Slate 19.1 → 9.6, Lower Slate 11.0 → 10.3. June 9.66 → 9.10 °C (gauge 6.36),
+   other months −0.1; bias +1.22 → +1.06, KGE 0.504 → 0.523. Friction explains 0.56 K of June's 3.3 K excess, not all of it.
+2. The heat closes: each liquid layer gets θ·F/h_liq, which sums to F per wetted m², the same area the advection is spread over. It
+   then leaves through the column's surface/bed exchange and outflow like any other heat. A frozen-solid column (h_liq ≈ 0) drops it,
+   but such a column carries no flow anyway.
+3. Myrtle at 3.6% is the steep case where the literature says friction matters; ~25 W/m² against G 62 is in that range.
+4. Glacier trials 420/440/454/465 (`fric` vs `shd`): < 0.01 K in every month, scores identical. Friction there is 380–2600 W/m²
+   because the open reach below the front is short; the warming it can give is bounded by g·drop/c all the same.
+
+Scripts: `reach_friction/rerun_glacier.sh`, `rerun_budget.sh`, `fric_compare.py`.
