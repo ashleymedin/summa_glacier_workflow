@@ -56,4 +56,7 @@ This should show up in standalone mizuRoute with any KW reach that has upstream 
 `REACH_VOL` year to year at the same date, or Σ(Q_upstream + Q_lateral − REACH_Q)·dt over a year. We haven't tested Muskingum–Cunge
 (`mc_route.f90` keeps the same running sum), which may drift less.
 
-Version: mizuRoute `28514dea` (Merge PR #619, `negative_qsurf`), as a submodule of SUMMA.
+Version: we ran mizuRoute `28514dea` (Merge PR #619, `negative_qsurf`), as a submodule of SUMMA. Current `main` (`0843ee8`) has the same
+behaviour. `kwe_route.f90` still calls `solve_ade` with its defaults (central difference, Neumann outlet, fully implicit), and it still
+updates `REACH_VOL` as `REACH_VOL + (Qupstream - Qnode(nMolecule-1))*dt`. The upwind and absorbing-boundary options added to
+`solve_ade` may change how much the volume drifts, but the volume is still not taken from the routed profile.
