@@ -74,6 +74,7 @@ def main():
                    help="write each target's aligned simulated and observed series, scored from the calibration start")
     p.add_argument("--calibration-years", action="store_true",
                    help="run and score the calibration years only, as the search ran each trial")
+    p.add_argument("--routing", help="mizuRoute namelist to route with instead of the case's mizuroute.param")
     p.add_argument("--inputs", help="summa_inputs folder to rerun on, default <case>/summa_inputs")
     p.add_argument("--massbal", help="glacierMassBalFile of balance profiles the flow model is given instead of the simulated "
                    "(acquire_balance_profile.py)")
@@ -123,6 +124,10 @@ def main():
             if a.massbal:
                 shutil.copy(a.massbal, os.path.join(pinned, "glacierMassBal.txt"))
                 config = re.sub(r'^(noahmp_table *= *".*")$', r'\1\nglacier_massbal  = "glacierMassBal.txt"', config, flags=re.M)
+            if a.routing:
+                routing = os.path.abspath(a.routing)
+                config = re.sub(r'^namelist_path *= *".*"$', f'namelist_path = "{os.path.join(os.path.dirname(routing), "")}"', config, flags=re.M)
+                config = re.sub(r'^namelist_file *= *".*"$', f'namelist_file = "{os.path.basename(routing)}"', config, flags=re.M)
             if a.forcing:
                 config = re.sub(r'^forcing_path *= *".*"$', f'forcing_path  = "{os.path.join(os.path.abspath(a.forcing), "")}"',
                                 config, flags=re.M)
