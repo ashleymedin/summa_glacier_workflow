@@ -37,7 +37,10 @@ Landsat or Sentinel-2 scene with the least cloud and snow, writing areas, classe
 
 `acquire_station_weather.py` writes hourly weather from a NOAA ISD station (an airport) or a USGS NWIS weather station in the
 station-folder layout `correct_forcing_to_station.py` reads; its `--correct` picks the variables to correct, so Lemon Creek
-corrects only precipitation, to Juneau Airport and the stakes.
+corrects only precipitation, to Juneau Airport and the stakes. Its `snotel` source writes a SNOTEL's hourly air temperature, which
+`correct_forcing_to_station.py --temp-station` takes alone. `wet_day_correction.py` gives the forcing a station's share of wet
+days, keeping ERA5's monthly totals, into a folder of `forcing/SUMMA_input` that a case names as its `forcing:` (Slate Creek:
+`wet_days_bettles`, Bettles airport's 0.01 in gauge).
 
 The observation scripts `acquire_streamflow.py`, `acquire_stream_temperature.py` and `acquire_grace_tws.py`
 (and `scratch/unused_tools/acquire_groundwater_level.py`, for a well target) fetch records from the web and write them with `observation_netcdf.py`, in the

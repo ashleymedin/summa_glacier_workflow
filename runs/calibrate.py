@@ -118,7 +118,7 @@ def tie_open_water(case, settings, values):
     if "precipMultip@upland" in values:
         for dom in domains:
             values.setdefault(f"precipMultip@{dom}", values["precipMultip@upland"])
-    if case_spec(case).get("forcing") != "raw":
+    if case_spec(case).get("forcing") == "station_corrected":
         return values
     if "frozenPrecipMultip@upland" in values:
         for dom in domains:

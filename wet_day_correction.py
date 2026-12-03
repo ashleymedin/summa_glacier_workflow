@@ -7,15 +7,17 @@ remaining wet days in proportion to what they had, so every HRU keeps its monthl
 their pattern. Days are local standard time (--utc-offset). The station is an AWDB daily JSON (SNOTEL; its 0.1 in steps
 see only days over 2.5 mm, so it cannot tell drizzle) or an hourly station folder of acquire_station_weather.py (an ISD
 airport's 0.01 in gauge does), its days counted where 20 or more hours report. Writes corrected copies of every monthly forcing file and
-wet_days.csv (each month's station and forcing wet shares, before and after) to the output folder.
+wet_days.csv (each month's station and forcing wet shares, before and after) to the output folder, with the forcing's
+remap.csv, so build_cases.py can take the folder as a case's forcing (cases.yaml forcing: <folder name>).
 
-    ./wet_day_correction.py runs/slate_stream_org_ir/forcing data/domain_SlateCreek/observations/stations/193:bettles \\
+    ./wet_day_correction.py data/domain_SlateCreek/forcing/SUMMA_input data/domain_SlateCreek/observations/stations/193:bettles \\
         data/domain_SlateCreek/forcing/SUMMA_input/wet_days_bettles --fit-years 2006 2011
 """
 import argparse
 import glob
 import json
 import os
+import shutil
 
 import netCDF4 as nc4
 import numpy as np
@@ -93,6 +95,8 @@ def main():
             dst.history = getattr(src, "history", "") + f"; wet_day_correction.py to {os.path.basename(a.station)}"
             i += n
     pd.DataFrame(rows).to_csv(os.path.join(a.output, "wet_days.csv"), index=False)
+    if os.path.exists(os.path.join(a.forcing, "remap.csv")):
+        shutil.copy(os.path.join(a.forcing, "remap.csv"), a.output)
     print(pd.DataFrame(rows).to_string(index=False))
     old, new = hourly.sum().sum(), sum(np.asarray(nc4.Dataset(os.path.join(a.output, os.path.basename(f)))["pptrate"][:]).sum() * 3600 for f in files)
     print(f"{len(files)} files -> {a.output}; total precipitation {old:.1f} -> {new:.1f} mm summed over HRUs")

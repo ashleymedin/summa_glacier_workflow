@@ -4,7 +4,8 @@
 Each case takes its domain's attributes_glac.nc and a cold state written for its own first forcing month
 (glacier_cold_state.py --start), so the soil starts from the air temperature of the year the run spins up
 over. Its text settings and trialParams.nc are the case's own, kept in <dest>/summa_inputs. Its forcing is
-the domain's raw ERA5 (forcing/SUMMA_input) or the station correction (forcing/SUMMA_input/station_corrected)
+the domain's raw ERA5 (forcing/SUMMA_input), the station correction (forcing/SUMMA_input/station_corrected) or another
+folder there named by `forcing:` (e.g. wet_days_bettles, wet_day_correction.py, which keeps ERA5's amounts, so is treated as raw)
 over the case's months: copied into <dest>/forcing for a test, read in place for a run. The soil parameters
 that differ between the upland soil and the debris are then written into its trialParams.nc (domain_soil_params.py).
 
@@ -111,7 +112,7 @@ def domain_cold_state(config, start, out_dir):
 
 def forcing_dir_of(c, forcing):
     base = os.path.join(c["project_dir"], "forcing", "SUMMA_input")
-    return base if forcing == "raw" else os.path.join(base, "station_corrected")
+    return base if forcing == "raw" else os.path.join(base, forcing)
 
 
 def csv_row(path, key):
@@ -778,7 +779,7 @@ def build_inputs(name, spec, cases_dir):
             for f in ("attributes.nc", "coldState.nc"):
                 merge_netcdf([os.path.join(folder, f) for _, folder, _, _ in parts], os.path.join(inputs, f), ("hru", "gru"), shift)
             write_trial_params(os.path.join(inputs, "trialParams.nc"), os.path.join(inputs, "attributes.nc"))
-            if spec["forcing"] == "raw":
+            if spec["forcing"] != "station_corrected":
                 set_param_line(os.path.join(inputs, "localParamInfo.txt"), "precipElevGrad", GLACIER_SNOW_GRAD, 0.0, 0.005)
                 set_glacier_factors(os.path.join(inputs, "localParamInfo.txt"), True, parts[0][0], spec)
                 part_cooling(inputs, [(c, folder) for c, folder, _, _ in parts])
