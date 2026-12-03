@@ -123,20 +123,7 @@ gulkana_added_10b:
   upland_soil: {class: loam, sand: 0.49}  # SoilGrids 2.0 (scratch/2026-11-19/soilgrids_texture.py)
   air_cooling: site_b  # glacierTempReduction from Gulkana Site B against this forcing, not Shaw et al.'s k
 
-lemon_general:  # ends 2026-07 until NCAR or the CDS has Aug-Sep 2026
-  domain: lemon_creek_general
-  dest: runs/lemon_general
-  template: tests/wolverine/summa_inputs
-  first_month: 2004-10
-  last_month: 2026-07
-  forcing: raw
-  copy_forcing: false
-  calibrate: [2005-10-01, 2015-09-30]
-  evaluate: [2015-10-01, 2026-07-31]
-  targets: [discharge, wgms_amce]
-  upland_soil: {class: sandy loam, sand: 0.55}  # SoilGrids 2.0 (scratch/2026-11-24/soilgrids_lemon.py)
-
-lemon_general_grus:  # lemon_general in the 3 GRUs of lemon_grus (domains/lemon_creek_general_grus.yaml): global data only, raw ERA5 with CHELSA
+lemon_general_grus:  # the general setup in lemon_grus_snow's 3 GRUs (domains/lemon_creek_general_grus.yaml): global data only, raw ERA5 with CHELSA
   domain: lemon_creek_general_grus
   dest: runs/lemon_general_grus
   template: tests/wolverine/summa_inputs
@@ -154,42 +141,7 @@ lemon_general_grus:  # lemon_general in the 3 GRUs of lemon_grus (domains/lemon_
   wgms_gru: {"01506": 1, "01105": 2}            # WGMS's annual balances of Thomas Glacier (G1) and Ptarmigan (G2), as of Lemon Creek Glacier (G3)
   upland_soil: {class: sandy loam, sand: 0.55}
 
-lemon_added:  # ends 2026-07 until NCAR or the CDS has Aug-Sep 2026
-  domain: lemon_creek
-  dest: runs/lemon_added
-  template: tests/wolverine/summa_inputs
-  first_month: 2004-10
-  last_month: 2026-07
-  forcing: station_corrected
-  copy_forcing: false
-  calibrate: [2005-10-01, 2015-09-30]
-  evaluate: [2015-10-01, 2026-07-31]
-  targets: [discharge, mass_balance]
-  upland_soil: {class: sandy loam, sand: 0.55}  # SoilGrids 2.0 (scratch/2026-11-24/soilgrids_lemon.py)
-
-lemon_grus:  # replaces lemon_added, in 3 GRUs (Thomas Glacier and lakes, Ptarmigan, Lemon Creek Glacier and valley), each with its own reservoirs and grids
-  domain: lemon_creek_grus
-  dest: runs/lemon_grus
-  template: tests/wolverine/summa_inputs
-  first_month: 2004-10
-  last_month: 2026-07
-  forcing: station_corrected
-  copy_forcing: false
-  calibrate: [2005-10-01, 2022-09-30]
-  evaluate: [2015-10-01, 2026-07-31]            # each target scored on its own years, by the masked files below (scratch/2026-11-25/lemon_obs_windows.py)
-  cal_obs: {flow: USGS_15052000_daily_flow_cal.nc}   # discharge WY2006-15
-  eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, mb: lemoncreek_mass_balance_seasonal_2006_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc}   # discharge WY2016-20, stakes from the summer 2022 survey, temperature WY2023-26; 15052000 departs from Mendenhall from WY2021
-  targets: [discharge, mass_balance]
-  glacier_k: length
-  balance_gru: 3                                # the stakes' glacier
-  mb_file: lemoncreek_mass_balance_seasonal_2006.nc   # the balances that start inside the run
-  geodetic: {"01506": [1, 1], "01105": [2, 1]}  # Hugonnet et al.: Thomas Glacier (G1) and Ptarmigan (G2); the stakes score Lemon Creek Glacier (G3)
-  wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), when a rerun scores wgms_amce
-  gru_snow: [1, 2]                              # glacier snowfall multipliers searched; G3's is the stakes'
-  albedo_gru: [1, 2, 3]                         # with --search domain_gru
-  upland_soil: {class: sandy loam, sand: 0.55}
-
-lemon_grus_snow:  # as lemon_grus; replaces lemon_added, in 3 GRUs (Thomas Glacier and lakes, Ptarmigan, Lemon Creek Glacier and valley), each with its own reservoirs and grids
+lemon_grus_snow:  # the added-data setup in 3 GRUs (Thomas Glacier and lakes, Ptarmigan, Lemon Creek Glacier and valley), each with its own reservoirs and grids
   domain: lemon_creek_grus
   dest: runs/lemon_grus_snow
   template: tests/wolverine/summa_inputs
