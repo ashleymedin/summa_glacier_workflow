@@ -85,8 +85,8 @@ Scores from `stream_permafrost/pair_scores.py <case>:<rerun>:<trial>` (the drive
      - Wolverine added 0.59 / 0.61 K, general 0.56 / 0.66 K;
      - Gulkana added 0.64 K, general 0.67 K (the text has 0.37 and 0.52).
 
-     Redrawing 7–8 means rewriting that prose (fan melt dates, snow depths, scores). `fig_reach/figs.sh` in its first version drew
-     them from `_pfa` / `_pf`; see `HANDOFF_conservation.md` in `scratch/2026-12-02`.
+     Redrawing 7–8 means rewriting that prose (fan melt dates, snow depths, scores). To draw
+     them, run `scratch/2026-12-02/stream_bed/figs.sh` with labels `420_pfa`, `454_pf`, `440_pfa`, `465_pf`. See `HANDOFF_conservation.md` in `scratch/2026-12-02`.
    - A longer spin-up won't help if the ground climate is warm. A bottom boundary held at ESA CCI's T10m is not energy-conserving,
      so don't add one.
 1. **Search on `slate_stream_org_pf`.** Trial 113 was fitted to org_ir's start.
