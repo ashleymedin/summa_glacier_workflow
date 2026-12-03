@@ -69,6 +69,11 @@ Scores from `stream_permafrost/pair_scores.py <case>:<rerun>:<trial>` (the drive
 ## To do
 
 0. **Gulkana's warm ground** (needed before the permafrost key means anything there):
+   - **Cause found (3 Dec):** the upland snow, not the spin-up. HRU 1's upland gets 1.9 m/yr of snowfall (440, frozenPrecipMultip
+     @upland 2.55; 465 general 2.2 m/yr), carries 1.3–2.7 m max SWE and melts out 24 June – 23 July. January GST stays at
+     −0.5 to +1 °C under the pack, and July reaches +8 to +15 °C. The mean GST is +1 to +4 °C every year.
+     `scratch/2026-12-03/gulkana_warm/`. **This waits on the precipMultip pair** (`HANDOFF_precip_multiplier.md`); if the pair is
+     adopted, check GST again on the round-12 stream reruns. The checks below are kept for that point.
    - Compare the model's ground surface temperature (HRU 1, `mLayerTemp` top layer in `sample_440_pf/output/*_day.nc`) with ESA
      CCI's GST (in `data/domain_Gulkana/attributes/permafrost/esacci_permafrost.nc`), by year.
    - Check the snow's insulation (snow depth against any station, `snowThermCond`) and the summer ground heat flux.
