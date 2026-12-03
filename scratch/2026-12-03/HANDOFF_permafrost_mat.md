@@ -72,6 +72,21 @@ Scores from `stream_permafrost/pair_scores.py <case>:<rerun>:<trial>` (the drive
    - Compare the model's ground surface temperature (HRU 1, `mLayerTemp` top layer in `sample_440_pf/output/*_day.nc`) with ESA
      CCI's GST (in `data/domain_Gulkana/attributes/permafrost/esacci_permafrost.nc`), by year.
    - Check the snow's insulation (snow depth against any station, `snowThermCond`) and the summer ground heat flux.
+   - **Also check the general setup's start ice along the path (user, 3 Dec).** On the general domain the reach runs up the bed into a
+     hole in the Millan bed below the RGI outline. That hole holds 100–130 m of ice (surface about 1269 m, below the 1333 m bed of the
+     cell downstream), and its lowest ice never melts: the reach is 851 m at both the start and the end of the 21 years. The general
+     start ice (16.8 km²) also runs about 1.5 km further down the path than the RGI outline, through the "room to advance" area.
+     - Figure 6 draws the RGI outline, not this ice.
+     - Figure 6c used to show a reach that never reached the glacier. That was real in the `_fan_width` runs (the NHD path stopped at
+       194 m, below the ice), and is fixed since 7f9a916 (the path up the bed). Figures 6 and 9 are now redrawn from the `_bed` runs
+       (`fig_reach/figs.sh`).
+   - **Figures 7–8 and their text are still on `gwTemp soilBase` + `proxy`.** The cases are now `aquiferTemp` + `bedStore` (380a8d5),
+     and on the current inputs (01ed6791, maps' start, `sample_*_pfa` / `_pf`) the water RMSE is:
+     - Wolverine added 0.59 / 0.61 K, general 0.56 / 0.66 K;
+     - Gulkana added 0.64 K, general 0.67 K (the text has 0.37 and 0.52).
+
+     Redrawing 7–8 means rewriting that prose (fan melt dates, snow depths, scores). `fig_reach/figs.sh` in its first version drew
+     them from `_pfa` / `_pf`; see `HANDOFF_conservation.md` in `scratch/2026-12-02`.
    - A longer spin-up won't help if the ground climate is warm. A bottom boundary held at ESA CCI's T10m is not energy-conserving,
      so don't add one.
 1. **Search on `slate_stream_org_pf`.** Trial 113 was fitted to org_ir's start.

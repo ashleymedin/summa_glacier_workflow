@@ -41,7 +41,7 @@ from plot_basin_setup import NAVY, BROWN, DEBRIS_EDGE, HRU_LW, OUTLINE_LW, PURPL
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAKE, LAKE_EDGE = "#a8d8f8", "#0e7c8c"  # a light model lake under the navy reach, the observed one a dark outline
-SPREAD, SPREAD_EDGE = "#f5d79a", "#b35806"  # a light model delta or fan, the observed one a dark outline
+SPREAD, SPREAD_EDGE = "#e6b862", "#b35806"  # a model delta or fan, light enough for the start pink and the end grey; the observed one a dark outline
 WETLAND = 5  # SUMMA's wetland domain type
 INSET = (0.56, 0.03, 0.42, 0.36)  # lower right, axes fraction
 
@@ -263,7 +263,8 @@ def main():
             print(f"{basin} {setup}: reach {reach[2][1]:.0f} m at the end, its outlet {reach[2][0]:.0f} m up from the gauge")
             reach = (config, crs, (0.0, sum(reach[2])))  # drawn on down to the gauge, under its fan, as a reach under its delta
         draw_reach(ax, *reach)
-        plains.add(draw_plain(ax, config, crs))
+        obs = os.path.join(HERE, "domains", f"{basin}.yaml")  # one observed plain per glacier, on the added-data path
+        plains.add(draw_plain(ax, obs, crs))
         model, box = None, None
         if stream:
             areas = wetland_areas(os.path.join(HERE, stream[0]))
@@ -291,7 +292,7 @@ def main():
             inset.set_ylim(box[1], box[3])
             inset.set_title("")
             draw_reach(inset, *reach)
-            draw_plain(inset, config, crs)
+            draw_plain(inset, obs, crs)
             draw_wetlands(inset, model, water)
             ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
         elif model:
