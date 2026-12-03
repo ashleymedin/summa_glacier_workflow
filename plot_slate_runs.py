@@ -104,7 +104,7 @@ def main():
             a.plot(e.index, e.sim.values, color=c, lw=0.7, alpha=0.9, label=f"{label}: {metric.upper()} {score}{units}")
         a.set_xlim(start, end)
         a.set_ylabel(ylabel)
-        for h in a.legend(fontsize=7.5, loc="upper left", ncol=len(sims) + 1, framealpha=0.9).get_lines():
+        for h in a.legend(fontsize=7.5, loc="upper left", ncol=min(len(sims) + 1, 3), framealpha=0.9).get_lines():
             h.set_linewidth(2)
         lo, hi = a.get_ylim()
         a.set_ylim(lo, hi + 0.3 * (hi - lo))
