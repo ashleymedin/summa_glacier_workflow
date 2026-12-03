@@ -109,14 +109,17 @@ RAW_MULTIPLIERS = ["frozenPrecipMultip@glacier"]
 NETCDF = Lock()  # netCDF/HDF5 is not thread-safe; threads that run models in parallel take turns at the files
 
 def tie_open_water(case, settings, values):
-    """On raw forcing the wetland and reach domains in settings take the upland's snowfall multiplier, which mostly removes the
-    forcing's bias; on station-corrected forcing they keep the corrected snowfall (1.0), the upland's extra being drift onto the land.
-    An explicit value stays."""
-    if case_spec(case).get("forcing") != "raw":
-        return values
+    """The wetland and reach domains in settings take the upland's precipitation multiplier, the forcing's bias, on any forcing;
+    on raw forcing they also take its snowfall multiplier, which mostly removes that bias; on station-corrected forcing they keep
+    the corrected snowfall (1.0), the upland's extra being drift onto the land. An explicit value stays."""
     with nc4.Dataset(os.path.join(settings, "coldState.nc")) as d:
         types = set(np.ma.compressed(d["domType"][:]).tolist())
     domains = [name for name, t in (("wetland", 5), ("stream", 6)) if t in types]
+    if "precipMultip@upland" in values:
+        for dom in domains:
+            values.setdefault(f"precipMultip@{dom}", values["precipMultip@upland"])
+    if case_spec(case).get("forcing") != "raw":
+        return values
     if "frozenPrecipMultip@upland" in values:
         for dom in domains:
             values.setdefault(f"frozenPrecipMultip@{dom}", values["frozenPrecipMultip@upland"])
@@ -128,7 +131,7 @@ def case_spec(case):
     with open(os.path.join(GLACIER, "cases.yaml")) as f:
         cases = yaml.safe_load(f)
     spec = cases[case]
-    for key in ("upland_soil", "air_cooling", "firn_viscosity", "cal_obs", "eval_obs", "upland_snow_grad"):
+    for key in ("upland_soil", "air_cooling", "firn_viscosity", "cal_obs", "eval_obs", "upland_snow_grad", "upland_precip"):
         if "parent" in spec and key in cases[spec["parent"]]:
             spec.setdefault(key, cases[spec["parent"]][key])
     return spec
@@ -155,6 +158,9 @@ def search_for(case, name):
         search["params"] = [q for q in search["params"] if q not in STATION_FIXED]
     else:
         search["multipliers"] = [q for q in RAW_MULTIPLIERS if q in search["params"]]
+    if case_spec(case).get("upland_precip") == "total":  # the upland's rain and snow under one multiplier, in place of its snowfall's
+        search["params"] = [("precipMultip@upland" if q == "frozenPrecipMultip@upland" else q) for q in search["params"]]
+        search["bounds"] = dict(search["bounds"], **{"precipMultip@upland": search["bounds"]["frozenPrecipMultip@upland"]})
     if case_spec(case).get("upland_soil") and not search.get("soil"):
         search["params"] = [q for q in search["params"] if q not in UPLAND_SOIL]
         search["logs"] = [q for q in search["logs"] if q not in UPLAND_SOIL]

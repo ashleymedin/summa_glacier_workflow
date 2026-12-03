@@ -119,7 +119,7 @@ def csv_row(path, key):
 
 
 # keys of cases.yaml a stream case takes from its parent when it lacks them
-INHERITED = ("upland_soil", "air_cooling", "firn_viscosity", "upland_snow_grad")
+INHERITED = ("upland_soil", "air_cooling", "firn_viscosity", "upland_snow_grad", "upland_precip")
 
 
 def inherit_params(inputs, parent):
@@ -829,6 +829,8 @@ def build_inputs(name, spec, cases_dir):
         set_glacier_snowfall(inputs, source, c.get("snow_top"), spec.get("upland_snow_grad"))
         for q, (v, lo, hi) in spec.get("local_params", {}).items():  # parameter lines the template lacks, which a stream case inherits
             set_param_line(os.path.join(inputs, "localParamInfo.txt"), q, v, lo, hi)
+        if spec.get("upland_precip") == "total":  # SUMMA's precipMultip, rain and snow, which binaries before it reject
+            set_param_line(os.path.join(inputs, "localParamInfo.txt"), "precipMultip", 1.0, 0.2, 5.0)
         write_file_list(os.path.join(inputs, "forcingFileList.txt"), [os.path.basename(f) for f in files])
         if copy_forcing:
             forcing = os.path.join(dest, "forcing")

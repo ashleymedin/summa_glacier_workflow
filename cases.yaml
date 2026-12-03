@@ -161,9 +161,7 @@ lemon_grus_snow:  # the added-data setup in 3 GRUs (Thomas Glacier and lakes, Pt
   gru_snow: [1, 2]                              # glacier snowfall multipliers searched; G3's is the stakes'
   albedo_gru: [1, 2, 3]                         # with --search domain_gru
   upland_soil: {class: sandy loam, sand: 0.55}
-  upland_snow_grad: [0.8, 1.6]                  # upland snowfall rises with elevation as the rain; at 1.6 it is the stakes' glacier snowfall at the same elevation (scratch/2026-12-02/lemon_shape)
-  local_params: {liquidPrecipMultip: [1.0, 0.5, 3.0]}   # the rain multiplier (SUMMA branch rain-multiplier)
-  search_add: {liquidPrecipMultip: [0.7, 2.5]}  # the water the gauges miss comes as rain too, not as upland snow alone
+  upland_precip: total                          # the upland's rain and snow under one multiplier (SUMMA precipMultip): ERA5 gives about half the gauge's runoff (scratch/2026-12-03/lemon_forcing)
 
 # Slate Creek, no glacier: 3 GRUs, each with a stream HRU and a reach on its NHD stream (add_stream_grus.py), routed to the gauge.
 # The span is Oct 2004-Dec 2011, the months with ERA5 pressure levels so far; extend once the NCAR downloads finish.
