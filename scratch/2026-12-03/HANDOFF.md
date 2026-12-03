@@ -60,7 +60,7 @@ Four stream trials, each spun up again; scripts in `rock_bucket/`:
 
 - **Glacier paper round 10:** ready on multi-calib 01ed6791 with the rebuilt cases.
 - **Lemon and Slate:** rebuild on 01ed6791 or later, set any `proxy` to `bedStore` (or `none`), spin up again (the bucket's temperature and the debts are new state), then restart.
-  - Lemon's worktree `summa_lemon` (rain-multiplier b291387b) and Slate's `summa_slate`/`summa_layerk` need multi-calib merged in first.
+  - Lemon's worktree `summa_lemon` has multi-calib merged in (branch `precip-multiplier`, 4f3e03bc). Slate's `summa_slate`/`summa_layerk` still need it.
 
 Paste into the Lemon and Slate sessions:
 
@@ -87,7 +87,7 @@ Restart steps, worktrees, reference scores and cleanup are in `HANDOFF_lemon_res
   - So no rain and snow split fits both: the gauge wants more water than the glaciers' balance allows.
   - Look at this again on the conserving build before setting the rain bounds. Area conservation and the rock-coupled bucket move water and heat between years, which the old build did not do.
 - **`lemon_grus_snow` decision file still says `hyporhTdyn proxy`** (see Cases above). Fix it before the rebuild.
-- **`summa_lemon`** (rain-multiplier b291387b) needs multi-calib 01ed6791 merged in, or rebasing onto it. Then update changelog entry 101's hash.
+- **`summa_lemon`** is now branch `precip-multiplier` with multi-calib 01ed6791 merged in (4f3e03bc) and precipMultip (df1e5ac9, entry 101); see `HANDOFF_precip_multiplier.md`.
 
 ## Still open
 

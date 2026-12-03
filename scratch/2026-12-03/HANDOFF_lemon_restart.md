@@ -8,7 +8,7 @@ Background: `scratch/2026-12-02/HANDOFF_lemon.md` (wrong annual shape), `HANDOFF
 
 | Piece | State |
 |---|---|
-| SUMMA `rain-multiplier` (`liquidPrecipMultip`, rain times a multiplier, default 1, bounds 0.5–3) | Branch at b291387b on multi-calib 18b12fb5, changelog entry 101. **Not merged: the user decides.** Worktree `summa_lemon`, built in `build/cmake_build_mizu`. |
+| SUMMA `precip-multiplier` (`precipMultip`, rain and snow times one multiplier, default 1, bounds 0.2–5; replaced `liquidPrecipMultip` 3 Dec) | Branch 0bcd9def: multi-calib 01ed6791 merged in (4f3e03bc), code df1e5ac9, changelog entry 101; bit-identical at 1. **Not merged: waits on the round-11 pair test** (`HANDOFF_precip_multiplier.md`). Worktree `summa_lemon`, built in `build/cmake_build_mizu`. |
 | Reach friction over the open length only (open-fall) | Merged into multi-calib as f2151299, with no changelog entry. Worktree `summa_openfall` can be removed. |
 | `lemon_grus_snow` `calibration_rain` (seed 42, then seed 43 as `calibration_rain_s43`) | Stopped 3 Dec in seed 42's generation 8 (259 trials, on `summa_rain/bin` 30405030); seed 43 never ran. A guide only: see `HANDOFF.md` (Lemon). |
 | `lemon_stream_grus` (3 GRUs) | Rebuilt on 18b12fb5 + rain-multiplier, with `aquiferTemp` + `bedStore` and bed-stem reaches (`grow: true`), and spun up (`scratch/2026-12-02/lemon_bed/run_cons.sh`). Reruns `cons` / `cons_rain` of trial 458 are unscored. |
