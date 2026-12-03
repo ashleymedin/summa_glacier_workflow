@@ -40,6 +40,9 @@ that differ between the upland soil and the debris are then written into its tri
   width_exp  a stream case's at-a-station width exponent b (streamWidthExp): the wetted width is the reach's times
            min(1, (Q/Q_ref)^b), Q_ref `ref_runoff` (streamRefRunoff, m s-1, the gauge's mean runoff) times the upstream area;
            fixed, written to basinParamInfo.txt; b is fitted at the gauge (scratch/2026-12-02/width_exp/fit_b.py)
+  ref_runoff  also sets each reach's Manning n (man_n in topology.nc, reach_roughness.py): Jarrett (1984) at the reach's mean-flow
+           depth, its coefficient fitted to the open-water channel measurements of the domain's streamflow gauge, or of
+           `gauge` (usgs:<site>, for a general domain, which names none); without measurements Jarrett's 0.39
   merge    two domains become one, one GRU each, with their HRUs, glacier grids and forcing side by side; a part with a
            stream may have a `wetland` and a `delta`, whose parameters are set by domain in trialParams.nc
   decisions  choices of modelDecisions.txt that differ from the template's
@@ -75,6 +78,7 @@ import yaml
 
 from domain_config import load_config
 from shaw_cooling import shaw_k
+from reach_roughness import set_reach_roughness
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -825,6 +829,13 @@ def build_inputs(name, spec, cases_dir):
                 basin = os.path.join(inputs, "basinParamInfo.txt")
                 set_param_line(basin, "streamWidthExp", spec["width_exp"], 0.0, 0.6)
                 set_param_line(basin, "streamRefRunoff", spec["ref_runoff"], 1.0e-9, 1.0e-6)
+            if "ref_runoff" in spec:  # each reach's Manning n, Jarrett's form fitted at the gauge
+                flow = c.get("observations", {}).get("streamflow") or {}
+                gauge = spec.get("gauge") or (f"{flow['source']}:{flow['gauge']}" if flow else None)
+                k, count, rows = set_reach_roughness(os.path.join(dest, "topology.nc"), routing, spec["ref_runoff"],
+                                                     gauge, spec.get("gauge_reach"))
+                print(f"Manning n, coefficient {k:.3f} ({count} gauge measurements): "
+                      + ", ".join(f"reach {s} {n:.3f}" for s, n, _ in rows))
             if spec.get("grow") if spec["stream"] == "grus" else spec["stream"].get("grow"):
                 subprocess.run([sys.executable, os.path.join(HERE, "reach_dist.py"), os.path.join(inputs, "attributes.nc"),
                                 os.path.join(HERE, "domains", f"{spec['domain']}.yaml"), *(["--grus"] if spec["stream"] == "grus" else
