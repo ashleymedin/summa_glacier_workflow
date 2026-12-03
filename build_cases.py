@@ -46,6 +46,9 @@ that differ between the upland soil and the debris are then written into its tri
   organic        organic mat thickness (m) on the upland soil, its parameters by layer in trialParams.nc (organic_layer.py);
                  organic_set {name: value} replaces its peat values
   ice_rich       the upland soil starts with this fraction of its porosity in water, frozen where the cold state is (soil_ice_rich.py)
+  permafrost     cci or jorgenson: the upland soil starts from the domain's permafrost maps (soil_permafrost.py on
+                 attributes/permafrost/hru_permafrost.csv of acquire_permafrost.py): temperatures from ESA CCI, and ice-saturated
+                 below the active layer where the named map puts permafrost; permafrost_frac its water fraction of porosity (0.9)
   parent   the non-stream case a stream case is built on: every parameter line of its localParamInfo.txt and
            basinParamInfo.txt replaces the stream case's, which keeps only its own stream, wetland and reach lines
 
@@ -626,6 +629,11 @@ def build(name, spec, cases_dir):
                        + [f"--set={k}={v}" for k, v in spec.get("organic_set", {}).items()], check=True)
     if "ice_rich" in spec:
         subprocess.run([sys.executable, os.path.join(HERE, "soil_ice_rich.py"), inputs, "--frac", str(spec["ice_rich"])], check=True)
+    if "permafrost" in spec:
+        table = os.path.join(load_config(os.path.join(HERE, "domains", f"{spec['domain']}.yaml"))["project_dir"],
+                             "attributes", "permafrost", "hru_permafrost.csv")
+        subprocess.run([sys.executable, os.path.join(HERE, "soil_permafrost.py"), inputs, table, "--source", spec["permafrost"],
+                        "--frac", str(spec.get("permafrost_frac", 0.9))], check=True)
     if "delta" in spec:
         wetland_trial_params(inputs, spec["wetland"], spec["delta"])
     for part in spec.get("merge", []):  # a merged part's lake and delta (one part may have them)

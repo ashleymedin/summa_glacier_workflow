@@ -209,6 +209,8 @@ Downloaded by hand to the paths in the domain YAMLs:
 | USGS benchmark-glacier stations, stakes and glacier-wide balances | https://www.sciencebase.gov/catalog/item/6441de03d34ee8d4ade7d2a5 |
 | USGS mass-balance stake positions (`Glacier_Mass_Balance_Sites.zip` of the same release), unzipped to `data/external/Glacier_Mass_Balance_Sites/`, for the stakes of `plot_basin_setup.py --stations` | https://www.sciencebase.gov/catalog/item/6441de03d34ee8d4ade7d2a5 |
 | Gulkana 2024 Site B station (Wilson et al.) | `data/domain_Gulkana/observations/campaigns/wilson_2024` |
+| Permafrost Characteristics of Alaska (Jorgenson et al., 2008), the shapefile unzipped flat into `data/external/Jorgenson2008_permafrost/`, for `acquire_permafrost.py` in Alaska (the site sends no intermediate certificate: verify with Let's Encrypt YR1 from http://yr1.i.lencr.org/ added to the CA bundle) | https://catalog.northslopescience.org/dataset/1725 |
+| UAF Permafrost Laboratory Coldfoot borehole US29 (Romanovsky), yearly `.xls`, in `data/domain_SlateCreek/observations/permafrost_borehole/` | https://permafrost.gi.alaska.edu/site/cf1 |
 
 The forcing, station records and built forcing are git-ignored (about 1 GB). Discharge and water
 temperature come from `acquire_streamflow.py` and `acquire_stream_temperature.py`.

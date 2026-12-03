@@ -1,0 +1,5 @@
+  HRU 1 dom 1: T -1.52 to -1.14 C over 8 layers; permafrost, ice-saturated below 2.48 m (1 of 8 layers)
+  HRU 2 dom 1: unchanged (no ESA CCI cover, no permafrost)
+  HRU 3 dom 1: unchanged (no ESA CCI cover, no permafrost)
+  HRU 4 dom 1: unchanged (no ESA CCI cover, no permafrost)
+runs/gulkana_general_stream/summa_inputs/coldState_cold.nc: upland soil from data/domain_Gulkana_general/attributes/permafrost/hru_permafrost.csv (cci)

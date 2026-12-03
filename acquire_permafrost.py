@@ -5,8 +5,13 @@ Writes <domain>/attributes/permafrost/esacci_permafrost.nc, the cells over the d
   GST, T1m, T2m, T5m, T10m   mean annual ground temperature at the surface and at 1, 2, 5 and 10 m, degC
   ALT                        active layer thickness, m (missing where there is no permafrost)
   PFR                        permafrost fraction of the cell, %
-and prints the multi-year mean of each over every HRU's upland (domain_type 1) cells. Read straight from CEDA by byte
-range (no login, about 2 MB a variable a year); files already written are reused unless --refresh.
+read straight from CEDA by byte range (no login, about 2 MB a variable a year; files already written are reused unless
+--refresh). In Alaska it adds the ground-ice class of the upper 5 m of permafrost, the permafrost extent and the soil texture of
+Jorgenson et al. (2008), data/external/Jorgenson2008_permafrost. Writes the multi-year means over every HRU's upland
+(domain_type 1) cells to <domain>/attributes/permafrost/hru_permafrost.csv, which soil_permafrost.py reads:
+  cover       share of the HRU's upland cells ESA CCI covers (it leaves out some rock and ice)
+  PFR, ALT, n_alt, GST..T10m   over the covered cells; ALT over the years with permafrost, n_alt of them
+  ice, extent, texture          Jorgenson's class over the most of the HRU's upland, ice_<class> each class's share
 
     ./acquire_permafrost.py data/domain_SlateCreek
     ./acquire_permafrost.py data/domain_Gulkana --years 2005 2023
@@ -17,9 +22,12 @@ import glob
 import os
 import time
 
+import geopandas as gpd
 import netCDF4 as nc4
+import pandas as pd
 import numpy as np
 import rasterio
+from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 
@@ -28,6 +36,23 @@ CEDA = "https://dap.ceda.ac.uk/neodc/esacci/permafrost/data/{dir}/L4/area4/pp/v0
 PRODUCTS = {"ground_temperature": ("GTD", ["GST", "T1m", "T2m", "T5m", "T10m"]),
             "active_layer_thickness": ("ALT", ["ALT"]), "permafrost_extent": ("PFR", ["PFR"])}
 UPLAND = 1
+JORGENSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "external", "Jorgenson2008_permafrost",
+                         "Permafrost_AK_2008_AlbAK83.shp")
+ICE_CLASSES = ["High", "Moderate", "Low", "Variable", "Unfrozen", "Glacier"]
+
+
+def jorgenson(hru, tt, tc, b):
+    """Jorgenson et al. (2008) ICECLOWASS, PF_EXTENT and TEXTURE on the domain grid, or None outside Alaska."""
+    g = gpd.read_file(JORGENSON).to_crs(tc).cx[b.left:b.right, b.bottom:b.top]
+    if g.empty:
+        return None
+    out = {}
+    for col in ("ICECLOWASS", "PF_EXTENT", "TEXTURE"):
+        codes = sorted(g[col].dropna().unique())
+        r = rasterize(((geom, i + 1) for geom, i in zip(g.geometry, g[col].map(codes.index))), out_shape=hru.shape,
+                      transform=tt, fill=0, dtype="int16")
+        out[col] = (r, codes)
+    return out
 
 
 def cut(years, box):
@@ -103,16 +128,28 @@ def main():
                       src_nodata=np.nan, dst_nodata=np.nan, resampling=Resampling.nearest)
             acc.append(g)
         on_hru[k] = np.stack(acc)
-    print(f"{name}, {span} mean over each HRU's upland cells (ALT: mean of the years with permafrost, and in how many)")
-    print("  HRU  cells  PFR(%)  ALT(m)  yrs   GST    T1m    T2m    T5m   T10m (degC)")
+    jor = jorgenson(hru, tt, tc, b)
+    rows = []
     for h in sorted(np.unique(hru[(typ == UPLAND) & (hru > 0)])):
         m = (typ == UPLAND) & (hru == h)
         alt = on_hru["ALT"][:, m]
         n_alt = int(np.sum(np.any(np.isfinite(alt), axis=1)))
-        row = [np.nanmean(on_hru[k][0][m]) for k in ("PFR",)] + [np.nanmean(alt) if n_alt else np.nan]
-        row += [np.nanmean(on_hru[k][0][m]) for k in ("GST", "T1m", "T2m", "T5m", "T10m")]
-        print(f"  {h:3d} {m.sum():6d}  {row[0]:6.1f}  {row[1]:6.2f}  {n_alt:3d} " + " ".join(f"{x:6.2f}" for x in row[2:]))
-
+        row = {"hru": int(h), "cells": int(m.sum()), "cover": float(np.mean(np.isfinite(on_hru["T1m"][0][m]))),
+               "PFR": np.nanmean(on_hru["PFR"][0][m]), "ALT": np.nanmean(alt) if n_alt else np.nan, "n_alt": n_alt}
+        row.update({k: np.nanmean(on_hru[k][0][m]) for k in ("GST", "T1m", "T2m", "T5m", "T10m")})
+        if jor:
+            for col, key in (("ICECLOWASS", "ice"), ("PF_EXTENT", "extent"), ("TEXTURE", "texture")):
+                r, codes = jor[col]
+                vals = r[m][r[m] > 0]
+                row[key] = codes[np.bincount(vals).argmax() - 1] if vals.size else ""
+                if col == "ICECLOWASS":
+                    row.update({f"ice_{c}": float(np.mean(r[m] == codes.index(c) + 1)) if c in codes else 0. for c in ICE_CLASSES})
+        rows.append(row)
+    df = pd.DataFrame(rows)
+    df.to_csv(os.path.join(out_dir, "hru_permafrost.csv"), index=False, float_format="%.3f")
+    print(f"{name}, {span} mean over each HRU's upland cells -> {out_dir}/hru_permafrost.csv")
+    with pd.option_context("display.width", 200, "display.max_columns", 30):
+        print(df.round(2).to_string(index=False))
 
 if __name__ == "__main__":
     main()

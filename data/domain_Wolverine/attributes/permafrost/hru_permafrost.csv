@@ -1,0 +1,4 @@
+hru,cells,cover,PFR,ALT,n_alt,GST,T1m,T2m,T5m,T10m,ice,ice_High,ice_Moderate,ice_Low,ice_Variable,ice_Unfrozen,ice_Glacier,extent,texture
+1,1040,0.981,2.878,0.157,7,0.914,0.941,0.961,0.996,1.008,Low,0.000,0.000,0.736,0.000,0.000,0.264,I,Rocky
+2,461,0.187,10.628,0.000,7,0.467,0.494,0.518,0.565,0.599,Low,0.000,0.000,0.538,0.000,0.000,0.462,I,Rocky
+3,301,0.000,,,0,,,,,,Glacier,0.000,0.000,0.166,0.000,0.000,0.834,G,Ice
