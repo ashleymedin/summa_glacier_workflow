@@ -63,3 +63,64 @@ Same parameters, ERA5 → Bettles' wet days (all on the 01ed6791 build):
      could replace the station for the general setup.
 4. **Bettles is 80 km away and 120 m lower.** Check the frequency correction's sensitivity to the station: Prospect Creek ISD
    (701748) has hourly data to 2025.
+
+---
+
+# Update (3 Dec, evening): temperature tried and dropped; wet days are a forcing step; search running
+
+## Air temperature to SNOTEL 958: not adopted
+
+- **Data and code (6722fdb):**
+  - `acquire_station_weather.py snotel 958:AK:SNTL ...` writes AWDB hourly TOBS to `observations/stations/326/LVL2` (WY2005–2026,
+    191k h).
+  - `correct_forcing_to_station.py --temp-station 326` uses one station alone. Each HRU gets the station's temperature plus the
+    forcing's own hourly difference between the HRU and 326 m, so ERA5's inversions are kept.
+  - The station sits below every HRU (lowest 352 m), so the forcing at 326 m is extrapolated.
+- **ERA5 minus Coldfoot:** −1.0 to −1.7 K Mar–May, +0.8 K Aug–Sep, and 3–5 K too cold on winter hours with precipitation.
+  Corrected spring bias stays within ±0.7 K every year. Hourly RMSE barely moves (5.8 → 5.7 K; winter cold-pool swings of 8–9 K).
+  Check script: `slate_stations/temp_check.py`.
+- **Reruns** (same parameters, `slate_c01/rerun_wdt.sh`, labels `wdt`/`pfwdt`): worse everywhere.
+  - maps' start: Q 0.810 → 0.755, SWE 0.610 → 0.512, water RMSE 2.84 → 2.99.
+  - org_ir: Q 0.797 → 0.774.
+  - kfix: Q 0.757 → 0.744.
+  - Melt comes earlier (early-May Qsim 3.6 → 5.0 against 2.1 observed).
+  - SWE at the SNOTEL itself fits worse on the station's own temperature. Either the parameters make up for a cold spring, or
+    TOBS reads warm in spring (unventilated shield over snow; the network's sensor-change bias). Neither is checked.
+- **Summer only** (offsets in Jun–Sep, `slate_pfwd/summer_temp.py`, label `pfwdts`, maps' start with map shade):
+  - Q 0.810 → 0.801, Jul–Sep 0.490 → 0.475, water RMSE 2.37 → 2.42.
+  - June's offset is positive (+0.2 dry, +0.9 wet), which warms the June water that is already too warm.
+- Both forcing copies are deleted (recreatable with the scripts).
+
+## Wet days as a forcing step (961acb7)
+
+- `cases.yaml forcing:` may name any folder under `forcing/SUMMA_input`. Only `station_corrected` gets the corrected-amount
+  handling in `build_cases.py` and in `calibrate.py`'s `tie_open_water`; other folders are treated as raw ERA5.
+- `wet_day_correction.py` copies `remap.csv` (build_cases needs its lapse rate).
+- `wet_days_bettles` is now built from the domain's 9-HRU forcing, not the case's 12, so the stream HRUs are added by
+  build_cases. Monthly totals are identical; everything but `pptrate` matches raw.
+- New case `slate_stream_org_pfwd` (= `slate_stream_org_pf` on `wet_days_bettles`). Its inputs match org_pf apart from
+  `streamShadeFrac`, which org_pf predates.
+- **Reference:** org_ir 113 on its inputs (label `pfwd2`) gives Q 0.810, May–Jun 0.730, Jul–Sep 0.490, SWE 0.610, and water
+  RMSE **2.37** K (the map shade; 2.84 without it).
+- README mentions both scripts.
+
+## Running
+
+- `slate_pfwd/search.sh`: `calibrate.py calibrate slate_stream_org_pfwd --search domain --population 16 --generations 10
+  --ranks 4 --seed 42 --cal-end 2011-12-31 --name mc_pfwd --targets discharge snotel_swe`. These are the same settings as
+  `mc_org_ir` (about 1.5 h then; slower under today's load). Build `summa_layerk` 5f7e1154.
+  - Log: `slate_pfwd/search.log`.
+  - Output: `runs/slate_stream_org_pfwd/mc_pfwd/output/slate_stream_org_pfwd_run0001_calibration.nc`.
+
+## Next
+
+1. When `mc_pfwd` finishes, pick the best Q and a balanced SWE trial. Rerun them with every target:
+   `../2026-12-02/slate_organic/rerun_best.sh slate_stream_org_pfwd mc_pfwd <samples>`. Then score with `org_scores.py`
+   and `slate_rise/rise.py`, and compare with 113 `pfwd2` above. Does the front still trade SWE for discharge as sharply as
+   mc_org_ir's (113: frozenPrecipMultip 1.2, SWE 0.60)?
+2. Temperature: only return to it if the SNOTEL spring warm bias can be ruled out (compare TOBS with Bettles' and Chandalar's
+   aspirated airport sensors on clear spring days), or if the new search's front wants a warmer spring.
+3. Unchanged from above: whether ERA5's summer totals should come down; upland rain for 2010 (SNAP WRF, MSWEP); Prospect Creek
+   for the wet-day sensitivity.
+- Disk: `runs/slate_stream_org_ir/mc_org_ir_rerun/sample_113_{wdt,pfwdt,pfwdts}` and `runs/slate_stream_kfix/mc_kfix_rerun/sample_160_wdt`
+  can go once this is read.
