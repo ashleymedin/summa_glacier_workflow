@@ -1,7 +1,7 @@
 #!/bin/bash
-# org_ir trial 113 on the pfjw outputs plus infiltration diagnostics: as is (pfinf, rootingDepth 2 m), and at 1.0, 0.75, 0.5 and 0.25 m
+# org_ir trial 113 with infiltration diagnostics: rootingDepth 2 m (pfinf), 1.0, 0.75, 0.5 and 0.25 m; those runs were on the old frozen area (before multi-calib e31b393a), which this build no longer has
 cd "$(dirname "$0")/../../../runs"
-export SUMMA_DIR=~/Research/SummaSundials/summa_layerk OMPI_MCA_mpi_yield_when_idle=1
+export SUMMA_DIR=~/Research/SummaSundials/summa OMPI_MCA_mpi_yield_when_idle=1
 caffeinate -ims -w $$ & disown
 S=$PWD/../scratch/2026-12-03/stream_shade
 X="--aligned --targets discharge,stream_temperature,snotel_swe,modis_sca"

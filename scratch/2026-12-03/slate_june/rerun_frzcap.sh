@@ -1,7 +1,7 @@
 #!/bin/bash
 # org_ir trial 113 with the frozen area from ice capping the surface (frozen-cap): rootingDepth 2 m (pffc) and 0.5 m (pffc50); upland field capacity 0.13 (pffcfc), and kAnisotropic x5 (pffcfk)
 cd "$(dirname "$0")/../../../runs"
-export SUMMA_DIR=~/Research/SummaSundials/summa_frzcap_lk  # layer-transmissivity 3722b5eb + d820622c, worktree since removed OMPI_MCA_mpi_yield_when_idle=1
+export SUMMA_DIR=~/Research/SummaSundials/summa OMPI_MCA_mpi_yield_when_idle=1
 caffeinate -ims -w $$ & disown
 S=$PWD/../scratch/2026-12-03/stream_shade
 X="--aligned --targets discharge,stream_temperature,snotel_swe,modis_sca"
