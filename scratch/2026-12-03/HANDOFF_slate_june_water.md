@@ -103,3 +103,39 @@ Search Slate with a tundra root zone (0.3–0.5 m; Arctic tundra roots sit in th
   basins rechecked.
 - An alternative that leaves roots alone is a code option that counts only ice above the frost table, or within a fixed depth,
   for the frozen area. That changes a BE solution (`-` entry).
+
+---
+
+# Update (4 Dec): frozen area from the ice capping the surface, merged into multi-calib
+
+The user: the frozen area was only switched on recently (entry −76, 11bbe07b; it was always 0 before, and develop still has it at
+0), so do what makes sense. Non-stream cases changing is fine, because glacier.tex is going to round 12.
+
+- **SUMMA multi-calib e31b393a (commit d820622c, changelog −104, 7595e74b).**
+  - The frozen area uses only root-zone ice that caps the surface. Each layer's ice counts by how frozen the layers above it are
+    (running min of ice/0.01).
+  - Ice under a thawed layer no longer seals the ground. Columns with no ice, and columns frozen from the top, are unchanged.
+  - Derivatives are carried. Not ported to develop, which has no frozen area.
+- **Not yet in layer-params / layer-transmissivity:** the other session is working there and was asked to merge it.
+
+Trial 113, maps start, same parameters, rootingDepth 2 m (`rerun_frzcap.sh`; the test worktree was layer-transmissivity +
+d820622c, now removed):
+
+| Run | 05b | 06a | 06b | 07a | 09a | Q KGE | May–Jun | Jul–Sep | late-June outlet / inflow (°C) |
+|---|---|---|---|---|---|---|---|---|---|
+| gauge | 10.01 | 4.96 | 3.09 | 2.97 | 2.06 | | | | 7.8 / |
+| before (`pfinf`) | 11.14 | 3.85 | 1.99 | 2.93 | 1.35 | 0.78 | 0.71 | 0.43 | 10.1 / 3.1 |
+| frozen-cap (`pffc`) | 11.10 | 2.90 | 1.18 | 1.43 | 1.85 | 0.71 | 0.67 | −0.25 | 11.5 / 5.3 |
+| frozen-cap, kAnisotropic 75.3, fieldCapacity@upland 0.13 (`pffcfk`) | 10.86 | 3.49 | 2.64 | 2.68 | 1.53 | 0.74 | 0.73 | 0.19 | 10.7 / 5.9 |
+
+- **Spring is kept.** The frozen area stays 0.88–0.97 in early May, while the top is frozen, and the late-May peak stays.
+- **Summer opens.** It falls to 0.02–0.12 by early June and to 0 after.
+- **Trial 113's soil can't use it.** Infiltrated water fills layers below `fieldCapacity`, which can't drain laterally, and
+  evaporates.
+  - Raising `kAnisotropic` five-fold brings late June most of the way back (2.64 against 1.99, gauge 3.09).
+  - Both parameters are in the Slate search already, so round 12 can find this.
+  - Water temperature is the trade-off: the drained water leaves from warm upper layers.
+- **Cost and regression.** Slate physics time didn't go up (38 s against 85 s, under different load). gulkana_wolverine runs
+  through.
+- **rootingDepth stays 2 m.** With frozen-cap, a shallow root zone only cuts the spring frozen area, as `pffc50` showed (late-May
+  peak 4.8).
