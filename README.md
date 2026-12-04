@@ -161,6 +161,8 @@ carried to all the glacier test cases:
   fixed value in their `localParamInfo.txt`, which an existing case does not re-copy from its template;
 - `gulkana_wolverine` is summa multi-calib's `utils/test/test_calibration/gulkana_wolverine`; develop's copy has no stream HRUs
   (`scratch/2026-11-17/develop_testcase/strip_stream.py <multi-calib folder> <develop folder>`);
+- spin `gulkana_wolverine_testcases` up after a rebuild (`runs/spinup.py gulkana_wolverine_testcases --start 2008-10-01`);
+  the built cold state puts each soil layer at the first-year air temperature + 1.5 °C, a frozen 4 m column on cold uplands;
 - `gulkana_wolverine_testcases` goes to summa_test_cases: `attributes.nc`, `coldState.nc`, `trialParams.nc` and
   `localParamInfo.txt` to `test_cases/settings/multiGruTestCases/gulkana_wolverine`, the forcing to
   `test_cases/input_data/gulkana_wolverine`, then `tools/convert_to_float.py gulkana_wolverine` there.
