@@ -84,6 +84,11 @@ adopted.
 - **Frozen-ground paragraph** (glacier.tex 2.3, `sec:frozen-ground`): it says no upland soil holds ice through the summer after
   spin-up, and only Gulkana's debris base stays frozen. That is from round 11's spin-up states (1 Oct 2005; upland ice ≤ 0.15,
   autumn frost). Recheck it on the round-12 `spinup` states and drop the `%Recheck` comment.
+  - The thaw comes from the calibrated upland snow (about ×2.5 at Gulkana), which insulates the ground to +1 to +4 °C.
+  - ESA CCI maps −0.7 to −2 °C there.
+  - At the default parameters, `gulkana_test` spins up with permafrost: ice below 2.5 m, and the top HRU frozen through 4 m at
+    −4.6 °C.
+  - If round 12 (or precipMultip) cuts the upland snow, permafrost can appear, and the paragraph must say so.
 
 ## Test cases (done 4 Dec, separately)
 
