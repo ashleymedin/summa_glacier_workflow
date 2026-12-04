@@ -65,10 +65,14 @@ Apart from the precipMultip line, the four cases' inputs are unchanged since rou
 
 - Compare with round 11 on `evaluation.csv` and pick the paper trials as before. Update tab:calibrationParameters and its `\atlim`
   marks, the results figures and tables, and the end-of-run glacier figures.
-- glacier.tex for precipMultip:
-  - the μ_snow^upland row of tab:calibrationParameters becomes the upland precipitation multiplier;
-  - update the forcing table;
-  - rewrite the two sentences on the upland snowfall multiplier sitting at its bounds (Wolverine 0.21, Gulkana 4.78).
+- glacier.tex for precipMultip: the text is already in (4 Dec); only the values wait for round 12.
+  - $\mu_\text{precip}^\text{upland}$, the upland's rain and snow under one multiplier, is described in the general-setup forcing
+    paragraph, the added-data paragraph and the forcing table.
+  - Its tab:calibrationParameters row has `\tbd` in all four value columns.
+  - The two results sentences say "calibrated to `\tbd`", with the too-wet (Wolverine) and too-dry (Gulkana) direction kept. Comments
+    under them give the pair test's fronts: Wolverine general 0.21–0.41, Wolverine added 2.07–2.22, Gulkana general 2.63–3.59.
+- glacier_forcing_runs.tex has a `\TODO` at the end (sec:streamtemp): comment on the permafrost state in every basin, starting from
+  Gulkana's warm ground.
 - **Ground temperature: commented out in glacier.tex** (end of `sec:param-details`). The user keeps the paragraph as a LaTeX comment:
   a possible point for glacier.tex's discussion if it matters, or for the stream-temperature papers (`coldstream.tex`,
   `glacier_forcing_runs.tex`), where ground and groundwater temperature feed the water.
