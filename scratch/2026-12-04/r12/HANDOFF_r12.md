@@ -81,9 +81,12 @@ adopted.
 
 - Compare with round 11 on `evaluation.csv` and pick the paper trials as before. Update tab:calibrationParameters and its `\atlim`
   marks, the results figures and tables, and the end-of-run glacier figures.
-- **Frozen-ground paragraph** (glacier.tex 2.3, `sec:frozen-ground`): it says no upland soil holds ice through the summer after
-  spin-up, and only Gulkana's debris base stays frozen. That is from round 11's spin-up states (1 Oct 2005; upland ice ≤ 0.15,
-  autumn frost). Recheck it on the round-12 `spinup` states and drop the `%Recheck` comment.
+- **Spin-up result in glacier.tex.** Frozen ground is now its own subsection, 2.4 (`sec:frozen-ground`), with the model only. The
+  spin-up paragraph (`Initial conditions and spin-up`) carries a `%From the round-11 spin-up states` comment:
+  - round 11 (1 Oct 2005): no upland soil kept ice through the summer (≤ 0.15, autumn frost), and Gulkana's debris base held
+    0.19–0.25 at −2 °C;
+  - write the round-12 result there as a sentence: whether any upland keeps permafrost after spin-up, and where the debris
+    stays frozen. Read it from `runs/<case>/spinup/cycle_*.nc` or the evaluation's `*_restart_2005100100_spinup*` states.
   - The thaw comes from the calibrated upland snow (about ×2.5 at Gulkana), which insulates the ground to +1 to +4 °C.
   - ESA CCI maps −0.7 to −2 °C there.
   - At the default parameters, `gulkana_test` spins up with permafrost: ice below 2.5 m, and the top HRU frozen through 4 m at
