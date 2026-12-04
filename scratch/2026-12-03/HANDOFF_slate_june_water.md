@@ -108,14 +108,14 @@ Search Slate with a tundra root zone (0.3–0.5 m; Arctic tundra roots sit in th
 
 # Update (4 Dec): frozen area from the ice capping the surface, merged into multi-calib
 
-The user: the frozen area was only switched on recently (entry −76, 11bbe07b; it was always 0 before, and develop still has it at
-0), so do what makes sense. Non-stream cases changing is fine, because glacier.tex is going to round 12.
+The frozen area was switched on in September (entry −76: 11bbe07b on multi-calib, 6bda206f on develop; before that it was
+always 0). Non-stream cases changing is fine, because glacier.tex is going to round 12.
 
 - **SUMMA multi-calib e31b393a (commit d820622c, changelog −104, 7595e74b).**
   - The frozen area uses only root-zone ice that caps the surface. Each layer's ice counts by how frozen the layers above it are
     (running min of ice/0.01).
   - Ice under a thawed layer no longer seals the ground. Columns with no ice, and columns frozen from the top, are unchanged.
-  - Derivatives are carried. Not ported to develop, which has no frozen area.
+  - Derivatives are carried. Also on develop: 7f3a10b3, merged as 93fb7e3f, changelog −104 (ebaf5063).
 - **In layer-params (5bc7df7f) and layer-transmissivity (aaa19e7f)**, both rebuilt; their source equals multi-calib. Runs on summa_slate or summa_layerk include frozen-cap and runoff-mat.
 
 Trial 113, maps start, same parameters, rootingDepth 2 m (`rerun_frzcap.sh`; the test worktree was layer-transmissivity +
@@ -139,3 +139,23 @@ d820622c, now removed):
   through.
 - **rootingDepth stays 2 m.** With frozen-cap, a shallow root zone only cuts the spring frozen area, as `pffc50` showed (late-May
   peak 4.8).
+
+## Where else it changes things (gulkana_wolverine, 4 Dec)
+
+Old (3dd5bd43) and new (e31b393a) builds; develop old and new give the same numbers.
+
+- **The test's cold start freezes the whole 4 m column** (−1 to −7 °C in October 2008). In a 15-month run that deep ice survives
+  the summer, so the test's uplands, Wolverine's included, behave as permafrost.
+  - Thawed top over root-zone ice for 7–24% of hours, June–October.
+  - Surface runoff falls 150–1200 mm per HRU.
+  - Routed runoff changes by 17 of 1909 mm (Gulkana) and 0.2 of 4905 mm (Wolverine).
+- **From an unfrozen start** (soil +2 °C, no ice; seasonal frost only):
+  - Wolverine uplands: no change. The frozen area differs by more than 0.05 at most 0.3% of the time, and routed runoff is
+    identical.
+  - Gulkana uplands: frost lingers at depth into June–August, so the top is thawed over it 8–14% of the time. Surface runoff falls
+    23–85 mm over 15 months, and routed runoff changes by 3.6 of 2059 mm.
+- **Debris: no change in any run.** The glacier ice under debris is not soil ice and never counted. Debris frozen area is 0.09
+  both ways, and debris surface runoff is 194 vs 192 mm.
+- **Spun-up calibration cases have no permafrost.** On 1 Oct 2005 after spin-up, upland soil ice is 0 in Wolverine, Gulkana and
+  Lemon general (one 0.15 top layer is autumn frost). There the change only acts in spring thaw.
+- **Runtime unchanged:** physics 18.5 s vs 18.8 s.
