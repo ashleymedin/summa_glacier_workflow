@@ -89,3 +89,19 @@ forcing year), not the frozen 4 m column of the built cold state:
 - workflow `tests/gulkana_wolverine_testcases`, `tests/gulkana`, `tests/wolverine`;
 - summa_test_cases `gulkana_wolverine` (558ca0c);
 - summa multi-calib and develop `utils/test/test_calibration/gulkana_wolverine`.
+
+## After round 12: the rest of the rebuild (carried over from `scratch/2026-12-03/HANDOFF_rebuild.md`)
+
+Every SUMMA branch is merged; reach break-up work is still open and goes in when it lands.
+- **Stream cases**, after their parent's round-12 trial is chosen: rebuild `wolverine_stream_delta`, `wolverine_general_stream`,
+  `gulkana_stream`, `gulkana_general_stream` and `lemon_stream_grus`, spin up, rerun the pinned trial and the stream stages.
+  - Add `stream_shade: maps` to them first: only the Slate cases have it in cases.yaml.
+  - Manning n is settled (Jarrett fitted at the gauge, `gauge: usgs:<site>`), as are the `permafrost:` keys.
+- **Slate**: round 12 on summa_r12 (frozen-cap −104, runoff mat −101, reach depth, friction fix all in). glacier_forcing_runs.tex's
+  rise paragraph (sec:streamtemp, "Why the water warms too early") lists the causes and says the combined result waits on this trial;
+  then make the Slate figure (`plot_slate_runs.py`) and state the result there. Ask the user which Slate variants to delete first.
+- **Lemon**: `lemon_general_grus` and `lemon_grus_snow`, rebuild, spin up, search; `reachOutletElev` still open
+  (`HANDOFF_lemon_friction.md` step 3).
+- **build_inputs still doesn't refresh**: a rebuild copies the template only when `summa_inputs` is missing, so 13 cases keep a dead
+  `gwTempWindow` line (SUMMA ignores it). Fix before the stream rebuilds (`rebuild/audit.py`).
+- **Delete** `summa_r11`, `summa_lemon`, `summa_fric_lk`, `summa_rain` once nothing runs from them.

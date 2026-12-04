@@ -25,3 +25,9 @@ the fix, not just the diagnosis.
 Text updated with the diagnosis (rise paragraph, shade paragraph, the "not merged" bullet ~L1121). No figure yet: once `sample_113_pfjw`
 and `sample_113_pfmat0` finish, make one Slate figure (`plot_slate_runs.py`, panels as `slate_wetdays`) with 113 c01/shd/pf/pfshd and the
 fix, then state the fix in the rise paragraph ("Each is being followed up") and point the shade paragraph at the figure.
+
+## 4 Dec
+
+Rise paragraph rewritten as a list: friction counted twice, reach volume growth, frozen ground from the 2 m root zone (all fixed),
+and the short flow left. It no longer waits on `pfjw`/`pfmat0`: the combined result and the Slate figure wait on Slate's round-12
+trial (`scratch/2026-12-04/r12/HANDOFF_r12.md`).

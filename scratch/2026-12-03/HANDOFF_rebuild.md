@@ -1,3 +1,5 @@
+**Superseded by `scratch/2026-12-04/r12/HANDOFF_r12.md` (4 Dec).**
+
 # Rebuild after round 11: one SUMMA build, every case refreshed (3 Dec 2026)
 
 Commit locally, never push, no Co-Authored-By. **Don't change a build or rebuild a case under a running search.** Start once
