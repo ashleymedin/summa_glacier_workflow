@@ -14,9 +14,15 @@ import netCDF4 as nc4
 import numpy as np
 
 
+def dom_type(c):
+    """domType as (hru, dom), from a cold state (scalarv, hru, dom) or a spun-up restart (hru, dom)."""
+    t = np.ma.filled(c["domType"][:], -1)
+    return t[0] if t.ndim == 3 else t
+
+
 def stream_hrus(folder):
     with nc4.Dataset(os.path.join(folder, "summa_inputs", "coldState.nc")) as c:
-        t = np.ma.filled(c["domType"][0], -1)  # (hru, dom)
+        t = dom_type(c)  # (hru, dom)
     return np.any(t == 6, axis=1)
 
 
@@ -28,7 +34,7 @@ WETLAND_VARS = ("wetlandMinDepth", "wetlandMaxArea", "wetlandShape", "wetlandSed
 def wetland_slots(folder):
     """(hru, dom) of the wetland domains."""
     with nc4.Dataset(os.path.join(folder, "summa_inputs", "coldState.nc")) as c:
-        return np.ma.filled(c["domType"][0], -1) == 5
+        return dom_type(c) == 5
 
 
 def copy_without(src, dst, drop, skip_vars=("streamSegId",), wetland=None):
@@ -36,6 +42,7 @@ def copy_without(src, dst, drop, skip_vars=("streamSegId",), wetland=None):
     it marks set to each variable's fill value, as an empty domain slot."""
     keep = np.where(~drop)[0]
     with nc4.Dataset(src) as s, nc4.Dataset(dst + ".tmp", "w", format=s.data_model) as d:
+        empty = tuple(np.argwhere(dom_type(s) == -1)[0]) if wetland is not None else None  # an unused (hru, dom) slot
         d.setncatts({k: s.getncattr(k) for k in s.ncattrs()})
         for name, dim in s.dimensions.items():
             size = len(keep) if name == "hru" else len(dim)
@@ -49,10 +56,12 @@ def copy_without(src, dst, drop, skip_vars=("streamSegId",), wetland=None):
             v.set_auto_maskandscale(False)
             out.set_auto_maskandscale(False)
             data = v[:]
-            if wetland is not None and "dom" in v.dimensions and "hru" in v.dimensions and fill is not None:
+            if wetland is not None and "dom" in v.dimensions and "hru" in v.dimensions:
                 ih, idm = v.dimensions.index("hru"), v.dimensions.index("dom")
                 mask = np.expand_dims(wetland if ih < idm else wetland.T,
                                       [k for k in range(data.ndim) if k not in (ih, idm)])
+                if fill is None:  # a restart: the value the model writes in an unused slot
+                    fill = np.take(np.take(data, [empty[0]], axis=ih), [empty[1]], axis=idm)
                 data = np.where(np.broadcast_to(mask, data.shape), fill, data)
             if "hru" in v.dimensions:
                 data = np.take(data, keep, axis=v.dimensions.index("hru"))
