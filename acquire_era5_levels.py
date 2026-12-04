@@ -140,11 +140,18 @@ def ncar_day(task):
 def ncar_has(y, m):
     """Whether NCAR holds the month through its last day."""
     d = calendar.monthrange(y, m)[1]
-    try:
-        urllib.request.urlopen(NCAR_LEVELS.format(y=y, m=m, d=d, code=NCAR_FIELDS["t"][0]) + ".dds", timeout=120).close()
-        return True
-    except urllib.error.HTTPError:
-        return False
+    for attempt in range(10):  # only a 404 means not there; a busy server is retried
+        try:
+            urllib.request.urlopen(NCAR_LEVELS.format(y=y, m=m, d=d, code=NCAR_FIELDS["t"][0]) + ".dds", timeout=120).close()
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return False
+            err = e
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            err = e
+        time.sleep(60)
+    raise SystemExit(f"NCAR unreachable for {y:04d}-{m:02d}: {err}")
 
 
 def from_ncar(a, levels, area, areas, files, oro):
