@@ -447,15 +447,15 @@ slate_stream_org_pfwd:  # slate_stream_org_pf on Bettles' share of wet days (wet
   dest: runs/slate_stream_org_pfwd
   template: tests/wolverine/summa_inputs
   first_month: 2004-10
-  last_month: 2011-12
+  last_month: 2026-07                           # NCAR's last month; Aug-Sep 2026 are on CDS only
   forcing: wet_days_bettles
   stream: grus
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
   decisions: {deepTherml: bedrockLyrs, hyporhTdyn: bedStore, groundwatr: bbLatflow, thCondSnow: smnv2000}
-  calibrate: [2005-10-01, 2009-09-30]
-  evaluate: [2009-10-01, 2011-12-31]
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, stream_temperature, snotel_swe]
   upland_soil: {class: loam, sand: 0.44}
   permafrost: jorgenson                         # ESA CCI temperatures, ice-saturated below the mapped active layer (0.8-1.0 m)
