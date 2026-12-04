@@ -12,6 +12,7 @@ a rerun starts from it again. Needs summa's serial TOML executable (bin/summa_su
 
     ./spinup.py gulkana_added
     ./spinup.py wolverine_general --years 40
+    ./spinup.py gulkana_wolverine_testcases --start 2008-10-01   # a test case: its cases.yaml dest, its first year cycled
 """
 
 import argparse
@@ -25,7 +26,7 @@ import subprocess
 import netCDF4 as nc4
 import numpy as np
 
-from calibrate import GLACIER, HERE, SUMMA_DIR, config_text, periods
+from calibrate import GLACIER, HERE, SUMMA_DIR, case_spec, config_text, periods
 
 
 def set_update_day(path, julday):
@@ -66,12 +67,19 @@ def main():
                                 epilog=__doc__)
     p.add_argument("case", help="run folder, e.g. gulkana_added")
     p.add_argument("--years", type=int, default=30, help="cycles of the spin-up year")
+    p.add_argument("--start", help="first day of the spin-up year, YYYY-MM-DD; default the year before the calibrate start")
     a = p.parse_args()
     run_dir = os.path.join(HERE, a.case)
+    if not os.path.isdir(run_dir):  # a test case lives at its cases.yaml dest
+        run_dir = os.path.normpath(os.path.join(GLACIER, case_spec(a.case)["dest"]))
     settings = os.path.join(run_dir, "summa_inputs")
     work = os.path.join(run_dir, "spinup")
-    cal0 = datetime.date.fromisoformat(periods(a.case)[0])
-    start = cal0.replace(year=cal0.year - 1)
+    if a.start:
+        start = datetime.date.fromisoformat(a.start)
+        cal0 = start.replace(year=start.year + 1)
+    else:
+        cal0 = datetime.date.fromisoformat(periods(a.case)[0])
+        start = cal0.replace(year=cal0.year - 1)
     end = cal0 - datetime.timedelta(days=1)
     config = config_text(a.case, run_dir, settings, work, str(start), str(end), str(start), str(end), "dds", 1, 1, temperature=False)
     config = config[:config.index("\n[calibration]")]
