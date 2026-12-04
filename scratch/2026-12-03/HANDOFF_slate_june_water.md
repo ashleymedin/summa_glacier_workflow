@@ -144,18 +144,22 @@ d820622c, now removed):
 
 Old (3dd5bd43) and new (e31b393a) builds; develop old and new give the same numbers.
 
-- **The test's cold start freezes the whole 4 m column** (−1 to −7 °C in October 2008). In a 15-month run that deep ice survives
-  the summer, so the test's uplands, Wolverine's included, behave as permafrost.
-  - Thawed top over root-zone ice for 7–24% of hours, June–October.
-  - Surface runoff falls 150–1200 mm per HRU.
-  - Routed runoff changes by 17 of 1909 mm (Gulkana) and 0.2 of 4905 mm (Wolverine).
-- **From an unfrozen start** (soil +2 °C, no ice; seasonal frost only):
-  - Wolverine uplands: no change. The frozen area differs by more than 0.05 at most 0.3% of the time, and routed runoff is
-    identical.
-  - Gulkana uplands: frost lingers at depth into June–August, so the top is thawed over it 8–14% of the time. Surface runoff falls
-    23–85 mm over 15 months, and routed runoff changes by 3.6 of 2059 mm.
-- **Debris: no change in any run.** The glacier ice under debris is not soil ice and never counted. Debris frozen area is 0.09
-  both ways, and debris surface runoff is 194 vs 192 mm.
-- **Spun-up calibration cases have no permafrost.** On 1 Oct 2005 after spin-up, upland soil ice is 0 in Wolverine, Gulkana and
-  Lemon general (one 0.15 top layer is autumn frost). There the change only acts in spring thaw.
-- **Runtime unchanged:** physics 18.5 s vs 18.8 s.
+- **The test case started too cold.** `glacier_cold_state.py` puts every soil layer at the first-year air temperature + 1.5 °C
+  (liquid 0.2, no ice): a frozen 4 m column on five of the six uplands (−0.9 to −5.9 °C).
+  - The calibration cases never see this: `spinup.py` replaces their cold state.
+  - The test case was never spun up, so its deep ice survived the summer.
+  - Now spun up over 30 cycles of WY2009 (workflow 2792d6a, `spinup.py --start`; summa_test_cases 558ca0c; README step 98f4803).
+    Wolverine soil comes out +1 to +5 °C with no ice. Gulkana 1330 and 1700 m are unfrozen below the autumn frost; 2046 m keeps
+    permafrost below ~1 m.
+- **From the spun-up state:**
+  - Wolverine: no change at all; surface and routed runoff are identical.
+  - Gulkana 1330 and 1700 m (seasonal frost): the top is thawed over lingering frost 8–14% of the time in June–August. Surface
+    runoff falls 44 mm on each over 15 months.
+  - Gulkana 2046 m (permafrost): the frozen area goes from 0.98 to 0.82, and about 210 mm moves from surface runoff into
+    infiltration.
+  - Debris: surface runoff 333 → 329 mm. The glacier ice under debris is not soil ice and never counted.
+  - Routed runoff: Gulkana −0.4% (5.5 of 1483 mm), Wolverine unchanged. Runtime unchanged.
+- **Spun-up calibration cases have no upland permafrost** (1 Oct 2005, Wolverine, Gulkana and Lemon general), so there it acts in
+  spring thaw only.
+- **Still starting frozen, not spun up:** `gulkana_test` (all three uplands, −2.9 to −6.7 °C) and multi-calib's `gulkana_wolverine`
+  (Gulkana HRUs 2, 3; develop's copy too). `wolverine_test` starts above freezing.
