@@ -12,7 +12,7 @@ a rerun starts from it again. Needs summa's serial TOML executable (bin/summa_su
 
     ./spinup.py gulkana_added
     ./spinup.py wolverine_general --years 40
-    ./spinup.py gulkana_wolverine_testcases --start 2008-10-01   # a test case: its cases.yaml dest, its first year cycled
+    ./spinup.py gulkana_wolverine_testcases   # a test case (no calibrate dates): its cases.yaml dest, its first forcing year cycled
 """
 
 import argparse
@@ -67,7 +67,8 @@ def main():
                                 epilog=__doc__)
     p.add_argument("case", help="run folder, e.g. gulkana_added")
     p.add_argument("--years", type=int, default=30, help="cycles of the spin-up year")
-    p.add_argument("--start", help="first day of the spin-up year, YYYY-MM-DD; default the year before the calibrate start")
+    p.add_argument("--start", help="first day of the spin-up year, YYYY-MM-DD; default the year before the calibrate start, "
+                                   "or the first forcing month of a case without one")
     a = p.parse_args()
     run_dir = os.path.join(HERE, a.case)
     if not os.path.isdir(run_dir):  # a test case lives at its cases.yaml dest
@@ -76,6 +77,9 @@ def main():
     work = os.path.join(run_dir, "spinup")
     if a.start:
         start = datetime.date.fromisoformat(a.start)
+        cal0 = start.replace(year=start.year + 1)
+    elif "calibrate" not in case_spec(a.case):
+        start = datetime.date.fromisoformat(f"{case_spec(a.case)['first_month']}-01")
         cal0 = start.replace(year=start.year + 1)
     else:
         cal0 = datetime.date.fromisoformat(periods(a.case)[0])
