@@ -1,6 +1,6 @@
 #!/bin/bash
 # Slate forcing to 2026-07 once the NCAR gap months are in (slate_gaps): remap, Bettles' wet days, then slate_stream_org_pfwd rebuilt on it
-# (cases.yaml last_month 2026-07). Its topology.nc is kept: the rebuild would add the fitted man_n, a separate change. Touches ready when done.
+# (cases.yaml last_month 2026-07), with each reach's Manning n fitted at the gauge (man_n in topology.nc). Touches ready when done.
 cd "$(dirname "$0")/../../.."; export PATH=/Users/amedin/miniconda3/envs/glacier/bin:$PATH; S=scratch/2026-12-04/slate_extend; F=data/domain_SlateCreek/forcing
 rm -f $S/ready
 until grep -q '^done' scratch/2026-12-04/slate_gaps/run.log 2>/dev/null; do sleep 300; done
@@ -18,7 +18,6 @@ step wet_days python wet_day_correction.py $F/SUMMA_input data/domain_SlateCreek
 n=$(ls $F/SUMMA_input/wet_days_bettles/*.nc | wc -l); [ $n -ge 262 ] || { echo "wet_days_bettles has $n months"; exit 1; }
 B=runs/slate_stream_org_pfwd; mkdir -p $S/before; cp -R $B/summa_inputs $B/topology.nc $S/before/
 step build python build_cases.py cases.yaml slate_stream_org_pfwd
-cp $S/before/topology.nc $B/topology.nc
 step diff bash -c "diff -rq $S/before/summa_inputs $B/summa_inputs | grep -v -E 'forcingFileList' ; true"
 echo "forcing files: $(wc -l < $B/summa_inputs/forcingFileList.txt)"
 touch $S/ready; echo "ready $(date)"

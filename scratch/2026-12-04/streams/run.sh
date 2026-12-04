@@ -1,14 +1,16 @@
 #!/bin/bash
 # Stream searches pinned to the round 12 paper trials: wolverine_stream_delta (WY2006-22, evaluated to Sep 2026) and gulkana_stream
 # (WY2006 only, the year of its temperature record, Feb-Aug 2006; no evaluation), 12 x 8, 3 ranks, on summa_r12. Waits for round 12
-# (pid $1), then for picks.txt here, two lines "<parent> <calibration>:<trial>", e.g. "wolverine_added_10b calibration_r12_s43:420",
-# then for Lemon's second seed to start and fewer than 2 searches to run. The cases are rebuilt (parents' precipMultip) and spun up.
+# (pid $1); pick.py writes picks.txt, each parent's balanced trial of the merged two-seed front ("<parent> <calibration>:<trial>"; an
+# existing picks.txt is kept); then waits for Lemon's second seed to start and fewer than 2 searches to run. The cases are rebuilt
+# (parents' precipMultip) and spun up.
 cd "$(dirname "$0")/../../.."; export PATH=/Users/amedin/miniconda3/envs/glacier/bin:$PATH SUMMA_DIR=$HOME/Research/SummaSundials/summa_r12 OMPI_MCA_mpi_yield_when_idle=1
 S=$PWD/scratch/2026-12-04/streams; L=$PWD/runs/logs/2026-12-04streams; mkdir -p $L
 step() { n=$1; shift; echo "$(date '+%m-%d %H:%M') $n"; "$@" < /dev/null > $L/$n.log 2>&1 || { echo "$n failed"; return 1; }; }
 [ -n "$1" ] && while kill -0 $1 2>/dev/null; do sleep 120; done
-echo "round 12 finished $(date); waiting for $S/picks.txt"
-until [ -e $S/picks.txt ]; do sleep 300; done
+echo "round 12 finished $(date)"
+[ -e $S/picks.txt ] || python $S/pick.py || { echo "pick failed"; exit 1; }
+cat $S/picks.txt
 pick() { awk -v p=$1 '$1 == p {print $2}' $S/picks.txt; }
 W=$(pick wolverine_added_10b); G=$(pick gulkana_added_10b)
 [ -n "$W" ] && [ -n "$G" ] || { echo "picks.txt lacks a parent"; exit 1; }
