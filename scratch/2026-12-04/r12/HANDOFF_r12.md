@@ -69,18 +69,14 @@ Apart from the precipMultip line, the four cases' inputs are unchanged since rou
   - the μ_snow^upland row of tab:calibrationParameters becomes the upland precipitation multiplier;
   - update the forcing table;
   - rewrite the two sentences on the upland snowfall multiplier sitting at its bounds (Wolverine 0.21, Gulkana 4.78).
-- **Ground temperature in glacier.tex** (end of `sec:param-details`, before the table). Every spin-up runs at the default
-  parameters (`spinup.py`, and the driver's year before each trial), so the calibrated parameters act only from WY2006. The
-  paragraph, from round 11, says:
-  - the spin-up leaves no upland soil frozen through the summer (the 1 Oct 2005 states, at the defaults), and the only lasting
-    soil ice is at Gulkana's debris base;
-  - in the calibrated runs, Gulkana's upland snow (about ×2.5) keeps HRU 1's ground surface at +1 to +4 °C, against ESA CCI's
-    −1.5 °C and permafrost under 84% of the HRU.
-
-  Recheck on round 12: the spin-up states (`*_restart_2005100100_spinup*` in the evaluation folders), and HRU 1's ground
-  temperature and snow in a rerun of the chosen Gulkana trials. precipMultip changes the upland snow, so the ground may cool.
-  Then drop the `%Spin-up states` comment, and add a citation for the ESA CCI Permafrost v5 dataset itself (only `obu2019`, its
-  method, is in references.bib).
+- **Ground temperature: commented out in glacier.tex** (end of `sec:param-details`). The user keeps the paragraph as a LaTeX comment:
+  a possible point for glacier.tex's discussion if it matters, or for the stream-temperature papers (`coldstream.tex`,
+  `glacier_forcing_runs.tex`), where ground and groundwater temperature feed the water.
+  - What it says (round 11): every spin-up runs at the default parameters and leaves no upland soil frozen through the summer
+    (1 Oct 2005 states; only Gulkana's debris base keeps ice). In the calibrated runs, Gulkana's upland snow (about ×2.5) keeps
+    HRU 1's ground surface at +1 to +4 °C, against ESA CCI Permafrost v5's −1.5 °C and permafrost under 84% of the HRU.
+  - If it is used: recheck on round 12 (precipMultip changes the upland snow) and cite the ESA CCI dataset itself (only `obu2019`,
+    its method, is in references.bib).
 
 ## Test cases (done 4 Dec, separately)
 
