@@ -1,5 +1,5 @@
 #!/bin/bash
-# Slate 113 as cons without the reach-ice change: the same layer-transmissivity commit (2b4903c5)
+# Slate 113 as consr without the reach-ice change: layer-transmissivity 3722b5eb with multi-calib 897353c8 merged
 cd "$(dirname "$0")/../../../runs"
 export SUMMA_DIR=~/Research/SummaSundials/summa_reachice_base OMPI_MCA_mpi_yield_when_idle=1
 caffeinate -ims -w $$ & disown

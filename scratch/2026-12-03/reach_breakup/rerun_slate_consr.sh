@@ -1,5 +1,5 @@
 #!/bin/bash
-# Slate 113 as brk, on layer-transmissivity with the reach ice held apart from the routed flow (reach-ice), and the stream runoff
+# Slate 113 as brk on layer-transmissivity 3722b5eb with reach-ice merged (reach ice held apart from the routed flow), and the stream runoff
 cd "$(dirname "$0")/../../../runs"
 export SUMMA_DIR=~/Research/SummaSundials/summa_reachice_lk OMPI_MCA_mpi_yield_when_idle=1
 caffeinate -ims -w $$ & disown
