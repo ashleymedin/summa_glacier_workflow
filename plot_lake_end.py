@@ -37,7 +37,7 @@ import plot_glacier_end as pge
 from compare_glacier_change import THICK4AREA
 from domain_config import load_config
 from glacier_cold_state import grid_transforms
-from plot_basin_setup import NAVY, BROWN, DEBRIS_EDGE, HRU_LW, OUTLINE_LW, PURPLE, RED, legend_below, soft
+from plot_basin_setup import chaikin, NAVY, BROWN, DEBRIS_EDGE, HRU_LW, OUTLINE_LW, PURPLE, RED, legend_below, soft
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAKE, LAKE_EDGE = "#a8d8f8", "#0e7c8c"  # a light model lake under the navy reach, the observed one a dark outline
@@ -240,7 +240,7 @@ def draw_reach(ax, config, crs, span=None, lw=2.2, zorder=7.4):
     if not os.path.exists(nhd):
         return
     line = reach_line(config, crs, span) if span else gpd.read_file(nhd, layer="reach").to_crs(crs).geometry.iloc[0]
-    ax.plot(*line.xy, color=NAVY, lw=lw, ls=(0, (2.2, 0.9)), zorder=zorder)
+    ax.plot(*chaikin(line).xy, color=NAVY, lw=lw, ls=(0, (2.2, 0.9)), zorder=zorder)  # the bed path's 50 m staircase smoothed, as drawn only
     near = line.buffer(1.0)
     for part in gpd.read_file(nhd, layer="reach_mapped").to_crs(crs).geometry:
         on = part.intersection(near) if span else part

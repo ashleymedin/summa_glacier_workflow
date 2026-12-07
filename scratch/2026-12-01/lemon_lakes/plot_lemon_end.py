@@ -33,7 +33,7 @@ from add_stream_grus import gru_path  # noqa: E402
 from compare_glacier_change import THICK4AREA  # noqa: E402
 from domain_config import load_config  # noqa: E402
 from glacier_cold_state import grid_transforms  # noqa: E402
-from plot_basin_setup import NAVY, HRU_LW, legend_below, soft  # noqa: E402
+from plot_basin_setup import NAVY, HRU_LW, chaikin, legend_below, r_label, soft  # noqa: E402
 from plot_lake_end import LAKE, LAKE_EDGE  # noqa: E402  Figure lake_end's colours
 
 OBSERVED = "data/domain_LemonCreek_grus/observations/lake_area/lemon_lakes_2026-09-12.tif"  # lake_mask.py, Sentinel-2 12 Sep 2026
@@ -52,7 +52,7 @@ def end_surface(run):
         return np.asarray(d["surface_elev"][-1], float)
 
 
-def stream_overlay(axes, c, run, case):
+def stream_overlay(axes, c, run, case, labels=True):
     """The reaches and lakes of the stream rerun on each of axes (the panel and its inset); returns lines describing them and
     each bed lake's (GRU name, (x0, y0, x1, y1))."""
     tf, crs = grid_transforms(c["project_dir"], c["domain"], c["utm_epsg"])
@@ -72,16 +72,18 @@ def stream_overlay(axes, c, run, case):
         line = gru_path(c, k)
         line = linemerge(line) if line.geom_type == "MultiLineString" else line
         from add_stream_grus import reach_parts
-        drawn, on, off = reach_parts(c, k)  # the reach as Figure lemonsetup draws it, its NHD parts solid
+        drawn, on, _ = reach_parts(c, k)  # the reach's NHD stretches, as Figure lemonsetup draws them solid
         drawn = linemerge(drawn) if drawn.geom_type == "MultiLineString" else drawn
-        if frac < 1 and drawn.geom_type == "LineString":  # open up from the outlet at the line's end; frac is of the path up the bed
-            keep = substring(drawn, max(drawn.length - frac * line.length, 0.0), drawn.length).buffer(1.0)
-            on, off = on.intersection(keep), off.intersection(keep)
-        for geom, ls in ((on, "-"), (off, (0, (2.2, 0.9)))):  # dashed off NHD, as lake_end
+        mid = drawn.interpolate(0.35, normalized=True) if drawn.geom_type == "LineString" else drawn.representative_point()
+        if labels:
+            r_label(axes[0], mid.x, mid.y, k)  # where Figure lemonsetup labels it
+        open_ = line if frac >= 1 else substring(line, line.length * (1 - frac), line.length)  # up the bed path as the ice leaves
+        mapped = on.buffer(2.0)
+        for geom, ls in ((open_.intersection(mapped), "-"), (open_.difference(mapped), (0, (2.2, 0.9)))):  # dashed off NHD, as lake_end
             for part in getattr(geom, "geoms", [geom]):
                 if part.geom_type == "LineString" and part.length > 0:
                     for ax in axes:
-                        ax.plot(*part.xy, color=NAVY, lw=2.2, ls=ls, zorder=7.4)
+                        ax.plot(*chaikin(part).xy, color=NAVY, lw=2.2, ls=ls, zorder=7.4)
         notes.append(f"R{k} {frac * line.length:.0f} of {line.length:.0f} m open")
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
     wets = spec["wetland"] if isinstance(spec["wetland"], list) else [spec["wetland"]]
@@ -164,7 +166,7 @@ def main():
             ins = inset(axes[1], box, pos)
             lims = ins.get_xlim(), ins.get_ylim()  # the glaciers again, then the reaches and lakes
             pge.panel(ins, cfg("lemon_creek_grus"), cfg("lemon_creek_grus"), os.path.join(HERE, added.split(":")[0]), added.split(":")[1], a, "")
-            notes, _ = stream_overlay([ins], dict(c), os.path.join(HERE, stream), "lemon_stream_grus")
+            notes, _ = stream_overlay([ins], dict(c), os.path.join(HERE, stream), "lemon_stream_grus", labels=False)
             ins.set_xlim(*lims[0]); ins.set_ylim(*lims[1]); ins.set_title(""); ins.set_xlabel(""); ins.set_ylabel("")
             for t_ in list(ins.texts) + list(ins.patches):  # panel()'s letter, scale bar and north arrow belong to the panel
                 t_.remove()

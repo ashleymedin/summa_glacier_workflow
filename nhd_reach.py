@@ -132,7 +132,7 @@ def model_reach_length(c):
     name = c["domain"].lower()
     plain = lambda d: d.replace("_general", "").replace("_", "")
     parts = [p for v in cases.values() for p in [v] + v.get("merge", [])]
-    found = [p["stream"]["length"] for p in parts if isinstance(p.get("stream"), dict) and plain(p.get("domain", "")) == name]
+    found = [p["stream"]["length"] for p in parts if isinstance(p.get("stream"), dict) and "length" in p["stream"] and plain(p.get("domain", "")) == name]
     return max(found) if found else None
 
 

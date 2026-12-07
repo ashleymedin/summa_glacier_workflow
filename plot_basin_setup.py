@@ -212,10 +212,15 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
         for edge in grus.geometry.map(chaikin).boundary:
             for part in getattr(edge, "geoms", [edge]):
                 ax.plot(*part.xy, color=GRU_EDGE, lw=1.4, ls=GRU_LS, zorder=7)
-        for g in grus.itertuples():
-            pt = g.geometry.representative_point()
-            west = Point(pt.x - 600, pt.y)  # off the glacier's name where the GRU has room
-            pt = west if a.glaciers and g.geometry.contains(west) else pt
+        lines = []
+        if a.reaches and c.get("grus"):
+            from add_stream_grus import reach_parts
+            lines = [reach_parts(c, k)[0] for k in range(1, len(c["grus"]) + 1)]
+        from scipy.ndimage import binary_dilation
+        clear = ~binary_dilation(glc | ext, iterations=max(1, int(200 / abs(tr.a))))  # 200 m from the ice and its room
+        off_ice = lambda pt: clear[min(max(int((pt.y - tr.f) / tr.e), 0), shape[0] - 1), min(max(int((pt.x - tr.c) / tr.a), 0), shape[1] - 1)]
+        for g in grus.itertuples():  # off the ice, its edge and the reaches where the GRU has room
+            pt = gru_label_point(g.geometry, lines, ok=off_ice)
             ax.annotate(f"G{g.GRU_ID}", (pt.x, pt.y), fontsize=9, weight="bold", ha="center", zorder=19,
                         bbox=dict(boxstyle="round,pad=0.2", fc="white", alpha=0.8, lw=0))
     lat, lon = (float(v) for v in c["pour_point"].split("/"))
@@ -279,10 +284,9 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
             for geom, kw in ((on, dict(lw=2.8)), (off, dict(lw=2.8, ls=(0, (2.2, 0.9))))):
                 for part in getattr(geom, "geoms", [geom]):
                     if part.length > 0:
-                        ax.plot(*part.xy, color=NAVY, zorder=15, **kw)
+                        ax.plot(*chaikin(part).xy, color=NAVY, zorder=15, **kw)
             mid = line.interpolate(0.35, normalized=True)
-            ax.plot(mid.x, mid.y, marker="o", ms=13, mfc="white", mec=NAVY, mew=1.4, ls="none", zorder=17)
-            ax.annotate(f"R{k}", (mid.x, mid.y), ha="center", va="center", fontsize=7, zorder=18)
+            r_label(ax, mid.x, mid.y, k)
     if a.network and c.get("stream_network"):
         import json
         net = json.load(open(os.path.join(HERE, c["stream_network"])))
@@ -352,6 +356,29 @@ def draw_start_lakes(ax, c, case):
         if w.get("area", 0) > 0 and w.get("basin") != "bed":
             g = min(outlines, key=lambda o: abs(o.area - w["area"]))
             gpd.GeoSeries([g]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=9)
+
+
+def r_label(ax, x, y, k):
+    """Reach k's label: a see-through ring, so what is under it shows."""
+    ax.plot(x, y, marker="o", ms=13, mfc=(1, 1, 1, 0.35), mec=NAVY, mew=1.2, ls="none", zorder=17)
+    ax.annotate(f"R{k}", (x, y), ha="center", va="center", fontsize=7, weight="bold", color=NAVY, zorder=18, path_effects=HALO)
+
+
+def gru_label_point(gru, avoid, step=50.0, ok=lambda pt: True):
+    """The point of a GRU farthest from its edge and from the lines in avoid (its reaches), among those ok allows if any."""
+    from shapely.geometry import Point
+    from shapely.ops import unary_union
+    x0, y0, x1, y1 = gru.bounds
+    edge = unary_union([gru.boundary] + [a for a in avoid if a is not None and not a.is_empty])
+    best, far = {}, {}
+    for x in np.arange(x0, x1, step):
+        for y in np.arange(y0, y1, step):
+            pt = Point(x, y)
+            if gru.contains(pt):
+                d, k = edge.distance(pt), bool(ok(pt))
+                if d > far.get(k, -1.0):
+                    best[k], far[k] = pt, d
+    return best.get(True, best.get(False, gru.representative_point()))
 
 
 def start_fan_box(config, case, run):

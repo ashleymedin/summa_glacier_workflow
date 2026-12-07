@@ -2,7 +2,7 @@
 """Satellite images of each glacier's terminus and gauge, with the stream reach from the NHD and the model's:
 plot_proglacial.py <out.pdf> [domain ...] (default wolverine gulkana; also lemon_creek, on Sentinel-2 with a closer panel)
 
-Esri World Imagery (WorldView-2: Wolverine 29 Sep 2025, Gulkana 22 Jul 2024), fetched in Alaska Albers (EPSG:3338; Lemon Creek in UTM) so the axes are in
+Esri World Imagery (WorldView-2: Wolverine 29 Sep 2025, Gulkana 22 Jul 2024), fetched in each site's UTM zone, north up, so the axes are in
 metres; Wolverine in (a), Gulkana in (b). Drawn over them, in each panel, the ice front found from the ArcticDEM strips (nhd_reach.py), the NHD stream from it to the gauge (dark blue,
 dashed where NHD does not map it), with the model's stream length (cases.yaml) in the legend, or a split domain's reach of each GRU.
 Gauges from the USGS monitoring-location service.
@@ -27,13 +27,13 @@ from nhd_reach import model_reach_length
 NAVY = "#08306b"  # as plot_basin_setup.py
 LIGHT = [patheffects.withStroke(linewidth=4.0, foreground="white", alpha=0.5)]  # the line stays visible on dark water
 HERE = os.path.dirname(os.path.abspath(__file__))
-EPSG = {"lemon_creek": 32608}  # a site drawn in its UTM zone, north up: Alaska Albers (3338), the default, is turned 15 degrees at Juneau
+EPSG = {"lemon_creek": 32608, "wolverine": 32606, "gulkana": 32606}  # each site in its UTM zone, north up (Alaska Albers, 3338, the default, is turned)
 URL = ("https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?"
        "bbox={},{},{},{}&bboxSR={}&imageSR={}&size={},{}&format=png&f=image")
 # domain, title, gauge (lon, lat), terminus (lon, lat), panel centre (lon, lat), half width (m), features (label, lon, lat)
-SITES = [("wolverine", "Wolverine Glacier and USGS 15236900", (-148.896667, 60.370556), (-148.9170, 60.3805), (-148.9065, 60.3755), 1100,
+SITES = [("wolverine", "Wolverine Glacier and USGS 15236900", (-148.896667, 60.370556), (-148.9170, 60.3805), (-148.9100, 60.3763), 960,
           [("proglacial lake\n0.021 km$^2$", -148.9113, 60.3745), ("delta", -148.9160, 60.3772), ("bedrock gorge", -148.9200, 60.3792)]),
-         ("gulkana", "Gulkana Glacier and USGS 15478040", (-145.468056, 63.240278), (-145.4260, 63.2586), (-145.4470, 63.2500), 2100,
+         ("gulkana", "Gulkana Glacier and USGS 15478040", (-145.468056, 63.240278), (-145.4260, 63.2586), (-145.4470, 63.2494), 1300,
           [("moraine and\nbraided outwash", -145.4420, 63.2470), ("Phelan Creek", -145.4640, 63.2440)])]
 SITES.append(("lemon_creek", "Lemon Creek Glacier and USGS 15052000", (-134.4226873, 58.3915312), (-134.369, 58.4045), (-134.3935, 58.3955), 2550,
               [("Lake Thomas", -134.3850, 58.4090), ("lower lake", -134.3880, 58.4050), ("upper lake", -134.3815, 58.4135),
@@ -135,7 +135,8 @@ def main():
             fx, fy = km(lon, lat)
             ax.annotate(lab, (fx, fy), color="white", fontsize=9, ha="center", va="center",
                         bbox=dict(boxstyle="round,pad=0.2", fc="black", alpha=0.35, lw=0))
-        x0, y0 = ext[0] + (0.05 if centre2 else 0.72) * (ext[1] - ext[0]), ext[2] + 0.06 * (ext[3] - ext[2])
+        gx_frac = (gx - ext[0]) / (ext[1] - ext[0])
+        x0, y0 = ext[0] + (0.05 if centre2 or gx_frac > 0.5 else 0.72) * (ext[1] - ext[0]), ext[2] + 0.06 * (ext[3] - ext[2])  # the corner away from the gauge
         ax.plot([x0, x0 + 0.5], [y0, y0], color="white", lw=3)
         ax.text(x0 + 0.25, y0 + 0.03 * (ext[3] - ext[2]), "500 m", color="white", ha="center", fontsize=9)
         ax.text(0.02, 0.98, f"({letter})", transform=ax.transAxes, ha="left", va="top", fontsize=13, fontweight="bold",

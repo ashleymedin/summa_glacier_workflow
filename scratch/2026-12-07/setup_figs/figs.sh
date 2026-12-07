@@ -19,4 +19,6 @@ $PY plot_lake_end.py $O/lake_end.pdf \
   --observed-lake wolverine:data/domain_Wolverine/observations/lake_area/wolverine_lake_2026-09-22.tif
 $PY scratch/2026-12-01/lemon_lakes/plot_lemon_end.py $O/lemon_end.pdf runs/lemon_general_grus/calibration_r11_s43_rerun/sample_333_aligned:333 \
   runs/lemon_grus_snow/calibration_pm_s43_rerun/sample_342_aligned:342 $L
+$PY plot_proglacial.py $O/proglacial.pdf
+$PY plot_proglacial.py $O/lemon_proglacial.pdf lemon_creek
 for f in $O/*.pdf; do sips -s format png -Z 1600 $f --out ${f%.pdf}.png > /dev/null; done
