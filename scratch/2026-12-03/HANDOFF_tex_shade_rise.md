@@ -31,3 +31,8 @@ fix, then state the fix in the rise paragraph ("Each is being followed up") and 
 Rise paragraph rewritten as a list: friction counted twice, reach volume growth, frozen ground from the 2 m root zone (all fixed),
 and the short flow left. It no longer waits on `pfjw`/`pfmat0`: the combined result and the Slate figure wait on Slate's round-12
 trial (`scratch/2026-12-04/r12/HANDOFF_r12.md`).
+
+## 8 Dec
+
+Done. Rounds 12 and 13 and `fig:slate_best` were already in; the rise paragraph now states the combined round-13 result (trial 131:
+May within 0.2 K, June +1.2, July +1.6, water 1.61 / 1.18 K) and the shade paragraph points at the figure.
