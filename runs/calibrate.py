@@ -241,6 +241,23 @@ def has_obs(path, var, start, end):
     return bool(np.any((day >= start) & (day <= end) & np.isfinite(v)))
 
 
+SHOULDER, LOW_FLOW = (4, 5, 10, 11), (10, 11)  # months of the temp_shoulder and flow_low targets
+
+
+def months_only(obs, name, var, months):
+    """The observation file obs/name with var kept only in months (missing elsewhere), written beside it once; its name."""
+    out = name.replace(".nc", "_m" + "-".join(str(m) for m in months) + ".nc")
+    if not os.path.exists(os.path.join(obs, out)):
+        shutil.copy(os.path.join(obs, name), os.path.join(obs, out))  # a copy, so every attribute stays
+        with nc4.Dataset(os.path.join(obs, out), "a") as d:
+            t = nc4.num2date(d["time"][:], d["time"].units, only_use_cftime_datetimes=False, only_use_python_datetimes=True)
+            keep = np.isin([x.month for x in t], months)
+            v = np.ma.filled(d[var][:].astype(float), np.nan)
+            v[~keep] = np.nan
+            d[var][:] = v
+    return out
+
+
 def config_text(case, run_dir, settings, work, start, end, score_start, score_end, algorithm, n_samples,
                 population, temperature, search=SEARCHES["paper1"], pinned=None, targets=None, seed=42, geodetic_base=None):
     """The calibration driver's TOML for one search or one pinned trial; every pinned value is held by equal
@@ -272,7 +289,7 @@ end_time   = "{end} 23:00"
 time_zone  = "utcTime"
 
 use_mizuroute    = {"true" if routed else "false"}
-stream_temp      = {"true" if temperature and routed and "temp" in c and "stream_temperature" in targets else "false"}
+stream_temp      = {"true" if temperature and routed and "temp" in c and {"stream_temperature", "temp_shoulder"} & set(targets) else "false"}
 write_timeseries = false
 
 work_path = "{work}/output"
@@ -394,6 +411,34 @@ obs_path  = "{obs}"
 obs_file  = "{c["temp"]}"
 vname_obs = "t_obs"
 metric    = "rmse"
+''')
+    if (temperature and routed and "temp" in c and "temp_shoulder" in targets
+            and has_obs(os.path.join(obs, c["temp"]), "t_obs", score_start, score_end)):  # the water temperature of the shoulder months alone
+        lines.append(f'''
+
+[[calibration.target]]
+
+name      = "temp_shoulder"
+variable  = "T_reach"
+spatial_unit = "reach"
+spatial_id   = {reach}
+obs_path  = "{obs}"
+obs_file  = "{months_only(obs, c["temp"], "t_obs", SHOULDER)}"
+vname_obs = "t_obs"
+metric    = "rmse"
+''')
+    if "flow_low" in targets:  # the autumn recession, mostly groundwater: discharge of October-November alone
+        lines.append(f'''
+
+[[calibration.target]]
+
+name      = "flow_low"
+variable  = "streamflow"
+{gauge}
+obs_path  = "{obs}"
+obs_file  = "{months_only(obs, c["flow"], "q_obs", LOW_FLOW)}"
+vname_obs = "q_obs"
+metric    = "kge"
 ''')
     if "grace" in targets:
         base = datetime.date.fromisoformat(start)  # both series are departures from their mean over the first year
