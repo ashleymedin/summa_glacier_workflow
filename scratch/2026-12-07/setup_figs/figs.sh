@@ -3,7 +3,7 @@
 # reruns (wg_fig/run.sh, general on the added-data front: 2026-12-08/general_path), Lemon on 342's stream rerun with its imagery lakes
 # (2026-12-08/lemon_lakes), Slate on its fixed GRUs; lake_end and lemon_end to one style; the proglacial images before and after.
 cd "$(dirname "$0")/../../.."; PY=/Users/amedin/miniconda3/envs/glacier/bin/python; O=scratch/2026-12-07/setup_figs
-W=runs/wolverine_stream_delta/stream_r12_rerun/sample_83_r12; WG=runs/wolverine_general_stream/calibration_r12_rerun/sample_443_r12
+W=runs/wolverine_stream_delta/stream_r12aq_rerun/sample_133_aq; WG=runs/wolverine_general_stream/calibration_r12_rerun/sample_443_ff
 K=runs/gulkana_stream/stream_r12_rerun/sample_76_fan; KG=runs/gulkana_general_stream/calibration_r12_s43_rerun/sample_457_fan
 L=runs/lemon_stream_grus/calibration_pm_s43_rerun/sample_342_lakes2
 $PY plot_basin_setup.py $O/basin_setup_streams.pdf --streams --no-nhd --image-box --stations --reaches \

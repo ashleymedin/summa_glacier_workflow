@@ -47,3 +47,13 @@ invisible to its melt-out bed (the DEM sees the water surface). Revised rule in 
 lake (footprint mask, Huggel depth); a bed basin is a lake only on a seen bed; Millan-only basins are future candidates, not
 hindcast lakes. On it, Lemon drops the Ptarmigan and tongue lakes at the next rebuild (the running Lemon aquifer search still has them).
 Not implemented yet: a script that writes each case's wetlands from the rule instead of cases.yaml choices.
+
+## Overnight results (02:47)
+
+- Overnight script finished: figures in `scratch/2026-12-07/setup_figs/` and `scratch/2026-12-07/wg_fig/{wolverine,gulkana}_best.pdf`,
+  not yet copied to the paper. Wolverine figures use aquifer trial 133 (`stream_r12aq_rerun/sample_133_aq`) and the general rerun on the
+  new forefield (`sample_443_ff`); Gulkana uses the fan runs.
+- **The Wolverine aquifer search did not fix the winter**: 133 is +1.7 K April, +2.2 K November (83 was +1.6, +2.5). The reach takes
+  groundwater from a ~1 m aquifer held at the bedrock's +1-2 C (SUMMA's aquiferRockHeat); the general trial's aquifer is empty and its
+  reach freezes. The gauge has no winter flow, and the RMSE is mostly summer, so the search keeps the slow aquifer. Next: a shoulder-month
+  temperature target or a winter-flow constraint, then search again. Plan updated.
