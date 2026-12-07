@@ -1,7 +1,7 @@
 #!/bin/bash
 # Wolverine's aquifer stream search again (pinned at round 12's 457, aquifer freed) with two more targets that see the winter
-# groundwater: temp_shoulder (water RMSE in April-May and October-November alone) and flow_low (discharge KGE in October-November,
-# the recession); stream_r12aq's balanced trial left April +1.7 K and November +2.2 K; summa_r12.
+# groundwater: temp_shoulder (water RMSE in April-May and October-November alone) and flow_low (discharge KGE on the lowest 30% of
+# observed days, the driver's low_flow target, as the MODFLOW tests use); stream_r12aq's balanced trial left April +1.7 K and November +2.2 K; summa_r12.
 cd "$(dirname "$0")/../../runs"; export PATH=/Users/amedin/miniconda3/envs/glacier/bin:$PATH OMPI_MCA_mpi_yield_when_idle=1 SUMMA_DIR=$HOME/Research/SummaSundials/summa_r12
 caffeinate -ims -w $$ & disown
 L=../scratch/2026-12-08; step() { n=$1; shift; echo "$(date '+%m-%d %H:%M') $n"; "$@" < /dev/null > $L/aquifer_shoulder_$n.log 2>&1 && echo "$(date '+%m-%d %H:%M') $n done" || { echo "$(date '+%m-%d %H:%M') $n failed"; exit 1; }; }

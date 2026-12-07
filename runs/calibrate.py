@@ -241,7 +241,7 @@ def has_obs(path, var, start, end):
     return bool(np.any((day >= start) & (day <= end) & np.isfinite(v)))
 
 
-SHOULDER, LOW_FLOW = (4, 5, 10, 11), (10, 11)  # months of the temp_shoulder and flow_low targets
+SHOULDER, LOW_FLOW = (4, 5, 10, 11), 0.3  # months of the temp_shoulder target; fraction of the lowest observed days flow_low scores
 
 
 def months_only(obs, name, var, months):
@@ -427,7 +427,7 @@ obs_file  = "{months_only(obs, c["temp"], "t_obs", SHOULDER)}"
 vname_obs = "t_obs"
 metric    = "rmse"
 ''')
-    if "flow_low" in targets:  # the autumn recession, mostly groundwater: discharge of October-November alone
+    if "flow_low" in targets:  # the low flows, mostly groundwater: the driver's low_flow target, the lowest LOW_FLOW of the observed days
         lines.append(f'''
 
 [[calibration.target]]
@@ -436,9 +436,10 @@ name      = "flow_low"
 variable  = "streamflow"
 {gauge}
 obs_path  = "{obs}"
-obs_file  = "{months_only(obs, c["flow"], "q_obs", LOW_FLOW)}"
+obs_file  = "{c["flow"]}"
 vname_obs = "q_obs"
 metric    = "kge"
+low_flow  = {LOW_FLOW}
 ''')
     if "grace" in targets:
         base = datetime.date.fromisoformat(start)  # both series are departures from their mean over the first year
