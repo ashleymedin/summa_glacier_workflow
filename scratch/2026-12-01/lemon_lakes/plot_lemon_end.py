@@ -2,7 +2,7 @@
 """Fig lemon_end: plot_glacier_end.py's Lemon Creek panels, with the stream case's reaches and lakes at the run's end on the added-data panel.
 
 Each GRU's reach is drawn from its outlet up its open length on the last day (SUMMA reachOpenFraction: up to the lowest reachDist
-cell that holds ice). Thomas Glacier's three lakes are drawn as their outlines, at the area they keep. A lake from the bed fills the
+cell that holds ice). Thomas Glacier's three lakes are drawn as the scene's water; each lake from the bed gets an inset. A lake from the bed fills the
 mask cells of its HRU free of ice at the end, lowest bed first, up to its last day's area (DOMarea); the part of its basin still
 under ice is not drawn.
 
@@ -160,7 +160,15 @@ def main():
         ax.set_title(f"Lemon Creek, {s} setup", fontsize=10)
     if stream != "-":
         c = load_config(cfg("lemon_creek_grus"))
-        notes, _ = stream_overlay([axes[1]], dict(c), os.path.join(HERE, stream), "lemon_stream_grus", labels=False)
+        notes, boxes = stream_overlay([axes[1]], dict(c), os.path.join(HERE, stream), "lemon_stream_grus", labels=False)
+        for (name, box), pos in zip(boxes, [(0.02, 0.12, 0.2, 0.34), (0.23, 0.12, 0.2, 0.34)]):  # each bed lake enlarged, outside the basin
+            ins = inset(axes[1], box, pos)
+            lims = ins.get_xlim(), ins.get_ylim()  # the glaciers again, then the reaches and lakes
+            pge.panel(ins, cfg("lemon_creek_grus"), cfg("lemon_creek_grus"), os.path.join(HERE, added.split(":")[0]), added.split(":")[1], a, "")
+            stream_overlay([ins], dict(c), os.path.join(HERE, stream), "lemon_stream_grus", labels=False)
+            ins.set_xlim(*lims[0]); ins.set_ylim(*lims[1]); ins.set_title(""); ins.set_xlabel(""); ins.set_ylabel("")
+            for t_ in list(ins.texts) + list(ins.patches):  # panel()'s letter, scale bar and north arrow belong to the panel
+                t_.remove()
         for line in notes:
             print(line)
     axes[1].set_xlabel(""); axes[1].set_ylabel("")
