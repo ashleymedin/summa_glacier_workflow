@@ -590,13 +590,14 @@ lemon_stream_grus:
   glacier_k: length
   gru_snow: [1, 2]                              # as lemon_grus_snow
   albedo_gru: [1, 2, 3]
-  wetland:                                      # Thomas Glacier's water through its three lakes in series, open at the start at their outlines' areas (upper: the domain's lakes, the others NHD) and elevations (Copernicus), mean depth 0.104 A^0.42 of glacial lakes (Huggel et al. 2002; no bathymetry, scratch/2026-12-02/lake_depth); then the lakes the beds hold under Ptarmigan and Lemon Creek Glacier, which open as the ice leaves (bed_lake.py --under-ice)
-    - {hru: 1, area: 91500, elevation: 851, depth: 12.6, outlet_depth: 12.6, fetch: 470, feeds_next: 1, use_mask: 0}   # upper lake
-    - {hru: 1, area: 76200, elevation: 712, depth: 11.7, outlet_depth: 11.7, fetch: 390, feeds_next: 1, use_mask: 0}   # Lake Thomas
-    - {hru: 1, area: 45000, elevation: 542, depth: 9.4, outlet_depth: 9.4, fetch: 380, use_mask: 0}                  # lower lake
+  wetland:                                      # Thomas Glacier's water through its three lakes in series, open from the start at their Sentinel-2 July-September median areas 2017-26 (Landsat 2003-13 the same within its 30 m; the NHD outlines are 40% larger; scratch/2026-12-07/lemon_lakes_2004) and elevations (Copernicus), fetch scaled with the root of the area, mean depth 0.104 A^0.42 of glacial lakes (Huggel et al. 2002; no bathymetry, scratch/2026-12-02/lake_depth); then the lakes the beds hold under Ptarmigan and Lemon Creek Glacier, which open as the ice leaves (bed_lake.py --under-ice)
+    - {hru: 1, area: 72000, elevation: 851, depth: 11.4, outlet_depth: 11.4, fetch: 420, feeds_next: 1, use_mask: 0}   # upper lake
+    - {hru: 1, area: 53000, elevation: 712, depth: 10.0, outlet_depth: 10.0, fetch: 325, feeds_next: 1, use_mask: 0}   # Lake Thomas
+    - {hru: 1, area: 20000, elevation: 542, depth: 6.7, outlet_depth: 6.7, fetch: 255, use_mask: 0}                  # lower lake
     - {hru: 3, area: 0, basin: bed, gru: 2, under_ice: true, fetch: 160}                                          # below Ptarmigan Glacier
     - {hru: 6, area: 0, basin: bed, gru: 3, under_ice: true, fetch: 360}                                          # at Lemon Creek Glacier's tongue
   decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
+  lake_scene: data/domain_LemonCreek/observations/lake_area/lemon_lakes_2026-09-12.tif   # the lakes' open water on Sentinel-2, 12 Sep 2026 (figures only)
   permafrost: jorgenson                         # where from Jorgenson et al. (2008); temperatures and active layer from ESA CCI
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2015-10-01, 2026-07-31]

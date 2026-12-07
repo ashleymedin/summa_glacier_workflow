@@ -5,6 +5,7 @@ domain: Wolverine
 seed_from: data/domain_Wolverine
 bounding_box: 60.44/-148.97/60.36/-148.85
 pour_point: 60.36999097/-148.8988085
+terminus: [-148.9175, 60.38]                     # the added-data domain's ArcticDEM front, so both setups' paths follow NHD up to it
 utm_crs: EPSG:32606
 utm_epsg: 32606
 rgi6_region: 01Alaska

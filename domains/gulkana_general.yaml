@@ -5,6 +5,7 @@ domain: Gulkana                                 # file names inside the folder k
 seed_from: data/domain_Gulkana
 bounding_box: 63.31/-145.54/63.23/-145.32       # lat_max/lon_min/lat_min/lon_max
 pour_point: 63.24027778/-145.4680556            # lat/lon of the gauge
+terminus: [-145.44, 63.25667]                    # the added-data domain's ArcticDEM front, so both setups' paths follow NHD up to it
 utm_crs: EPSG:32606
 utm_epsg: 32606
 rgi6_region: 01Alaska

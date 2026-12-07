@@ -89,9 +89,11 @@ def reach_line(config, crs, span):
     return substring(path, max(path.length - below - length, 0.0), path.length - below)
 
 
-def model_cells(config, obs_config, crs, run, areas):
+def model_cells(config, obs_config, crs, run, areas, footprints=None):
     """Each wetland's cells at the run's end on its glacier grid, the lake on the lowest free mask cells and a delta on the rest
-    nearest the front along the reach, with the transform and the free area, m2; None without a wetlandMask."""
+    nearest the front along the reach, with the transform and the free area, m2; None without a wetlandMask. With footprints (an
+    observed shape per wetland, or None), each wetland instead fills its observed shape and then the ice-free cells touching it,
+    nearest first and lowest first, so its area can be compared with the observed one; SUMMA gives it an area, not a place."""
     c = load_config(config)
     with nc4.Dataset(os.path.join(run + "_settings", "attributes.nc")) as d:
         if "wetlandMask" not in d.variables:
@@ -110,6 +112,21 @@ def model_cells(config, obs_config, crs, run, areas):
     path = gpd.read_file(os.path.join(load_config(obs_config)["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
     rows, cols = np.unravel_index(order, free.shape)
     along = np.array([path.project(Point(t.c + t.a * (j + 0.5), t.f + t.e * (i + 0.5))) for i, j in zip(rows, cols)])
+    if footprints and any(fp is not None for fp in footprints):
+        open_ = (S[:n, :m, g, u] - bed[:n, :m, g, u]) <= THICK4AREA
+        ii, jj = np.nonzero(open_)
+        centres = [Point(t.c + t.a * (j + 0.5), t.f + t.e * (i + 0.5)) for i, j in zip(ii, jj)]
+        taken, cells = np.zeros(ii.size, bool), []
+        for area, fp in zip(areas, list(footprints) + [None] * len(areas)):
+            k = int(np.ceil(area / cell - 1e-6))
+            ref = fp if fp is not None else path
+            dist = np.array([0.0 if fp is not None and fp.contains(q) else ref.distance(q) for q in centres])
+            rank = np.lexsort((bed[:n, :m, g, u][ii, jj], np.round(dist / abs(t.a)), taken))[:k]
+            w = np.zeros(open_.shape, bool)
+            w[ii[rank], jj[rank]] = True
+            taken[rank] = True
+            cells.append(w)
+        return t, cells, free.sum() * cell
     cells, left = [], np.ones(order.size, bool)
     for n_wet, area in enumerate(areas):
         k = min(int(np.ceil(area / cell - 1e-6)), int(left.sum()))
@@ -188,6 +205,34 @@ def draw_wetlands(ax, model, water):
         w, tr = water[0], water[1]
         xs, ys = tr.c + tr.a * (np.arange(w.shape[1]) + 0.5), tr.f + tr.e * (np.arange(w.shape[0]) + 0.5)
         ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=1.3, linestyles="--", zorder=9)
+
+
+def plain_band(config, crs):
+    """The delta or fan forefield.py finds on the imagery: the stretch of the path its plain covers, at its mean width; None without one."""
+    import json
+    from nhd_reach import stream_path
+    project = load_config(config)["project_dir"]
+    f = os.path.join(project, "observations", "forefield", "forefield.json")
+    if not os.path.exists(f):
+        return None
+    with open(f) as h:
+        ff = json.load(h)
+    if ff.get("kind") not in ("delta", "fan"):
+        return None
+    path = stream_path(project, crs)
+    lo, hi = float(ff["from_gauge_m"]) - float(ff["length_m"]), float(ff["from_gauge_m"])
+    return substring(path, path.length - hi, path.length - lo).buffer(0.5 * max(float(ff["plain_km2"]) * 1e6 / float(ff["length_m"]), 20.0), cap_style=2)
+
+
+def water_shape(tif, crs):
+    """A scene's open water (1 in the tif) as one shape in crs."""
+    from rasterio.features import shapes
+    from shapely.geometry import shape
+    from shapely.ops import unary_union
+    with rasterio.open(tif) as r:
+        w = (r.read(1) == 1).astype("uint8")
+        geoms = [shape(g) for g, v in shapes(w, mask=w.astype(bool), transform=r.transform) if v == 1]
+        return gpd.GeoSeries([unary_union(geoms)], crs=r.crs).to_crs(crs).iloc[0] if geoms else None
 
 
 def draw_plain(ax, config, crs, zorder=7.3):
@@ -296,7 +341,9 @@ def main():
         model, box = None, None
         if stream:
             areas = wetland_areas(os.path.join(HERE, stream[0]))
-            grid = model_cells(config, os.path.join(HERE, "domains", f"{basin}.yaml"), crs, os.path.join(HERE, stream[0]), areas)
+            prints = [water_shape(os.path.join(HERE, observed[basin]), crs) if basin in observed else None,
+                      plain_band(os.path.join(HERE, "domains", f"{basin}.yaml"), crs)]  # drawn on the observed lake and delta
+            grid = model_cells(config, os.path.join(HERE, "domains", f"{basin}.yaml"), crs, os.path.join(HERE, stream[0]), areas, prints)
             if grid:
                 model = ("cells", grid[0], grid[1])
                 print(f"{basin} {setup}: wetlands {', '.join(f'{x / 1e6:.4f}' for x in areas)} km2 at the end, {grid[2] / 1e6:.4f} km2 of the mask free of ice")

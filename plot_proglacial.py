@@ -10,6 +10,7 @@ Gauges from the USGS monitoring-location service.
 import io
 import os
 import sys
+import urllib.error
 import urllib.request
 
 import geopandas as gpd
@@ -38,6 +39,7 @@ SITES = [("wolverine", "Wolverine Glacier and USGS 15236900", (-148.896667, 60.3
 SITES.append(("lemon_creek", "Lemon Creek Glacier and USGS 15052000", (-134.4226873, 58.3915312), (-134.369, 58.4045), (-134.3935, 58.3955), 2550,
               [("Lake Thomas", -134.3850, 58.4090), ("lower lake", -134.3880, 58.4050), ("upper lake", -134.3815, 58.4135),
                ("Thomas Glacier", -134.3585, 58.4155), ("Ptarmigan Glacier", -134.3680, 58.3738), ("Lemon Creek\nGlacier", -134.3610, 58.3960)]))
+ESRI_DATES = {"wolverine": "WorldView-2, 2025-09-29", "gulkana": "WorldView-2, 2024-07-22", "lemon_creek": "Esri World Imagery"}  # the end images
 # a domain drawn on a Sentinel-2 scene (item id, half width of a second, closer panel of it, its centre and features)
 SCENES = {"lemon_creek": ("S2A_MSIL2A_20240818T201851_R071_T08VNK_20240819T014500", 1000, (-134.3745, 58.4080),
                           [("Lake Thomas", -134.3805, 58.4078), ("lower lake", -134.3835, 58.4025), ("upper lake", -134.3795, 58.4130)])}
@@ -60,9 +62,17 @@ def window(domain):
     return None
 
 
-def esri(cx, cy, half, code, n=1400):
+def esri(cx, cy, half, code, n=1400, tries=5):
     """Esri World Imagery around a point of EPSG code."""
-    img = Image.open(io.BytesIO(urllib.request.urlopen(URL.format(cx - half, cy - half, cx + half, cy + half, code, code, n, n), timeout=120).read()))
+    import time
+    for k in range(tries):  # the export service fails now and then
+        try:
+            img = Image.open(io.BytesIO(urllib.request.urlopen(URL.format(cx - half, cy - half, cx + half, cy + half, code, code, n, n), timeout=120).read()))
+            break
+        except urllib.error.HTTPError:
+            if k == tries - 1:
+                raise
+            time.sleep(10)
     return np.asarray(img.convert("RGB"))
 
 
@@ -80,8 +90,51 @@ def sentinel2(item, cx, cy, half, code):
     return np.clip(rgb / 7000.0, 0, 1) ** 0.5
 
 
+def landsat(cx, cy, half, code, first="2003-08-01", last="2006-09-30"):
+    """The median of the clear pixels of every Landsat 5 and 7 Collection 2 L2 August-September scene of first-last over the box
+    (Microsoft Planetary Computer), so Landsat 7's missing stripes and one scene's cloud or smoke drop out; true colour at 30 m
+    drawn on a 10 m grid; (rgb, label)."""
+    import planetary_computer
+    import pystac_client
+    from odc.geo.geobox import GeoBox
+    from odc.stac import load
+    from pyproj import Transformer
+    lon0, lat0 = Transformer.from_crs(code, 4326, always_xy=True).transform(cx - half, cy - half)
+    lon1, lat1 = Transformer.from_crs(code, 4326, always_xy=True).transform(cx + half, cy + half)
+    cat = pystac_client.Client.open("https://planetarycomputer.microsoft.com/api/stac/v1", modifier=planetary_computer.sign_inplace)
+    items = [i for i in cat.search(collections=["landsat-c2-l2"], bbox=[lon0, lat0, lon1, lat1], datetime=f"{first}/{last}",
+                                   query={"eo:cloud_cover": {"lt": 60}, "platform": {"in": ["landsat-5", "landsat-7"]}}).items()
+             if 8 <= int(i.properties["datetime"][5:7]) <= 9]
+    box = GeoBox.from_bbox((cx - half, cy - half, cx + half, cy + half), f"EPSG:{code}", resolution=10)
+    stack, used = [], []
+    for it in items:
+        ds = load([it], bands=["red", "green", "blue", "qa_pixel"], geobox=box, resampling="nearest")
+        qa = ds["qa_pixel"].values[0].astype(int)
+        raw = np.dstack([ds[b].values[0].astype(float) for b in ("red", "green", "blue")])
+        data = ((qa & 1) == 0) & (raw > 0).all(axis=2)  # not fill, nor Landsat 7's missing stripes
+        ok = data & ((qa & 0b11110) == 0)  # nor cloud, cirrus or shadow
+        if ok.mean() < 0.3:
+            continue
+        rgb = raw * 0.0000275 - 0.2
+        clear, seen = rgb.copy(), rgb.copy()
+        clear[~ok], seen[~data] = np.nan, np.nan
+        stack.append((clear, seen))
+        used.append(it.properties["datetime"][:10])
+    med = np.nanmedian(np.stack([c for c, _ in stack]), axis=0)
+    med = np.where(np.isnan(med), np.nanmedian(np.stack([v for _, v in stack]), axis=0), med)  # ice the mask calls cloud in every scene
+    med = np.where(np.isnan(med), np.nanmedian(med, axis=(0, 1)), med)
+    print(f"  start composite of {len(used)} scenes: {', '.join(sorted(used))}", flush=True)
+    years = sorted({d[:4] for d in used})
+    return np.clip(med / 0.35, 0, 1) ** 0.6, f"Landsat Aug-Sep {years[0]}" + (f"-{years[-1][2:]}" if len(years) > 1 else "") + f", {len(used)} scenes"
+
+
 def main():
-    out, names = sys.argv[1], sys.argv[2:] or ["wolverine", "gulkana"]
+    args = sys.argv[1:]
+    start = "--start" in args
+    args = [x for x in args if x != "--start"]
+    out, names = args[0], args[1:] or ["wolverine", "gulkana"]
+    if start:  # a start (Landsat, 2004-06) row over the end (Esri) row, a column per site, every site as Wolverine's and Gulkana's
+        return before_after(out, names)
     panels = []
     for domain, title, gauge, term, centre, half, feats in (s for s in SITES if s[0] in names):
         if domain in SCENES:
@@ -155,6 +208,70 @@ def main():
             ax.legend(uniq.values(), uniq.keys(), loc="upper right", fontsize=8, framealpha=0.85)
     fig.tight_layout()
     fig.savefig(out, dpi=200, bbox_inches="tight" if any(p[0] in SCENES for p in panels) else None, pad_inches=0.05)
+    print("wrote", out)
+
+
+def before_after(out, names):
+    """Each site's start (a Landsat August-September composite of 2003-06) above its end (Esri), with its stream path, gauge and recent ice front."""
+    sites = [s for s in SITES if s[0] in names]
+    if len(sites) == 1:  # one site: start and end side by side
+        fig, row = plt.subplots(1, 2, figsize=(11.2, 6.0))
+        axes = np.array(row).reshape(2, 1)
+    else:
+        fig, axes = plt.subplots(2, len(sites), figsize=(5.6 * len(sites), 11.4), squeeze=False)
+    for j, (domain, title, gauge, term, centre, half, feats) in enumerate(sites):
+        c = load_config(os.path.join(HERE, "domains", f"{domain}.yaml"))
+        code = epsg(domain)
+        cx, cy = project(domain, *centre)
+        ext = [-half / 1000, half / 1000, -half / 1000, half / 1000]
+        km = lambda lon, lat: tuple((v - o) / 1000 for v, o in zip(project(domain, lon, lat), (cx, cy)))
+        local = lambda g: ((np.array(g.xy[0]) - cx) / 1000, (np.array(g.xy[1]) - cy) / 1000)
+        glat, glon = (float(v) for v in c["pour_point"].split("/"))
+        gx, gy = km(glon, glat)
+        nhd = os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg")
+        split = os.path.join(HERE, "domains", f"{domain}_grus.yaml")
+        if os.path.exists(split):
+            from add_stream_grus import reach_parts
+            g = load_config(split)
+            lines = [gpd.GeoSeries([q], crs=g["utm_crs"]).to_crs(code).iloc[0] for k in range(1, len(g["grus"]) + 1)
+                     for part in reach_parts(g, k)[1:2] for q in getattr(part, "geoms", [part]) if q.length > 0]
+            fronts = [km(*q["reach"]["points"][0]) for q in g["grus"]]
+        else:
+            lines = [gpd.read_file(nhd, layer="reach_mapped").to_crs(code).geometry.iloc[0]]
+            f = gpd.read_file(nhd, layer="terminus").to_crs(code).geometry.iloc[0]
+            fronts = [((f.x - cx) / 1000, (f.y - cy) / 1000)]
+        start_img, start_date = landsat(cx, cy, half, code)
+        for i, (img, when) in enumerate(((start_img, start_date), (esri(cx, cy, half, code), ESRI_DATES.get(domain, "Esri World Imagery")))):
+            ax = axes[i, j]
+            ax.imshow(img, extent=ext)
+            for q in lines:
+                ax.plot(*local(q), color=NAVY, lw=2.2, zorder=4, path_effects=LIGHT)
+            ax.plot(gx, gy, marker="^", ms=11, mfc="red", mec="white", mew=1.5, ls="none", zorder=6)
+            for tx, ty in fronts:
+                if ext[0] < tx < ext[1] and ext[2] < ty < ext[3]:
+                    ax.plot(tx, ty, marker="o", ms=8, mfc="none", mec="yellow", mew=2, ls="none", zorder=6)
+            if i == 1:
+                for lab, lon, lat in feats:
+                    fx, fy = km(lon, lat)
+                    if ext[0] < fx < ext[1] and ext[2] < fy < ext[3]:
+                        ax.annotate(lab, (fx, fy), color="white", fontsize=8, ha="center", va="center",
+                                    bbox=dict(boxstyle="round,pad=0.2", fc="black", alpha=0.35, lw=0))
+            corners = [ext[0] + f * (ext[1] - ext[0]) for f in (0.05, 0.68)]  # the bottom corner clearest of the gauge and the ice fronts
+            y0b = ext[2] + 0.06 * (ext[3] - ext[2])
+            x0 = max(corners, key=lambda x: min(np.hypot(x + 0.25 - px, y0b - py) for px, py in [(gx, gy)] + list(fronts)))
+            y0 = ext[2] + 0.06 * (ext[3] - ext[2])
+            ax.add_patch(plt.Rectangle((x0 - 0.06, y0 - 0.025 * (ext[3] - ext[2])), 0.62, 0.085 * (ext[3] - ext[2]), fc="black", alpha=0.4, ec="none", zorder=5))
+            ax.plot([x0, x0 + 0.5], [y0, y0], color="white", lw=3, zorder=6)
+            ax.text(x0 + 0.25, y0 + 0.03 * (ext[3] - ext[2]), "500 m", color="white", ha="center", fontsize=9, zorder=6)
+            ax.text(0.02, 0.98, f"({'abcdefgh'[i * len(sites) + j]})", transform=ax.transAxes, ha="left", va="top", fontsize=12, fontweight="bold",
+                    bbox=dict(fc="white", ec="none", alpha=0.85, pad=2))
+            ax.set_title(f"{title.split(' and ')[0]}, {when}", fontsize=10)
+            ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3]); ax.set_xticks([]); ax.set_yticks([])
+    handles = [plt.Line2D([], [], color=NAVY, lw=2.2, label="NHD stream"), plt.Line2D([], [], marker="^", ls="none", mfc="red", mec="white", ms=9, label="gauge"),
+               plt.Line2D([], [], marker="o", ls="none", mfc="none", mec="yellow", mew=2, ms=8, label="recent ice front (ArcticDEM)")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.5, -0.005))
+    fig.tight_layout(rect=(0, 0.025, 1, 1))
+    fig.savefig(out, dpi=200, pad_inches=0.05)
     print("wrote", out)
 
 

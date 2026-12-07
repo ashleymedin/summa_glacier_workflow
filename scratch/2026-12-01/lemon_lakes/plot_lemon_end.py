@@ -2,7 +2,7 @@
 """Fig lemon_end: plot_glacier_end.py's Lemon Creek panels, with the stream case's reaches and lakes at the run's end on the added-data panel.
 
 Each GRU's reach is drawn from its outlet up its open length on the last day (SUMMA reachOpenFraction: up to the lowest reachDist
-cell that holds ice). Thomas Glacier's three lakes are drawn as their outlines, at the area they keep; each lake from the bed gets an inset. A lake from the bed fills the
+cell that holds ice). Thomas Glacier's three lakes are drawn as their outlines, at the area they keep. A lake from the bed fills the
 mask cells of its HRU free of ice at the end, lowest bed first, up to its last day's area (DOMarea); the part of its basin still
 under ice is not drawn.
 
@@ -88,14 +88,10 @@ def stream_overlay(axes, c, run, case, labels=True):
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
     wets = spec["wetland"] if isinstance(spec["wetland"], list) else [spec["wetland"]]
     days = last_day(run)
-    from add_stream_grus import yaml_lakes
-    nhd = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="waterbodies").to_crs(crs)
-    outlines = list(yaml_lakes(c).to_crs(crs).geometry) + list(nhd[nhd.FTYPE.isin([390, 436])].geometry)
+    from plot_lake_end import water_shape
+    scene = water_shape(os.path.join(HERE, spec["lake_scene"]), crs)  # the lakes open from the start, at their imagery areas
     for w, (h, k, area) in zip(wets, days):
-        if w.get("basin") != "bed":  # an open lake at its outline, the one whose area is nearest its own
-            g = min(outlines, key=lambda o: abs(o.area - w["area"]))
-            for ax in axes:
-                gpd.GeoSeries([g]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=7.5)
+        if w.get("basin") != "bed":  # open from the start at a fixed area: drawn as the scene's water
             notes.append(f"HRU {h} lake {area / 1e6:.3f} km2 (fixed)")
             continue
         u, hid_k = int(w["gru"]) - 1, h
@@ -120,6 +116,9 @@ def stream_overlay(axes, c, run, case, labels=True):
                 boxes.append((c["grus"][u]["name"], (t.c + t.a * q.min(), t.f + t.e * (r.max() + 1), t.c + t.a * (q.max() + 1), t.f + t.e * r.min())))
             notes.append(f"HRU {hid_k} bed lake {area / 1e6:.3f} km2 of {cells.sum() * cell / 1e6:.3f} km2 basin, {free.sum() * cell / 1e6:.3f} km2 free")
             break
+    if scene is not None:
+        for ax in axes:
+            gpd.GeoSeries([scene]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=7.5)
     import rasterio
     with rasterio.open(os.path.join(HERE, OBSERVED)) as r:  # the scene's open water, as lake_end's observed lake
         w, tr = r.read(1) == 1, r.transform
@@ -161,17 +160,7 @@ def main():
         ax.set_title(f"Lemon Creek, {s} setup", fontsize=10)
     if stream != "-":
         c = load_config(cfg("lemon_creek_grus"))
-        _, boxes = stream_overlay([axes[1]], dict(c), os.path.join(HERE, stream), "lemon_stream_grus")
-        for (name, box), pos in zip(boxes, [(0.02, 0.12, 0.2, 0.34), (0.23, 0.12, 0.2, 0.34)]):
-            ins = inset(axes[1], box, pos)
-            lims = ins.get_xlim(), ins.get_ylim()  # the glaciers again, then the reaches and lakes
-            pge.panel(ins, cfg("lemon_creek_grus"), cfg("lemon_creek_grus"), os.path.join(HERE, added.split(":")[0]), added.split(":")[1], a, "")
-            notes, _ = stream_overlay([ins], dict(c), os.path.join(HERE, stream), "lemon_stream_grus", labels=False)
-            ins.set_xlim(*lims[0]); ins.set_ylim(*lims[1]); ins.set_title(""); ins.set_xlabel(""); ins.set_ylabel("")
-            for t_ in list(ins.texts) + list(ins.patches):  # panel()'s letter, scale bar and north arrow belong to the panel
-                t_.remove()
-            ins.text(0.03, 0.97, name.replace(" and valley", "").replace(" Glacier", ""), transform=ins.transAxes, ha="left", va="top", fontsize=6.5,
-                     bbox=dict(fc="white", ec="none", alpha=0.8, pad=1), zorder=20)
+        notes, _ = stream_overlay([axes[1]], dict(c), os.path.join(HERE, stream), "lemon_stream_grus", labels=False)
         for line in notes:
             print(line)
     axes[1].set_xlabel(""); axes[1].set_ylabel("")

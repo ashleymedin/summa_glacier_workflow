@@ -343,24 +343,19 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
 
 
 def draw_start_lakes(ax, c, case):
-    """The lakes a split stream case has open at the start (its cases.yaml wetlands with an area), each the outline of the
-    domain's or NHD's lakes nearest it in area, as plot_lemon_end.py draws them."""
+    """The lakes a split stream case has open from the start (its cases.yaml wetlands with an area, set from the imagery), drawn
+    as the open water of the case's lake scene (cases.yaml lake_scene)."""
     import yaml
-    from add_stream_grus import yaml_lakes
-    from plot_lake_end import LAKE
+    from plot_lake_end import LAKE, water_shape
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
-    crs = c["utm_crs"]
-    nhd = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="waterbodies").to_crs(crs)
-    outlines = list(yaml_lakes(c).to_crs(crs).geometry) + list(nhd[nhd.FTYPE.isin([390, 436])].geometry)
-    for w in spec["wetland"] if isinstance(spec["wetland"], list) else [spec["wetland"]]:
-        if w.get("area", 0) > 0 and w.get("basin") != "bed":
-            g = min(outlines, key=lambda o: abs(o.area - w["area"]))
-            gpd.GeoSeries([g]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=9)
+    shp = water_shape(os.path.join(HERE, spec["lake_scene"]), c["utm_crs"])
+    if shp is not None:
+        gpd.GeoSeries([shp]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=9)
 
 
 def r_label(ax, x, y, k):
-    """Reach k's label: a see-through ring, so what is under it shows."""
-    ax.plot(x, y, marker="o", ms=13, mfc=(1, 1, 1, 0.35), mec=NAVY, mew=1.2, ls="none", zorder=17)
+    """Reach k's label on a see-through disc, so what is under it shows."""
+    ax.plot(x, y, marker="o", ms=13, mfc=(1, 1, 1, 0.45), mec="none", ls="none", zorder=17)
     ax.annotate(f"R{k}", (x, y), ha="center", va="center", fontsize=7, weight="bold", color=NAVY, zorder=18, path_effects=HALO)
 
 
