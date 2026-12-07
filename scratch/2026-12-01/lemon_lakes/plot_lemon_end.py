@@ -33,9 +33,10 @@ from add_stream_grus import gru_path  # noqa: E402
 from compare_glacier_change import THICK4AREA  # noqa: E402
 from domain_config import load_config  # noqa: E402
 from glacier_cold_state import grid_transforms  # noqa: E402
-from plot_basin_setup import NAVY, HRU_LW, legend_below  # noqa: E402
+from plot_basin_setup import NAVY, HRU_LW, legend_below, soft  # noqa: E402
+from plot_lake_end import LAKE, LAKE_EDGE  # noqa: E402  Figure lake_end's colours
 
-LAKE, LAKE_EDGE = "#4a90d9", "#1f5f99"
+OBSERVED = "data/domain_LemonCreek_grus/observations/lake_area/lemon_lakes_2026-09-12.tif"  # lake_mask.py, Sentinel-2 12 Sep 2026
 WETLAND = 5
 
 
@@ -70,10 +71,17 @@ def stream_overlay(axes, c, run, case):
         frac = 1.0 if held.size == 0 or d_all.size == 0 else float(held.min() / d_all.max())
         line = gru_path(c, k)
         line = linemerge(line) if line.geom_type == "MultiLineString" else line
-        parts = list(getattr(line, "geoms", [line])) if frac >= 1 else [substring(line, line.length * (1 - frac), line.length)]
-        for part in parts:
-            for ax in axes:
-                ax.plot(*part.xy, color=NAVY, lw=2.4 if ax is axes[0] else 2.0, zorder=7.4, solid_capstyle="round")
+        from add_stream_grus import reach_parts
+        drawn, on, off = reach_parts(c, k)  # the reach as Figure lemonsetup draws it, its NHD parts solid
+        drawn = linemerge(drawn) if drawn.geom_type == "MultiLineString" else drawn
+        if frac < 1 and drawn.geom_type == "LineString":  # open up from the outlet at the line's end; frac is of the path up the bed
+            keep = substring(drawn, max(drawn.length - frac * line.length, 0.0), drawn.length).buffer(1.0)
+            on, off = on.intersection(keep), off.intersection(keep)
+        for geom, ls in ((on, "-"), (off, (0, (2.2, 0.9)))):  # dashed off NHD, as lake_end
+            for part in getattr(geom, "geoms", [geom]):
+                if part.geom_type == "LineString" and part.length > 0:
+                    for ax in axes:
+                        ax.plot(*part.xy, color=NAVY, lw=2.2, ls=ls, zorder=7.4)
         notes.append(f"R{k} {frac * line.length:.0f} of {line.length:.0f} m open")
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
     wets = spec["wetland"] if isinstance(spec["wetland"], list) else [spec["wetland"]]
@@ -85,7 +93,7 @@ def stream_overlay(axes, c, run, case):
         if w.get("basin") != "bed":  # an open lake at its outline, the one whose area is nearest its own
             g = min(outlines, key=lambda o: abs(o.area - w["area"]))
             for ax in axes:
-                gpd.GeoSeries([g]).plot(ax=ax, color=LAKE, edgecolor=LAKE_EDGE, linewidth=0.6, zorder=7.5)
+                gpd.GeoSeries([g]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=7.5)
             notes.append(f"HRU {h} lake {area / 1e6:.3f} km2 (fixed)")
             continue
         u, hid_k = int(w["gru"]) - 1, h
@@ -105,11 +113,17 @@ def stream_overlay(axes, c, run, case):
             ext = (t.c, t.c + t.a * m, t.f + t.e * n, t.f)
             if wet.any():
                 for ax in axes:
-                    ax.imshow(np.ma.masked_where(~wet, wet), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.9, interpolation="nearest", zorder=7.5)
+                    ax.imshow(np.ma.masked_where(~wet, wet), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.85, interpolation="nearest", zorder=7.5)
                 r, q = np.nonzero(wet)
                 boxes.append((c["grus"][u]["name"], (t.c + t.a * q.min(), t.f + t.e * (r.max() + 1), t.c + t.a * (q.max() + 1), t.f + t.e * r.min())))
             notes.append(f"HRU {hid_k} bed lake {area / 1e6:.3f} km2 of {cells.sum() * cell / 1e6:.3f} km2 basin, {free.sum() * cell / 1e6:.3f} km2 free")
             break
+    import rasterio
+    with rasterio.open(os.path.join(HERE, OBSERVED)) as r:  # the scene's open water, as lake_end's observed lake
+        w, tr = r.read(1) == 1, r.transform
+    xs, ys = tr.c + tr.a * (np.arange(w.shape[1]) + 0.5), tr.f + tr.e * (np.arange(w.shape[0]) + 0.5)
+    for ax in axes:
+        ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=1.3, linestyles="--", zorder=9)
     return notes, boxes
 
 
@@ -128,8 +142,8 @@ def inset(ax, box, pos, size=700.0):
     ins = ax.inset_axes(pos)
     ins.set_xlim(x0, x1); ins.set_ylim(y0, y1); ins.set_xticks([]); ins.set_yticks([])
     for sp in ins.spines.values():
-        sp.set_edgecolor("0.25"); sp.set_linewidth(0.8)
-    ax.indicate_inset((x0, y0, x1 - x0, y1 - y0), ins, edgecolor="0.25", linewidth=0.8)
+        sp.set_edgecolor("black"); sp.set_linewidth(0.8)
+    ax.indicate_inset((x0, y0, x1 - x0, y1 - y0), ins, edgecolor="black", linewidth=0.8)
     return ins
 
 
@@ -146,7 +160,7 @@ def main():
     if stream != "-":
         c = load_config(cfg("lemon_creek_grus"))
         _, boxes = stream_overlay([axes[1]], dict(c), os.path.join(HERE, stream), "lemon_stream_grus")
-        for (name, box), pos in zip(boxes, [(0.02, 0.13, 0.33, 0.33), (0.02, 0.52, 0.33, 0.33)]):
+        for (name, box), pos in zip(boxes, [(0.02, 0.12, 0.2, 0.34), (0.23, 0.12, 0.2, 0.34)]):
             ins = inset(axes[1], box, pos)
             lims = ins.get_xlim(), ins.get_ylim()  # the glaciers again, then the reaches and lakes
             pge.panel(ins, cfg("lemon_creek_grus"), cfg("lemon_creek_grus"), os.path.join(HERE, added.split(":")[0]), added.split(":")[1], a, "")
@@ -154,7 +168,7 @@ def main():
             ins.set_xlim(*lims[0]); ins.set_ylim(*lims[1]); ins.set_title(""); ins.set_xlabel(""); ins.set_ylabel("")
             for t_ in list(ins.texts) + list(ins.patches):  # panel()'s letter, scale bar and north arrow belong to the panel
                 t_.remove()
-            ins.text(0.03, 0.97, name.replace(" and valley", ""), transform=ins.transAxes, ha="left", va="top", fontsize=6.5,
+            ins.text(0.03, 0.97, name.replace(" and valley", "").replace(" Glacier", ""), transform=ins.transAxes, ha="left", va="top", fontsize=6.5,
                      bbox=dict(fc="white", ec="none", alpha=0.8, pad=1), zorder=20)
         for line in notes:
             print(line)
@@ -162,8 +176,9 @@ def main():
     handles = [Patch(fc=pge.ICE, ec=pge.PURPLE, lw=pge.OUTLINE_LW, label=f"model glacier, end of {year}"),
                Line2D([], [], color=pge.PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery")]
     if stream != "-":
-        handles += [Line2D([], [], color=NAVY, lw=2.4, label="model reach open at the end"),
-                    Patch(fc=LAKE, ec=LAKE_EDGE, lw=0.6, label="model lake at the end")]
+        handles += [Line2D([], [], color=NAVY, lw=2.2, label=f"reach, end of {year} (dashed: not on NHD)"),
+                    Patch(fc=LAKE, ec="none", alpha=0.85, label=f"model lake, end of {year}"),
+                    Line2D([], [], color=LAKE_EDGE, lw=1.3, ls="--", label="observed lake, late-summer scene")]
     handles.append(Line2D([], [], color="black", lw=1.8, label="basin"))
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     legend_below(fig, axes[None, :], handles, 3)

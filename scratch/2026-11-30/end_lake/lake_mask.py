@@ -21,9 +21,10 @@ from domain_config import load_config  # noqa: E402
 
 p = argparse.ArgumentParser()
 p.add_argument("domain"); p.add_argument("scene"); p.add_argument("output"); p.add_argument("--box", type=int, default=0)
+p.add_argument("--bounds", type=float, nargs=4, metavar=("W", "S", "E", "N"), help="a lon/lat box in place of the domain's")
 p.add_argument("--ndwi", type=float, default=0.3); p.add_argument("--mndwi", type=float, default=0.6); p.add_argument("--max-blue", type=float, default=0.25)
 a = p.parse_args()
-box = load_config(a.domain)["observations"]["lake_area"][a.box]["box"]
+box = a.bounds or load_config(a.domain)["observations"]["lake_area"][a.box]["box"]
 src = SOURCES["sentinel2"]
 with urllib.request.urlopen(f"{src['stac'].rsplit('/', 1)[0]}/collections/{src['collection']}/items/{a.scene}", timeout=120) as r:
     item = json.load(r)

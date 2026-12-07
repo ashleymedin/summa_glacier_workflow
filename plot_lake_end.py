@@ -311,6 +311,8 @@ def main():
                 water = (r.read(1) == 1, r.transform, r.bounds)
                 b = r.bounds
                 box = (b.left, b.bottom, b.right, b.top)
+            if model and model[0] == "cells" and any(w.any() for w in model[2]):  # wide enough for the model's lake and delta too
+                box = union_box([box, inset_box(model[1], np.logical_or.reduce(model[2]), pad=60.0)])
         if box:  # the wetlands are a few cells across: drawn in an inset over their box
             inset = ax.inset_axes(INSET)
             pge.panel(inset, config, os.path.join(HERE, "domains", f"{basin}.yaml"), os.path.join(HERE, run), label, a, "")

@@ -46,6 +46,7 @@ PURPLE, PINK, RED, BLUE, GREEN, ORANGE, BROWN = "#7b2d8e", "#e8629c", "#c0392b",
 GLACIER_NAMES = {101104: "\nLemon Creek Glacier", 101105: "\nPtarmigan Glacier", 101506: "\nThomas Glacier"}  # under the RGI id
 NAVY = "#08306b"  # the stream from the ice front, or the reaches of the GRUs
 YELLOW = "#ffd400"  # the proglacial image's area
+GRU_EDGE, GRU_LS = "#4d4d4d", (0, (6, 2, 1.5, 2))  # dash-dot grey, apart from the streams and the basin
 SKY = "#56b4e9"  # the on-ice station
 CONTOUR, CONTOUR_INDEX = "#8a8a8a", "#5a5a5a"  # contour lines and the labelled ones, the same in both figures
 OUTLINE_LW, DEBRIS_EDGE = 0.5, "#6b3a12"  # glacier, debris and advance-room outlines, one width in both figures
@@ -208,12 +209,14 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
     split = os.path.join(project, "shapefiles", "catchment", f"{name}_GRUs.shp")
     if os.path.exists(split):  # the GRUs of split_grus.py, labelled by id
         grus = gpd.read_file(split).to_crs(crs)
-        grus.set_geometry(grus.geometry.map(chaikin)).boundary.plot(ax=ax, color="black", linewidth=1.0, ls="--", zorder=7)
+        for edge in grus.geometry.map(chaikin).boundary:
+            for part in getattr(edge, "geoms", [edge]):
+                ax.plot(*part.xy, color=GRU_EDGE, lw=1.4, ls=GRU_LS, zorder=7)
         for g in grus.itertuples():
             pt = g.geometry.representative_point()
             west = Point(pt.x - 600, pt.y)  # off the glacier's name where the GRU has room
             pt = west if a.glaciers and g.geometry.contains(west) else pt
-            ax.annotate(f"G{g.GRU_ID}", (pt.x, pt.y), fontsize=9, weight="bold", ha="center", zorder=15,
+            ax.annotate(f"G{g.GRU_ID}", (pt.x, pt.y), fontsize=9, weight="bold", ha="center", zorder=19,
                         bbox=dict(boxstyle="round,pad=0.2", fc="white", alpha=0.8, lw=0))
     lat, lon = (float(v) for v in c["pour_point"].split("/"))
     gx, gy = gpd.GeoSeries([Point(lon, lat)], crs=4326).to_crs(crs).iloc[0].coords[0]
@@ -252,7 +255,7 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
             mapped = gpd.read_file(nhd, layer="reach_mapped").to_crs(crs)
             ax.plot(*full.xy, color=NAVY, lw=2.8, ls=(0, (2.2, 0.9)), zorder=15)
             mapped.plot(ax=ax, color=NAVY, linewidth=2.8, zorder=15)
-    if a.reaches and c.get("lakes"):
+    if a.reaches and c.get("lakes") and not a.start_lakes:
         from add_stream_grus import yaml_lakes
         yaml_lakes(c).plot(ax=ax, color="#a6cee3", edgecolor=BLUE, linewidth=0.6, zorder=9)
     if a.reaches and c.get("grus"):  # the reach of each GRU (add_stream_grus.py), labelled by id; dotted off the NHD lines
@@ -260,8 +263,18 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
         fracs = gru_reach_start(a.reach_run) if a.reach_run and setup == "added" else {}
         for k in range(1, len(c["grus"]) + 1):
             line, on, off = reach_parts(c, k)
-            if fracs.get(k, 1.0) < 1.0:  # the stretch open at the run's start, up from the GRU's outlet at the line's end
-                keep = substring(line, line.length * (1 - fracs[k]), line.length).buffer(1.0)
+            if line.geom_type == "MultiLineString":
+                from shapely.ops import linemerge
+                line = linemerge(line)
+            if k in fracs:  # the stretch open at the run's start, up from the GRU's outlet at the line's end; the fraction is of the path up the bed
+                from add_stream_grus import gru_path
+                open_ = fracs[k] * gru_path(c, k).length
+            else:  # no stream case: up from the outlet to the start's ice
+                step = np.arange(0.0, line.length, 10.0)
+                under = [glc[int((pt.y - tr.f) / tr.e), int((pt.x - tr.c) / tr.a)] for pt in (line.interpolate(line.length - d) for d in step)]
+                open_ = next((d for d, u in zip(step, under) if u), line.length)
+            if open_ < line.length and line.geom_type == "LineString":
+                keep = substring(line, line.length - open_, line.length).buffer(1.0)
                 on, off = on.intersection(keep), off.intersection(keep)
             for geom, kw in ((on, dict(lw=2.8)), (off, dict(lw=2.8, ls=(0, (2.2, 0.9))))):
                 for part in getattr(geom, "geoms", [geom]):
@@ -281,9 +294,11 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
             px, py = gpd.GeoSeries([Point(g["longitude"], g["latitude"])], crs=4326).to_crs(crs).iloc[0].coords[0]
             ax.plot(px, py, marker="*", ms=11, mfc="#b2df8a", mec="black", mew=0.8, ls="none", zorder=17)
             ax.annotate(f"G{g['id']}", (px, py), xytext=(6, 4), textcoords="offset points", fontsize=6, zorder=18)
+    if a.reaches and a.start_lakes and setup == "added":
+        draw_start_lakes(ax, c, a.start_lakes)
     if a.streams:
         nhd = os.path.join(project, "shapefiles", "nhd.gpkg")
-        if os.path.exists(nhd):
+        if os.path.exists(nhd) and not a.no_nhd:
             window = gpd.GeoSeries([box(left, bottom, right, top)], crs=crs).iloc[0]
             for layer, keep, kw in (("waterbodies", (390, 436), dict(color="#a6cee3", edgecolor=BLUE, linewidth=0.6)),  # lakes, ponds, reservoirs; not NHD's ice masses
                                     ("flowlines", (460,), dict(color=BLUE, linewidth=1.4)),
@@ -295,11 +310,11 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
         for lake in (c.get("observations") or {}).get("lake_area", []):
             w, s0, e, n = lake["box"]
             bx = gpd.GeoSeries([box(w, s0, e, n)], crs=4326).to_crs(crs).iloc[0].bounds
-            if lake["name"].endswith("reach"):
+            if lake["name"].endswith("reach") and not a.image_box:
                 ax.add_patch(Rectangle((bx[0], bx[1]), bx[2] - bx[0], bx[3] - bx[1], fill=False, ec=ORANGE, lw=1.3, ls="--", zorder=9))
         from plot_proglacial import SCENES, epsg, window as image_window
         key = os.path.basename(config).replace(".yaml", "").replace("_general", "").replace("_grus", "")
-        if key in SCENES and setup == a.setups[-1]:
+        if (key in SCENES or (a.image_box and image_window(key))) and setup == a.setups[-1]:
             ib = gpd.GeoSeries([box(*image_window(key))], crs=epsg(key)).to_crs(crs)  # plot_proglacial.py's image
             ib.boundary.plot(ax=ax, color=YELLOW, linewidth=1.8, linestyle="--", zorder=16)
     ax.set_xlim(left, right)
@@ -321,6 +336,22 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
     nx0, ny0 = right - 0.07 * (right - left), top - 0.13 * (top - bottom)
     ax.annotate("N", (nx0, ny0 + 0.09 * (top - bottom)), (nx0, ny0), ha="center", va="bottom", fontsize=8,
                 arrowprops=dict(arrowstyle="-|>", color="black"), zorder=21, path_effects=HALO)
+
+
+def draw_start_lakes(ax, c, case):
+    """The lakes a split stream case has open at the start (its cases.yaml wetlands with an area), each the outline of the
+    domain's or NHD's lakes nearest it in area, as plot_lemon_end.py draws them."""
+    import yaml
+    from add_stream_grus import yaml_lakes
+    from plot_lake_end import LAKE
+    spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
+    crs = c["utm_crs"]
+    nhd = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="waterbodies").to_crs(crs)
+    outlines = list(yaml_lakes(c).to_crs(crs).geometry) + list(nhd[nhd.FTYPE.isin([390, 436])].geometry)
+    for w in spec["wetland"] if isinstance(spec["wetland"], list) else [spec["wetland"]]:
+        if w.get("area", 0) > 0 and w.get("basin") != "bed":
+            g = min(outlines, key=lambda o: abs(o.area - w["area"]))
+            gpd.GeoSeries([g]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=9)
 
 
 def start_fan_box(config, case, run):
@@ -352,7 +383,7 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None, box=None):
             ax.add_patch(MplPolygon(np.asarray(geom[0].exterior.coords), fc=SPREAD, ec="none", alpha=0.9, zorder=15.5))
         return None
     span = reach_span(case, run, end=False)
-    draw_reach(ax, config, crs, span, lw=2.8, zorder=15)
+    draw_reach(ax, config, crs, (0.0, sum(span)), lw=2.8, zorder=15)  # on down to the gauge, under its fan
     kind, *_ = start_wetlands(config, crs, case)
     areas = wetland_areas(run, day=0)
     print(f"{case}: reach {span[1]:.0f} m at the start, its outlet {span[0]:.0f} m up from the gauge; wetlands "
@@ -368,7 +399,7 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None, box=None):
     inset.set_xlim(x0, x1)
     inset.set_ylim(y0, y1)
     inset.set_title("")
-    draw_reach(inset, config, crs, span, lw=2.2, zorder=15)
+    draw_reach(inset, config, crs, (0.0, sum(span)), lw=2.2, zorder=15)
     ext = (t.c, t.c + t.a * w.shape[1], t.f + t.e * w.shape[0], t.f)
     inset.imshow(np.ma.masked_where(~w, w), cmap=ListedColormap([SPREAD]), extent=ext, alpha=0.9, interpolation="nearest", zorder=15.5)
     ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
@@ -412,6 +443,9 @@ def main():
                    help="each stream case's wetlands at the start: with RUN (a rerun's folder) its reach and fan at the run's start, else its lake's basin mask or its fan")
     p.add_argument("--reach-run", default=None, metavar="RUN",
                    help="a split stream case's rerun folder: each GRU's reach on the added-data panel as open at the run's start")
+    p.add_argument("--no-nhd", action="store_true", help="with --streams: leave out the NHD streams and lakes, so only what the model has is drawn")
+    p.add_argument("--image-box", action="store_true", help="with --streams: plot_proglacial.py's image area (yellow) in place of the terminus-to-gauge windows")
+    p.add_argument("--start-lakes", metavar="CASE", help="with --reaches: a split stream case's lakes open at the start (cases.yaml wetland with an area), on the added-data panel")
     p.add_argument("--split", action="store_true", help="the setups in their GRUs (<basin>_grus.yaml, <basin>_general_grus.yaml) where there are")
     a = p.parse_args()
     fig, axes = plt.subplots(len(a.basins), len(a.setups), figsize=(max(4.6 * len(a.setups), 6.6), 5.6 * len(a.basins)), squeeze=False)
@@ -463,9 +497,11 @@ def main():
         if debris:
             handles.append(Patch(fc=BROWN, ec=DEBRIS_EDGE, alpha=0.6, label="debris-covered ice"))
         handles.append(Patch(fc=PINK, ec=PINK, lw=OUTLINE_LW, alpha=0.5, label="room to advance"))
+        if a.glaciers:
+            handles.append(Line2D([], [], marker="s", ls="none", ms=4.5, mfc=PINK, mec="black", mew=0.5, label="room of a cell or two (enlarged)"))
     handles.append(Line2D([], [], color="black", lw=1.8, label="basin"))
     if grus:
-        handles.append(Line2D([], [], color="black", lw=1.0, ls="--", label="GRUs (G)"))
+        handles.append(Line2D([], [], color=GRU_EDGE, lw=1.4, ls=GRU_LS, label="GRUs (G)"))
     handles += [Line2D([], [], color=GREEN, lw=HRU_LW, label="HRUs"), Line2D([], [], marker="^", ls="none", mfc=RED, mec="white", ms=8, label="gauge")]
     if a.grids:
         handles.append(Line2D([], [], color=ORANGE, lw=1.2, label="flow-model grid"))
@@ -486,11 +522,15 @@ def main():
         handles += [Line2D([], [], marker="o", ls="none", mfc="white", mec="#08306b", ms=9, label="network reach (R)"),
                     Line2D([], [], marker="*", ls="none", mfc="#b2df8a", mec="black", ms=11, label="tributary GRU (G)")]
     if a.streams:
-        handles += [Line2D([], [], color=BLUE, lw=1.4, label="stream (NHD; dotted: through lakes and ice)"), Patch(fc="#a6cee3", ec=BLUE, label="lake (NHD)")]
-        if boxes:
+        if not a.no_nhd:
+            handles += [Line2D([], [], color=BLUE, lw=1.4, label="stream (NHD; dotted: through lakes and ice)"), Patch(fc="#a6cee3", ec=BLUE, label="lake (NHD)")]
+        if boxes and not a.image_box:
             handles.append(Line2D([], [], color=ORANGE, lw=1.3, ls="--", label="terminus-to-gauge window"))
-        if any(b in a.basins for b in SCENES):
+        if any(b in a.basins for b in SCENES) or a.image_box:
             handles.append(Line2D([], [], color=YELLOW, lw=1.8, ls="--", label="area of the proglacial image"))
+    if a.start_lakes:
+        from plot_lake_end import LAKE
+        handles.append(Patch(fc=LAKE, alpha=0.85, label="lake at the start"))
     if a.wetlands:
         from plot_lake_end import LAKE, SPREAD
         if any(len(w.split(":")) > 3 for w in a.wetlands):  # the lakes and deltas open with the ice, so only a fan has area at the start
