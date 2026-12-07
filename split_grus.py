@@ -21,6 +21,7 @@ import os
 
 import geopandas as gpd
 import numpy as np
+from scipy.ndimage import binary_dilation, label
 import rasterio.features
 from pysheds.grid import Grid
 from shapely.geometry import Point, shape
@@ -121,6 +122,27 @@ def main():
         print(f"GRU {k + 1} {g['name']}: {cell_m[part].sum() / 1e6:.1f} km2, to GRU {g.get('to', 0)}")
     if left.any():
         print(f"{cell_m[left].sum() / 1e6:.2f} km2 of the basin in no GRU's HUC12")
+    lab = np.zeros(dem.shape, int)  # every piece of a GRU but its largest goes to the GRU it borders most
+    for row in rows:
+        lab |= np.where(rast([row["geometry"]]) & (lab == 0), row["GRU_ID"], 0)
+    for row in rows:
+        k = row["GRU_ID"]
+        comp, n = label(lab == k)
+        if n < 2:
+            continue
+        keep = np.argmax(np.bincount(comp.ravel())[1:]) + 1
+        for q in range(1, n + 1):
+            if q == keep:
+                continue
+            piece = comp == q
+            ring = binary_dilation(piece) & ~piece & (lab > 0) & (lab != k)
+            if ring.any():
+                to = np.bincount(lab[ring]).argmax()
+                lab[piece] = to
+                print(f"  GRU {k}: a {cell_m[piece].sum() / 1e6:.3f} km2 piece apart from the rest goes to GRU {to}")
+    for row in rows:
+        part = lab == row["GRU_ID"]
+        row["geometry"] = unary_union([shape(s) for s, v in rasterio.features.shapes(part.astype(np.uint8), mask=part, transform=grid.affine) if v == 1])
     grus = gpd.GeoDataFrame(rows, crs=crs).to_crs(c["utm_crs"])
     grus["GRU_area"] = grus.geometry.area
     out = os.path.join(project, "shapefiles", "catchment", f"{name}_GRUs.shp")
