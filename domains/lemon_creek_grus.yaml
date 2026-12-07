@@ -72,3 +72,4 @@ precip_grad: true
 glacier_snow_factor: true                       # stake ratios as SUMMA's frozenPrecipMultip, glacier domains only
 wind_10m: [6]                                   # the airport anemometer is at 10 m
 wind_station: 1280                              # the glacier station's wind, not the sheltered sea-level airport's
+proglacial: {water: [data/domain_LemonCreek/observations/lake_area/lemon_lakes_2026-09-12.tif], late_dem: data/external/GlacierDEM/JuneauIcefield_20211005_DEM}   # proglacial_water.py: late-summer open water (lake_mask.py) and the late ground DEM

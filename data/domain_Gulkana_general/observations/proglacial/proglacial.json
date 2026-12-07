@@ -1,0 +1,113 @@
+{
+ "case": "gulkana_general_stream",
+ "last_survey": "2021/09/19",
+ "scenes": [
+  "2025-08-01",
+  "2026-08-01"
+ ],
+ "paths": {
+  "R": {
+   "lakes": [],
+   "plain": {
+    "length_m": 1750,
+    "from_gauge_m": 1750,
+    "plain_km2": 0.3408,
+    "a0_m2": 42100.0,
+    "s_m4_per_m3s": 497020000.0,
+    "kind": "fan"
+   },
+   "candidates": [
+    {
+     "area_m2": 10208,
+     "sill": 1573.2,
+     "max_depth": 7.2,
+     "mean_depth": 3.5,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -145.3979,
+     "lat": 63.2897
+    },
+    {
+     "area_m2": 2552,
+     "sill": 1476.5,
+     "max_depth": 1.9,
+     "mean_depth": 1.9,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -145.4092,
+     "lat": 63.2858
+    },
+    {
+     "area_m2": 17863,
+     "sill": 1416.7,
+     "max_depth": 3.3,
+     "mean_depth": 2.1,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -145.4105,
+     "lat": 63.2801
+    },
+    {
+     "area_m2": 58693,
+     "sill": 1396.8,
+     "max_depth": 29.5,
+     "mean_depth": 10.8,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -145.4131,
+     "lat": 63.2775
+    },
+    {
+     "area_m2": 10208,
+     "sill": 1346.7,
+     "max_depth": 9.5,
+     "mean_depth": 3.4,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -145.4125,
+     "lat": 63.2716
+    },
+    {
+     "area_m2": 7656,
+     "sill": 1333.6,
+     "max_depth": 2.1,
+     "mean_depth": 1.4,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -145.4125,
+     "lat": 63.2692
+    }
+   ],
+   "artifacts": [
+    {
+     "area_m2": 571621,
+     "sill": 1228.8,
+     "max_depth": 131.2,
+     "mean_depth": 55.7,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.92,
+     "late_minus_bed": 93.8,
+     "lon": -145.4326,
+     "lat": 63.2567
+    },
+    {
+     "area_m2": 7656,
+     "sill": 1131.4,
+     "max_depth": 2.0,
+     "mean_depth": 1.0,
+     "under_start_ice": 0.0,
+     "ice_free_today": 1.0,
+     "late_minus_bed": 6.8,
+     "lon": -145.467,
+     "lat": 63.2406
+    }
+   ]
+  }
+ }
+}

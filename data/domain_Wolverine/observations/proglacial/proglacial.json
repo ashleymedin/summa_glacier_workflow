@@ -1,0 +1,101 @@
+{
+ "case": "wolverine_stream_delta",
+ "last_survey": "2020/10/19",
+ "scenes": [
+  "2025-09-17",
+  "2026-09-02"
+ ],
+ "paths": {
+  "R": {
+   "lakes": [
+    {
+     "source": "water",
+     "area_m2": 12300,
+     "elongation": 1.2,
+     "depth": 5.4,
+     "lon": -148.911,
+     "lat": 60.3736,
+     "from_gauge_m": 812
+    }
+   ],
+   "plain": {
+    "length_m": 160,
+    "from_gauge_m": 1220,
+    "plain_km2": 0.0081,
+    "a0_m2": 3300.0,
+    "s_m4_per_m3s": 424000.0,
+    "kind": "delta"
+   },
+   "candidates": [
+    {
+     "area_m2": 37002,
+     "sill": 1131.4,
+     "max_depth": 40.8,
+     "mean_depth": 26.7,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -148.9375,
+     "lat": 60.4253
+    },
+    {
+     "area_m2": 341241,
+     "sill": 976.8,
+     "max_depth": 38.9,
+     "mean_depth": 21.0,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -148.9246,
+     "lat": 60.4189
+    },
+    {
+     "area_m2": 1036058,
+     "sill": 731.5,
+     "max_depth": 102.5,
+     "mean_depth": 41.5,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -148.9052,
+     "lat": 60.3975
+    },
+    {
+     "area_m2": 37002,
+     "sill": 554.6,
+     "max_depth": 19.8,
+     "mean_depth": 7.4,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -148.9207,
+     "lat": 60.3822
+    }
+   ],
+   "artifacts": [
+    {
+     "area_m2": 8223,
+     "sill": 423.2,
+     "max_depth": 1.0,
+     "mean_depth": 0.9,
+     "under_start_ice": 1.0,
+     "ice_free_today": 1.0,
+     "late_minus_bed": 14.8,
+     "lon": -148.9149,
+     "lat": 60.3756
+    },
+    {
+     "area_m2": 4111,
+     "sill": 399.9,
+     "max_depth": 4.8,
+     "mean_depth": 4.8,
+     "under_start_ice": 0.0,
+     "ice_free_today": 1.0,
+     "late_minus_bed": -3.6,
+     "lon": -148.9042,
+     "lat": 60.3708
+    }
+   ]
+  }
+ }
+}

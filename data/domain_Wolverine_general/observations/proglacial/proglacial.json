@@ -1,0 +1,79 @@
+{
+ "case": "wolverine_general_stream",
+ "last_survey": "2020/10/19",
+ "scenes": [
+  "2025-09-17",
+  "2026-09-02"
+ ],
+ "paths": {
+  "R": {
+   "lakes": [
+    {
+     "source": "water",
+     "area_m2": 12300,
+     "elongation": 1.2,
+     "depth": 5.4,
+     "lon": -148.911,
+     "lat": 60.3736,
+     "from_gauge_m": 812
+    }
+   ],
+   "plain": {
+    "length_m": 190,
+    "from_gauge_m": 1250,
+    "plain_km2": 0.0461,
+    "a0_m2": 14800.0,
+    "s_m4_per_m3s": 30254000.0,
+    "kind": "delta"
+   },
+   "candidates": [
+    {
+     "area_m2": 37002,
+     "sill": 1133.0,
+     "max_depth": 41.6,
+     "mean_depth": 27.2,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -148.9375,
+     "lat": 60.4253
+    },
+    {
+     "area_m2": 345353,
+     "sill": 978.7,
+     "max_depth": 39.9,
+     "mean_depth": 21.4,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -148.9246,
+     "lat": 60.4189
+    },
+    {
+     "area_m2": 1044281,
+     "sill": 736.7,
+     "max_depth": 103.4,
+     "mean_depth": 42.5,
+     "under_start_ice": 1.0,
+     "ice_free_today": 0.0,
+     "late_minus_bed": null,
+     "lon": -148.9053,
+     "lat": 60.3975
+    }
+   ],
+   "artifacts": [
+    {
+     "area_m2": 4111,
+     "sill": 399.9,
+     "max_depth": 4.8,
+     "mean_depth": 4.8,
+     "under_start_ice": 0.0,
+     "ice_free_today": 1.0,
+     "late_minus_bed": -3.6,
+     "lon": -148.9042,
+     "lat": 60.3708
+    }
+   ]
+  }
+ }
+}

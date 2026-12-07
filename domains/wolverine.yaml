@@ -66,3 +66,4 @@ stream_hru:
   elevation: 390
   latitude: 60.374
   longitude: -148.912
+proglacial: {water: [data/domain_Wolverine/observations/lake_area/wolverine_lake_2026-09-22.tif], late_dem: data/external/GlacierDEM/ArcticDEM_Wolverine}   # proglacial_water.py: late-summer open water (lake_mask.py) and the late ground DEM
