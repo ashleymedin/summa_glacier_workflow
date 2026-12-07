@@ -1,0 +1,39 @@
+# Handoff, 8 Dec 2026 (night)
+
+The plan doc has the same story with a to-do checklist: "Stream Wetland Temperature Plan", section "Update 8 December".
+
+## Running or queued (all on summa_r12 unless noted)
+
+| What | Where | State at 01:40 |
+|---|---|---|
+| Wolverine aquifer search `stream_r12aq` (pinned 457, aquifer freed) | `runs/wolverine_stream_delta/stream_r12aq` | search done; evaluation running |
+| Lemon aquifer search `stream_r12aq` (pinned 342, imagery lake areas) | `scratch/2026-12-08/lemon_lakes/run.sh` | search running, evaluation follows |
+| Gulkana aquifer search `stream_r12aq` (pinned 444, imagery fan) | `scratch/2026-12-08/gulkana_fan/run2.log` | waits for the Lemon evaluations to end |
+| Lemon evaluations `calibration_pm`, general `calibration_r11` | `scratch/2026-12-07/relaunch`, `lemon_general_eval` | nearly done, only confirm scores |
+| Overnight redraw | `scratch/2026-12-08/overnight/run.sh` | rebuilds wolverine_general_stream on its new forefield.json, reruns 443; after the Wolverine evaluation reruns trial 133; then every setup/end figure and wolverine_best / gulkana_best into `scratch/2026-12-07/setup_figs` and `wg_fig` |
+| Upper-lake Landsat 2003-26 | `scratch/2026-12-07/lemon_lakes_2004/upper_landsat_all.csv` | running; so far 0.071 km2 in 2006 and 0.072-0.078 every year 2014-19 |
+
+The redrawn figures are **not** copied into the paper yet: check them, then copy from `scratch/2026-12-07/setup_figs/*.pdf` and `wg_fig/{wolverine,gulkana}_best.pdf` to `streamtemp/figs/`.
+
+## Done today
+
+- **Wolverine aquifer**: balanced trial 133, KGE 0.909 (was 0.894), water RMSE 0.88 K (was 0.98); `aquiferBaseflowRate` stays near its floor (2.2e-8), exponent 1.3. Look at the winter bias in the rerun before calling it fixed.
+- **Gulkana fan from the imagery on both setups**: `forefield: true` on gulkana_stream too, and `wetland: {flat_area: forefield}` = s / 2k (k = wetlandStorageK = 600 s), set a priori from the forefield fit of wetted area against flow (`forefield.apply`). Added-data fan July-Aug 0.044 -> 0.068-0.071 km2 (imagery 0.08-0.10); July/Aug bias -0.63/-0.53 -> -0.44/-0.35 K. General fan overshoots (0.14 km2) and runs +0.2/+0.4 K warm in Jul/Aug. Reruns: `runs/gulkana_stream/stream_r12_rerun/sample_76_fan`, `runs/gulkana_general_stream/calibration_r12_s43_rerun/sample_457_fan`.
+  - forefield.py on gulkana_general fitted nothing (all gauge flows NaN in its csv though fetch_usgs works): its path is now the added-data one, so its forefield.json/csv were copied from data/domain_Gulkana. Worth a look.
+- **General paths**: `terminus:` in domains/{wolverine,gulkana}_general.yaml = the added-data ArcticDEM front, nhd_reach.py rerun, so both setups follow NHD to the front (Fig 6c zigzag gone). Wolverine general forefield now finds a delta (1250 m up, A0 0.015 km2).
+- **Lemon lakes fixed at imagery areas** (0.072, 0.053, 0.020 km2), case rebuilt and 342 rerun (`sample_342_lakes2`).
+- **Figures**: lake/fan fills get a thin solid outline; fan drawn as a band along its whole stretch to the gauge; Fig 9 fills the observed footprints first; Fig 14 insets back without labels, no observed-lake outline (fixed lakes are drawn from that scene, and it has no water at the bed lakes); one-panel figures (Fig 15) have no letter; R labels borderless; before/after Landsat (Aug-Sep 2003-06 composite) vs Esri for Figs 5 and 13.
+- **Slate GRUs**: split_grus.py folds detached pieces into their neighbour (2dbbf26). Still odd: G1 reaches the confluence through a thin staircase corridor along R1 (`scratch/2026-12-08/slate_grus/confluence.py` draws it). Not fixed.
+- **Plan doc**: evaluation idea under Lake area; Update 8 December section with the to-do list.
+
+## Your questions, answered in the plan
+
+- *What lets a lake grow?* Only a basin mask: full area = ice-free part of the mask, capped by wetlandMaxArea. Lemon's three Thomas lakes have none (use_mask 0), so their full area is fixed; only stage below the outlet and spread above it move. Wolverine's, Ptarmigan's and the tongue lakes have masks because bed_lake.py finds a closed bed basin under the starting ice on the reach path.
+- *Did the upper lake grow?* Landsat says no since 2006 (0.071 then, 0.072-0.078 in 2014-19); 2003 has one scene, read as no water (likely snow or ice cover). That conflicts with Sheik et al. 2015's 2012 delta, and they show Lemon Creek Glacier's outflow entering Lake Thomas, which the model routes past. Open: needs an imagery check of 2010-2014 routing.
+
+## Not started
+
+- Lemon general stream case + calibration + aquifer search.
+- Slate GRU corridor fix, rebuild, re-search; general Slate search?
+- General fan overshoot.
+- Paper text for the fan and aquifer trials.
