@@ -30,7 +30,8 @@ that differ between the upland soil and the debris are then written into its tri
            floor's along the reach (valley_floor.py). A list of wetlands, each with its `hru`, puts them in order: one with
            `feeds_next: 1` drains to the next open one of its GRU (SUMMA wetlands in series), `use_mask: 0` keeps a lake
            already open at its area, and `gru`/`under_ice` pass bed_lake.py --gru/--under-ice; each takes its own parameter
-           values by domain in trialParams.nc
+           values by domain in trialParams.nc; which water is a lake, delta or fan follows proglacial_water.py's rule
+           (seen water is a lake, a dry ice-free bed basin is not, one under ice is a candidate only): check a case with --check
   delta    a second wetland in the lake's HRU, the braided delta above it (area, elevation, and the wetland keys above plus
            flat_area, storage_k and fetch): it takes the glacier runoff and drains to the lake once the lake is open; the two
            take their own parameter values by domain in trialParams.nc
