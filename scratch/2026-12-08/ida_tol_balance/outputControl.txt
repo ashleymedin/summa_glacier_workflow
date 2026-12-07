@@ -1,0 +1,12 @@
+! energy balance residuals and step counts for the IDA tolerance comparison
+balanceCasNrg   | 1
+balanceVegNrg   | 1
+balanceSnowNrg  | 1
+balanceSoilNrg  | 1
+balanceGlceNrg  | 1
+balanceSoilMass | 1
+numSteps        | 1
+wallClockTime   | 1
+scalarSWE       | 1
+scalarTotalSoilIce | 1
+scalarTotalRunoff | 1
