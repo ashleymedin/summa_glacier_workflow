@@ -37,3 +37,13 @@ The redrawn figures are **not** copied into the paper yet: check them, then copy
 - Slate GRU corridor fix, rebuild, re-search; general Slate search?
 - General fan overshoot.
 - Paper text for the fan and aquifer trials.
+
+## Proglacial water rule (later the same night)
+
+`scratch/2026-12-08/proglacial_rule/basins.py` lists every closed bed basin on each stream path with trust tests (`basins.csv`).
+The Ptarmigan bed lake is an artifact: its ground is ice-free in 2025-26 with no water, and the 2021 survey puts it 20 m above
+Millan's bed with no hollow. The Lemon tongue basin is still under ice in 2021, so it can't be checked. Wolverine's real lake is
+invisible to its melt-out bed (the DEM sees the water surface). Revised rule in the plan ("What the beds say"): seen water is a
+lake (footprint mask, Huggel depth); a bed basin is a lake only on a seen bed; Millan-only basins are future candidates, not
+hindcast lakes. On it, Lemon drops the Ptarmigan and tongue lakes at the next rebuild (the running Lemon aquifer search still has them).
+Not implemented yet: a script that writes each case's wetlands from the rule instead of cases.yaml choices.
