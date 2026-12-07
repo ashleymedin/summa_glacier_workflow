@@ -607,6 +607,8 @@ def main():
     p.add_argument("--pin-trial", metavar="NAME:SAMPLE",
                    help="calibrate: hold every searched parameter but the stream ones (STREAM_ONLY) at that trial of "
                         "<case>/<NAME>, e.g. calibration_5b:412")
+    p.add_argument("--free", nargs="+", default=[], metavar="NAME",
+                   help="calibrate with --pin-trial: also search these, e.g. aquiferBaseflowRate aquiferBaseflowExp")
     p.add_argument("--targets", nargs="+", help="targets in place of the case's, e.g. discharge stream_temperature modis_sca")
     a = p.parse_args()
     run_dir = os.path.join(HERE, a.case)
@@ -623,9 +625,9 @@ def main():
             name, sample = a.pin_trial.rsplit(":", 1)
             with nc4.Dataset(calibration_file(os.path.join(run_dir, name))) as d:
                 pinned = {n: float(d[n][int(sample) - 1]) for n in searched_names(search)
-                          if n in d.variables and n not in STREAM_ONLY}
+                          if n in d.variables and n not in STREAM_ONLY + a.free}
             free = [n for n in searched_names(search) if n not in pinned]
-            if not set(free) <= set(STREAM_ONLY):
+            if not set(free) <= set(STREAM_ONLY + a.free):
                 raise SystemExit(f"not in {name}, so not pinned: {', '.join(sorted(set(free) - set(STREAM_ONLY)))}")
             tie_open_water(a.case, settings, pinned)
             print(f"pinned {len(pinned)} parameters at {a.pin_trial}; searching {', '.join(free)}", flush=True)
