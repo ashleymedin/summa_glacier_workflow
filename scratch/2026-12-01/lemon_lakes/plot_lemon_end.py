@@ -7,6 +7,8 @@ mask cells of its HRU free of ice at the end, lowest bed first, up to its last d
 under ice is not drawn.
 
     python scratch/2026-12-01/lemon_lakes/plot_lemon_end.py OUT.pdf GENERAL_RUN:LABEL ADDED_RUN:LABEL STREAM_RUN
+
+STREAM_RUN "-" draws the glaciers alone, without reaches and lakes.
 """
 import glob
 import os
@@ -117,15 +119,17 @@ def main():
     pge.panel(axes[1], cfg("lemon_creek_grus"), cfg("lemon_creek_grus"), os.path.join(HERE, added.split(":")[0]), added.split(":")[1], a, "b")
     for ax, s in zip(axes, ("general", "added-data")):
         ax.set_title(f"Lemon Creek, {s} setup", fontsize=10)
-    for line in stream_overlay(axes[1], load_config(cfg("lemon_creek_grus")), os.path.join(HERE, stream), "lemon_stream_grus"):
-        print(line)
+    if stream != "-":
+        for line in stream_overlay(axes[1], load_config(cfg("lemon_creek_grus")), os.path.join(HERE, stream), "lemon_stream_grus"):
+            print(line)
     axes[1].set_xlabel(""); axes[1].set_ylabel("")
     handles = [Patch(fc=pge.ICE, ec=pge.PURPLE, lw=pge.OUTLINE_LW, label=f"model glacier, end of {year}"),
-               Line2D([], [], color=pge.PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery"),
-               Line2D([], [], color=NAVY, lw=2.4, label="model reach open at the end"),
-               Line2D([], [], color=NAVY, lw=1.0, ls=(0, (3, 2)), label="reach path under the ice"),
-               Patch(fc=LAKE, ec=LAKE_EDGE, lw=0.6, label="model lake at the end"),
-               Line2D([], [], color="black", lw=1.8, label="basin")]
+               Line2D([], [], color=pge.PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery")]
+    if stream != "-":
+        handles += [Line2D([], [], color=NAVY, lw=2.4, label="model reach open at the end"),
+                    Line2D([], [], color=NAVY, lw=1.0, ls=(0, (3, 2)), label="reach path under the ice"),
+                    Patch(fc=LAKE, ec=LAKE_EDGE, lw=0.6, label="model lake at the end")]
+    handles.append(Line2D([], [], color="black", lw=1.8, label="basin"))
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     legend_below(fig, axes[None, :], handles, 3)
     fig.savefig(out, dpi=250, bbox_inches="tight", pad_inches=0.05)
