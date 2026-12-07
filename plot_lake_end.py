@@ -42,6 +42,13 @@ from plot_basin_setup import chaikin, NAVY, BROWN, DEBRIS_EDGE, HRU_LW, OUTLINE_
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAKE, LAKE_EDGE = "#a8d8f8", "#0e7c8c"  # a light model lake under the navy reach, the observed one a dark outline
 SPREAD, SPREAD_EDGE = "#e6b862", "#b35806"  # a model delta or fan, light enough for the start pink and the end grey; the observed one a dark outline
+LAKE_LINE, SPREAD_LINE = "#3d7fc0", "#b07a1c"  # a model lake's and delta's or fan's thin solid outline, as the glaciers'
+
+
+def outline_cells(ax, t, w, colour, zorder=7.6):
+    """A thin solid outline round a wetland's cells (transform t, boolean grid w), as the model glaciers are drawn."""
+    xs, ys = t.c + t.a * (np.arange(w.shape[1]) + 0.5), t.f + t.e * (np.arange(w.shape[0]) + 0.5)
+    ax.contour(xs, ys, w.astype(float), levels=[0.5], colors=[colour], linewidths=OUTLINE_LW, zorder=zorder)
 WETLAND = 5  # SUMMA's wetland domain type
 INSET = (0.56, 0.03, 0.42, 0.36)  # lower right, axes fraction
 
@@ -148,32 +155,16 @@ def fan_polygon(config, crs, case, area):
     return substring(path, start, path.length).buffer(0.5 * area / (path.length - start), cap_style=2)
 
 
-def fan_cells(config, crs, case, area):
-    """The fan as cells of its glacier grid on the path below the stream case's reach: the cells the path crosses from the fan's
-    head down, then their neighbours, until they hold its area; (transform, cells) on a grid over the fan's stretch of path."""
+def fan_cells(config, crs, case, area, res=5.0):
+    """The fan as a band along the whole of its stretch of path, from its head (the reach's outlet) to the gauge, as wide as its
+    area over that length (SUMMA gives it an area, not a shape): (transform, cells) on a res m grid over the band."""
     from affine import Affine
-    from shapely.geometry import box
-    c = load_config(config)
-    path = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), layer="reach").to_crs(crs).geometry.iloc[0]
-    stream = case_spec(case)["stream"]
-    start = path.length - float(stream["grow_from"]) if "grow_from" in stream else float(stream["length"])
-    line = substring(path, start, path.length)
-    t = next(iter(grid_transforms(c["project_dir"], c["domain"], c["utm_epsg"])[0].values()))
-    d = t.a
-    x0, y0, x1, y1 = line.bounds
-    c0, r0 = int(np.floor((x0 - t.c) / d)) - 3, int(np.floor((t.f - y1) / d)) - 3
-    m, n = int(np.ceil((x1 - x0) / d)) + 7, int(np.ceil((y1 - y0) / d)) + 7
-    g = Affine(d, 0.0, t.c + c0 * d, 0.0, -d, t.f - r0 * d)
-    ring, along = np.full((n, m), np.inf), np.zeros((n, m))
-    for i in range(n):
-        for j in range(m):
-            cell = box(g.c + j * d, g.f - (i + 1) * d, g.c + (j + 1) * d, g.f - i * d)
-            dist = line.distance(cell)
-            ring[i, j] = 0 if dist == 0 else np.ceil(dist / d)
-            along[i, j] = line.project(cell.centroid)
-    order = np.lexsort((along.ravel(), ring.ravel()))[:int(round(area / d ** 2))]
-    w = np.zeros((n, m), bool)
-    w.flat[order] = True
+    from rasterio.features import rasterize
+    band = fan_polygon(config, crs, case, area)
+    x0, y0, x1, y1 = band.bounds
+    x0, y0, x1, y1 = x0 - 3 * res, y0 - 3 * res, x1 + 3 * res, y1 + 3 * res
+    g = Affine(res, 0.0, x0, 0.0, -res, y1)
+    w = rasterize([(band, 1)], out_shape=(int(np.ceil((y1 - y0) / res)), int(np.ceil((x1 - x0) / res))), transform=g).astype(bool)
     return g, w
 
 
@@ -199,8 +190,9 @@ def draw_wetlands(ax, model, water):
         ext = (t.c, t.c + t.a * cells[0].shape[1], t.f + t.e * cells[0].shape[0], t.f)
         for w, colour in zip(cells, [LAKE, SPREAD] if model[0] == "cells" else [SPREAD]):
             ax.imshow(np.ma.masked_where(~w, w), cmap=ListedColormap([colour]), extent=ext, alpha=0.85, interpolation="nearest", zorder=7.5)
+            outline_cells(ax, t, w, LAKE_LINE if colour == LAKE else SPREAD_LINE)
     elif model:
-        ax.add_patch(Polygon(np.asarray(model[1].exterior.coords), fc=SPREAD, ec="none", alpha=0.9, zorder=7.5))
+        ax.add_patch(Polygon(np.asarray(model[1].exterior.coords), fc=SPREAD, ec=SPREAD_LINE, lw=OUTLINE_LW, alpha=0.9, zorder=7.5))
     if water:
         w, tr = water[0], water[1]
         xs, ys = tr.c + tr.a * (np.arange(w.shape[1]) + 0.5), tr.f + tr.e * (np.arange(w.shape[0]) + 0.5)
@@ -380,8 +372,8 @@ def main():
     handles.append(Line2D([], [], color=NAVY, lw=2.2, label=f"reach, end of {year} (dashed: not on NHD)" if any(len(s) > 4 for s in specs)
                           else "reach, ice front to gauge (dashed: not on NHD)"))
     if any(len(s) > 4 for s in specs):
-        handles.append(Patch(fc=LAKE, ec="none", alpha=0.85, label=f"model lake, end of {year}"))
-        handles.append(Patch(fc=SPREAD, ec="none", alpha=0.85, label=f"model delta or fan, end of {year}"))
+        handles.append(Patch(fc=LAKE, ec=LAKE_LINE, lw=OUTLINE_LW, label=f"model lake, end of {year}"))
+        handles.append(Patch(fc=SPREAD, ec=SPREAD_LINE, lw=OUTLINE_LW, label=f"model delta or fan, end of {year}"))
     if plains - {None}:
         handles.append(Line2D([], [], color=SPREAD_EDGE, lw=1.3, ls=(0, (3, 1.5)), label="observed delta or fan, Sentinel-2 plain"))
     if observed:

@@ -50,11 +50,13 @@ SLOPE_MAX, NDVI_MAX, SWIR_WATER = 4.0, 0.2, 0.03    # degrees, -, reflectance
 LAKE_TEST, LAKE_SHARE = (0.3, 0.6, 0.25), 0.5        # NDWI, MNDWI above and blue below (acquire_lake_area.py); share of scenes
 ICE_NDSI, ICE_BLUE = 0.4, 0.25                      # median of the scenes
 NEAR, STEP, GAP, MIN_FAN, MIN_DELTA = 400.0, 10.0, 100.0, 300.0, 100.0   # m: box around the path, path sampling, gap joined, shortest plains
+STORAGE_K = 600.0                                   # s, the fan's wetlandStorageK by default, as the stream searches hold it
 
 
 def apply(spec):
     """A case spec with `forefield: true` filled from its domain's forefield.json. A fan: the reach is the path above the plain,
-    growing up it from the plain's head (grow_from), and the wetland the plain at its low-flow area A0 and median elevation.
+    growing up it from the plain's head (grow_from), and the wetland the plain at its low-flow area A0 and median elevation;
+    with `flat_area: forefield` its spread above the outlet is the fitted s over 2 wetlandStorageK (`storage_k`, default STORAGE_K).
     A delta: the wetland stays the lake and the delta is a second wetland above it, up to A0 at the plain's elevation."""
     if not spec.get("forefield"):
         return spec
@@ -67,6 +69,9 @@ def apply(spec):
         return {**spec, "delta": {**spec.get("delta", {}), "area": 0, "max_area": f["a0_m2"], "elevation": f["elevation_m"]}}
     stream = {**spec["stream"], "length": f["path_m"] - f["from_gauge_m"], "grow_from": f["from_gauge_m"]}
     wetland = {**spec.get("wetland", {}), "area": f["a0_m2"], "max_area": f["a0_m2"], "elevation": f["elevation_m"]}
+    if wetland.get("flat_area") == "forefield":  # the fitted spread: above its outlet SUMMA drains the fan as a linear reservoir,
+        k = float(wetland.get("storage_k", STORAGE_K))  # storing k Q, and spreads it as A^2 = A0^2 + 2 F (V - V0), so A^2 = A0^2 + 2 F k Q = A0^2 + s Q
+        wetland = {**wetland, "storage_k": k, "flat_area": round(f["s_m4_per_m3s"] / (2.0 * k), -2)}
     return {**spec, "stream": stream, "wetland": wetland}
 
 

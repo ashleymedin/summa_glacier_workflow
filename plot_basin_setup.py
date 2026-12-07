@@ -323,8 +323,9 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
             ib.boundary.plot(ax=ax, color=YELLOW, linewidth=1.8, linestyle="--", zorder=16)
     ax.set_xlim(left, right)
     ax.set_ylim(bottom, top)
-    ax.text(0.02, 0.98, f"({letter})", transform=ax.transAxes, ha="left", va="top", fontsize=11, fontweight="bold", zorder=20,
-            bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5))
+    if letter:
+        ax.text(0.02, 0.98, f"({letter})", transform=ax.transAxes, ha="left", va="top", fontsize=11, fontweight="bold", zorder=20,
+                bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.5))
     ax.set_aspect("equal")
     ax.set_xticks([])
     ax.set_yticks([])
@@ -346,11 +347,11 @@ def draw_start_lakes(ax, c, case):
     """The lakes a split stream case has open from the start (its cases.yaml wetlands with an area, set from the imagery), drawn
     as the open water of the case's lake scene (cases.yaml lake_scene)."""
     import yaml
-    from plot_lake_end import LAKE, water_shape
+    from plot_lake_end import LAKE, LAKE_LINE, water_shape
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
     shp = water_shape(os.path.join(HERE, spec["lake_scene"]), c["utm_crs"])
     if shp is not None:
-        gpd.GeoSeries([shp]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=9)
+        gpd.GeoSeries([shp]).plot(ax=ax, color=LAKE, edgecolor=LAKE_LINE, linewidth=OUTLINE_LW, alpha=0.85, zorder=9)
 
 
 def r_label(ax, x, y, k):
@@ -393,7 +394,7 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None, box=None):
     that opens with the ice has no area at the start, so it is not drawn. Without a run, the lake's basin mask or the fan at its
     cases.yaml area."""
     from matplotlib.colors import ListedColormap
-    from plot_lake_end import INSET, LAKE, SPREAD, draw_reach, fan_cells, inset_box, reach_span, start_wetlands, wetland_areas
+    from plot_lake_end import INSET, LAKE, LAKE_LINE, SPREAD, SPREAD_LINE, outline_cells, draw_reach, fan_cells, inset_box, reach_span, start_wetlands, wetland_areas
     crs = load_config(config)["utm_crs"]
     if run is None:
         kind, *geom = start_wetlands(config, crs, case)
@@ -401,8 +402,9 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None, box=None):
             t, cells = geom
             ext = (t.c, t.c + t.a * cells.shape[1], t.f + t.e * cells.shape[0], t.f)
             ax.imshow(np.ma.masked_where(~cells, cells), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.9, interpolation="nearest", zorder=15.5)
+            outline_cells(ax, t, cells, LAKE_LINE, zorder=15.6)
         else:
-            ax.add_patch(MplPolygon(np.asarray(geom[0].exterior.coords), fc=SPREAD, ec="none", alpha=0.9, zorder=15.5))
+            ax.add_patch(MplPolygon(np.asarray(geom[0].exterior.coords), fc=SPREAD, ec=SPREAD_LINE, lw=OUTLINE_LW, alpha=0.9, zorder=15.5))
         return None
     span = reach_span(case, run, end=False)
     draw_reach(ax, config, crs, (0.0, sum(span)), lw=2.8, zorder=15)  # on down to the gauge, under its fan
@@ -424,6 +426,7 @@ def draw_start_wetlands(ax, config, case, run=None, redraw=None, box=None):
     draw_reach(inset, config, crs, (0.0, sum(span)), lw=2.2, zorder=15)
     ext = (t.c, t.c + t.a * w.shape[1], t.f + t.e * w.shape[0], t.f)
     inset.imshow(np.ma.masked_where(~w, w), cmap=ListedColormap([SPREAD]), extent=ext, alpha=0.9, interpolation="nearest", zorder=15.5)
+    outline_cells(inset, t, w, SPREAD_LINE, zorder=15.6)
     ax.indicate_inset_zoom(inset, edgecolor="black", linewidth=0.8)
     return span
 
@@ -497,12 +500,12 @@ def main():
             started = any(len(cs) > 1 for cs in cases)  # the case's own reach at the start replaces the path to the recent front
             args = (config, a, setup, [g for g in gpd.GeoSeries(keep_out, crs=32606).to_crs(keep_crs)])
             front = load_config(configs["added"])["project_dir"] if "added" in configs else None
-            panel(axes[i, j], *args, "abcdefgh"[i * len(a.setups) + j], front, front_reach=not started)
+            panel(axes[i, j], *args, "abcdefgh"[i * len(a.setups) + j] if axes.size > 1 else "", front, front_reach=not started)
             kind = "general setup" if setup == "general" else "added-data setup" if "general" in configs else "setup"
             for case, *run in cases:
                 draw_start_wetlands(axes[i, j], config, case, os.path.join(HERE, run[0]) if run else None,
                                     lambda inset: panel(inset, *args, "", front, front_reach=False), boxes.get(basin))
-            axes[i, j].set_title(f"{basin.replace('_', ' ').title()}, {kind}", fontsize=10)
+            axes[i, j].set_title(f"{basin.replace('_', ' ').title()}" + (f", {kind}" if kind != "setup" else ""), fontsize=10)
     confs = [load_config(cfg) for cfg in used]
     glaciers = [c for c in confs if c.get("main_glacier") or c["domain"] in ("Wolverine", "Gulkana")]
     grus = any(c.get("grus") for c in confs)
@@ -551,14 +554,15 @@ def main():
         if any(b in a.basins for b in SCENES) or a.image_box:
             handles.append(Line2D([], [], color=YELLOW, lw=1.8, ls="--", label="area of the proglacial image"))
     if a.start_lakes:
-        from plot_lake_end import LAKE
-        handles.append(Patch(fc=LAKE, alpha=0.85, label="lake at the start"))
+        from plot_lake_end import LAKE, LAKE_LINE
+        handles.append(Patch(fc=LAKE, ec=LAKE_LINE, lw=OUTLINE_LW, alpha=0.85, label="lake at the start"))
     if a.wetlands:
-        from plot_lake_end import LAKE, SPREAD
+        from plot_lake_end import LAKE, LAKE_LINE, SPREAD, SPREAD_LINE
         if any(len(w.split(":")) > 3 for w in a.wetlands):  # the lakes and deltas open with the ice, so only a fan has area at the start
-            handles.append(Patch(fc=SPREAD, alpha=0.9, label="fan at the start"))
+            handles.append(Patch(fc=SPREAD, ec=SPREAD_LINE, lw=OUTLINE_LW, alpha=0.9, label="fan at the start"))
         else:
-            handles += [Patch(fc=LAKE, alpha=0.9, label="lake basin, where the lake and delta open"), Patch(fc=SPREAD, alpha=0.9, label="fan")]
+            handles += [Patch(fc=LAKE, ec=LAKE_LINE, lw=OUTLINE_LW, alpha=0.9, label="lake basin, where the lake and delta open"),
+                        Patch(fc=SPREAD, ec=SPREAD_LINE, lw=OUTLINE_LW, alpha=0.9, label="fan")]
     fig.tight_layout(rect=(0, 0.07, 1, 1), h_pad=3.0)
     legend_below(fig, axes, handles, min(len(handles), 3 if len(a.setups) == 1 else 4))
     os.makedirs(os.path.dirname(os.path.abspath(a.output)), exist_ok=True)

@@ -34,9 +34,8 @@ from compare_glacier_change import THICK4AREA  # noqa: E402
 from domain_config import load_config  # noqa: E402
 from glacier_cold_state import grid_transforms  # noqa: E402
 from plot_basin_setup import NAVY, HRU_LW, chaikin, legend_below, r_label, soft  # noqa: E402
-from plot_lake_end import LAKE, LAKE_EDGE  # noqa: E402  Figure lake_end's colours
+from plot_lake_end import LAKE, LAKE_EDGE, LAKE_LINE, outline_cells  # noqa: E402  Figure lake_end's colours
 
-OBSERVED = "data/domain_LemonCreek_grus/observations/lake_area/lemon_lakes_2026-09-12.tif"  # lake_mask.py, Sentinel-2 12 Sep 2026
 WETLAND = 5
 
 
@@ -112,19 +111,14 @@ def stream_overlay(axes, c, run, case, labels=True):
             if wet.any():
                 for ax in axes:
                     ax.imshow(np.ma.masked_where(~wet, wet), cmap=ListedColormap([LAKE]), extent=ext, alpha=0.85, interpolation="nearest", zorder=7.5)
+                    outline_cells(ax, t, wet, LAKE_LINE)
                 r, q = np.nonzero(wet)
                 boxes.append((c["grus"][u]["name"], (t.c + t.a * q.min(), t.f + t.e * (r.max() + 1), t.c + t.a * (q.max() + 1), t.f + t.e * r.min())))
             notes.append(f"HRU {hid_k} bed lake {area / 1e6:.3f} km2 of {cells.sum() * cell / 1e6:.3f} km2 basin, {free.sum() * cell / 1e6:.3f} km2 free")
             break
     if scene is not None:
         for ax in axes:
-            gpd.GeoSeries([scene]).plot(ax=ax, color=LAKE, edgecolor="none", alpha=0.85, zorder=7.5)
-    import rasterio
-    with rasterio.open(os.path.join(HERE, OBSERVED)) as r:  # the scene's open water, as lake_end's observed lake
-        w, tr = r.read(1) == 1, r.transform
-    xs, ys = tr.c + tr.a * (np.arange(w.shape[1]) + 0.5), tr.f + tr.e * (np.arange(w.shape[0]) + 0.5)
-    for ax in axes:
-        ax.contour(xs, ys, soft(w), levels=[0.5], colors=[LAKE_EDGE], linewidths=1.3, linestyles="--", zorder=9)
+            gpd.GeoSeries([scene]).plot(ax=ax, color=LAKE, edgecolor=LAKE_LINE, linewidth=pge.OUTLINE_LW, alpha=0.85, zorder=7.5)
     return notes, boxes
 
 
@@ -176,8 +170,7 @@ def main():
                Line2D([], [], color=pge.PURPLE, lw=HRU_LW, ls="--", label="observed outline, late-summer imagery")]
     if stream != "-":
         handles += [Line2D([], [], color=NAVY, lw=2.2, label=f"reach, end of {year} (dashed: not on NHD)"),
-                    Patch(fc=LAKE, ec="none", alpha=0.85, label=f"model lake, end of {year}"),
-                    Line2D([], [], color=LAKE_EDGE, lw=1.3, ls="--", label="observed lake, late-summer scene")]
+                    Patch(fc=LAKE, ec=LAKE_LINE, lw=pge.OUTLINE_LW, alpha=0.85, label=f"model lake, end of {year}")]
     handles.append(Line2D([], [], color="black", lw=1.8, label="basin"))
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     legend_below(fig, axes[None, :], handles, 3)
