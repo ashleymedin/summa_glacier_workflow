@@ -35,6 +35,10 @@ that differ between the upland soil and the debris are then written into its tri
   delta    a second wetland in the lake's HRU, the braided delta above it (area, elevation, and the wetland keys above plus
            flat_area, storage_k and fetch): it takes the glacier runoff and drains to the lake once the lake is open; the two
            take their own parameter values by domain in trialParams.nc
+  proglacial  true: each wetland (a list in order down the path) takes its lake from the domain's proglacial.json
+           (proglacial_water.py): the footprint's area as max_area, Huggel's depth as outlet_depth, its Copernicus surface as
+           elevation and SUMMA's paraboloid as shape; a lake under the start ice opens on its footprint cells (wetlandMask), an open one starts full; keys given
+           in cases.yaml win
   forefield  true: the reach and its fan or delta from the domain's forefield.json (forefield.py): for a fan the reach the path above
            the plain, growing from its head, and the wetland the plain at its low-flow area and elevation; for a delta the `delta`
            keys get its low-flow area and elevation; no wetland where it finds none
@@ -477,6 +481,12 @@ def wetland_domain(inputs, wetland, domain, param_lines=True):
     if wetland.get("basin") == "bed":
         subprocess.run([sys.executable, os.path.join(HERE, "bed_lake.py"), os.path.join(inputs, "attributes.nc"), yaml_path,
                         "--write", "--hru", str(int(ids[ix])), *opts], check=True)
+    elif "footprint" in wetland:  # the lake's seen footprint (proglacial: true)
+        fp = os.path.join(inputs, f"wetland_footprint_{int(ids[ix])}.json")
+        with open(fp, "w") as f:
+            json.dump(wetland["footprint"], f)
+        subprocess.run([sys.executable, os.path.join(HERE, "wetland_mask.py"), os.path.join(inputs, "attributes.nc"),
+                        os.path.join(HERE, "domains", f"{domain}.yaml"), str(max_area), str(int(ids[ix])), "--footprint", fp], check=True)
     elif "mask" in wetland:
         if max_area <= 0:
             raise SystemExit("wetland: a mask needs max_area")
@@ -484,6 +494,30 @@ def wetland_domain(inputs, wetland, domain, param_lines=True):
                         os.path.join(HERE, "domains", f"{domain}.yaml"), str(max_area), str(int(ids[ix])),
                         "--box", str(wetland["mask"])], check=True)
     return int(ids[ix])
+
+
+def proglacial_lakes(spec):
+    """A case spec with `proglacial: true` given its lakes from the domain's proglacial.json, upstream first, one per wetland."""
+    if not spec.get("proglacial"):
+        return spec
+    c = load_config(os.path.join(HERE, "domains", f"{spec['domain']}.yaml"))
+    with open(os.path.join(HERE, c["project_dir"], "observations", "proglacial", "proglacial.json")) as f:
+        rule = json.load(f)
+    lakes = sorted((lk for p in rule["paths"].values() for lk in p["lakes"]), key=lambda lk: -lk["from_gauge_m"])
+    wets = spec.get("wetland", [])
+    one = isinstance(wets, dict)
+    wets = [wets] if one else wets
+    if len(wets) != len(lakes):
+        raise SystemExit(f"{spec['domain']}: proglacial.json has {len(lakes)} lake(s), the case {len(wets)} wetland(s)")
+    out = []
+    for w, lk in zip(wets, lakes):
+        r = {"max_area": lk["area_m2"], "outlet_depth": lk["depth"], "elevation": lk["elevation"], "shape": 1.0}  # SUMMA's paraboloid
+        if lk["under_start_ice"] >= 0.5:  # shut under the start ice: it opens on its footprint as the ice leaves
+            r.update(area=0, footprint={"crs": rule["crs"], "wkt": lk["footprint"]})
+        else:
+            r.update(area=lk["area_m2"], depth=lk["depth"])
+        out.append({**r, **w})
+    return {**spec, "wetland": out[0] if one else out}
 
 
 def wetland_param_lines(params, wetland):
@@ -903,7 +937,7 @@ def main():
                 if key in parent:
                     cases[name].setdefault(key, parent[key])
         from forefield import apply
-        build(name, apply(cases[name]), cases_dir)
+        build(name, proglacial_lakes(apply(cases[name])), cases_dir)
 
 
 if __name__ == "__main__":

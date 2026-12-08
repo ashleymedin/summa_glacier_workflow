@@ -1,5 +1,6 @@
 {
  "case": "gulkana_general_stream",
+ "crs": "EPSG:32606",
  "last_survey": "2021/09/19",
  "scenes": [
   "2025-08-01",

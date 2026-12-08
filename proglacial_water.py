@@ -15,7 +15,9 @@ Along each reach path (the gauge up the bed to the glacier head; one per GRU on 
   3. Flat ground with a wide floor is a plain: a delta if it ends at a lake, a fan otherwise (forefield.py's forefield.json).
   4. The rest of the path is reach.
 
-Writes <project_dir>/observations/proglacial/proglacial.json (lakes, plain, candidates, artifacts per path) and prints a table;
+Writes <project_dir>/observations/proglacial/proglacial.json (lakes, plain, candidates, artifacts per path; each lake with its
+footprint, surface elevation on Copernicus and share under the case's start ice, which build_cases.py's `proglacial` key takes)
+and prints a table;
 --check compares it with the case's cases.yaml wetlands and says where they differ.
 
     ./proglacial_water.py CASE [--check]
@@ -67,6 +69,33 @@ def water_lakes(tifs, crs, path=None):
         sides = sorted(np.hypot(np.diff(xs[:3]), np.diff(ys[:3])))
         out.append((g, g.area, sides[1] / max(sides[0], 1.0)))
     return out
+
+
+def cells_in(g, step=10.0):
+    """Points every `step` m inside a polygon, as x and y arrays."""
+    x0, y0, x1, y1 = g.bounds
+    xs, ys = np.meshgrid(np.arange(x0 + step / 2, x1, step), np.arange(y0 + step / 2, y1, step))
+    inside = np.array([g.contains(Point(x, y)) for x, y in zip(xs.ravel(), ys.ravel())], bool)
+    return xs.ravel()[inside], ys.ravel()[inside]
+
+
+def under_start_ice(at, cs, tr, g):
+    """The share of a lake footprint under the case's start ice (thicker than THICK4AREA on a glacier grid), 0 off the grids."""
+    xs, ys = cells_in(g)
+    ice = np.zeros(xs.size, bool)
+    s0 = np.ma.filled(cs["surface_elev"][:].astype(float), np.nan)
+    for u in range(at.dimensions["gru"].size):
+        for k in range(at.dimensions["grid"].size):
+            gid, ny, nx = int(at["gridId"][k, u]), int(at["ny"][k, u]), int(at["nx"][k, u])
+            if gid <= 0:
+                continue
+            bed = np.ma.filled(at["bed_elev"][:ny, :nx, k, u].astype(float), np.nan)
+            col, row = (~tr[gid]) * (xs, ys)
+            i, j = np.floor(col).astype(int), np.floor(row).astype(int)
+            on = (i >= 0) & (i < nx) & (j >= 0) & (j < ny)
+            thick = s0[:ny, :nx, k, u] - bed
+            ice[on] |= np.nan_to_num(thick[j[on], i[on]]) > THICK4AREA
+    return round(float(ice.mean()), 2) if xs.size else 0.0
 
 
 def bed_basins(at, cs, tr, crs, path, late, ice_today):
@@ -160,17 +189,22 @@ def main():
         ok = (r >= 0) & (r < glacier_now.shape[0]) & (k >= 0) & (k < glacier_now.shape[1])
         return np.where(ok, glacier_now[np.clip(r, 0, glacier_now.shape[0] - 1), np.clip(k, 0, glacier_now.shape[1] - 1)], False)
     def on_ice(g):
-        """The share of a water patch on today's ice, sampled every 10 m."""
-        x0, y0, x1, y1 = g.bounds
-        xs, ys = np.meshgrid(np.arange(x0, x1 + 10.0, 10.0), np.arange(y0, y1 + 10.0, 10.0))
-        inside = np.array([g.contains(Point(x, y)) for x, y in zip(xs.ravel(), ys.ravel())])
-        return float(ice_today(xs.ravel()[inside], ys.ravel()[inside]).mean()) if inside.any() else 0.0
+        """The share of a water patch on today's ice."""
+        xs, ys = cells_in(g)
+        return float(ice_today(xs, ys).mean()) if xs.size else 0.0
+    to_ll = Transformer.from_crs(crs, 4326, always_xy=True)
+
+    def surface_of(g):
+        """A lake's surface elevation (m): the median of Copernicus GLO-30 over its footprint."""
+        lon, lat = to_ll.transform(*cells_in(g))
+        z = sample(sorted(glob.glob(COP)), np.asarray(lon), np.asarray(lat))
+        return round(float(np.nanmedian(z)), 1)
     late = sorted(glob.glob(os.path.join(HERE, pg["late_dem"], "*.tif")))
     tifs = [os.path.join(HERE, t) for t in pg["water"]]
     ff = os.path.join(HERE, c["project_dir"], "observations", "forefield", "forefield.json")
     plain = json.load(open(ff)) if os.path.exists(ff) and not c.get("grus") else None
     inputs = os.path.join(HERE, spec["dest"], "summa_inputs")
-    result = {"case": a.case, "last_survey": last_date, "scenes": scene_dates, "paths": {}}
+    result = {"case": a.case, "crs": str(crs), "last_survey": last_date, "scenes": scene_dates, "paths": {}}
     with nc4.Dataset(os.path.join(inputs, "attributes.nc")) as at, nc4.Dataset(os.path.join(inputs, "coldState.nc")) as cs:
         for name, path in paths:
             path = linemerge(path) if path.geom_type == "MultiLineString" else path
@@ -180,7 +214,9 @@ def main():
                     continue
                 c0 = gpd.GeoSeries([g.centroid], crs=crs).to_crs(4326).iloc[0]
                 lakes.append(dict(source="water", area_m2=round(area), elongation=round(elong, 1), depth=round(huggel_depth(area), 1),
-                                  lon=round(c0.x, 4), lat=round(c0.y, 4), from_gauge_m=round(path.length - path.project(g.centroid))))
+                                  elevation=surface_of(g), under_start_ice=under_start_ice(at, cs, tr, g),
+                                  lon=round(c0.x, 4), lat=round(c0.y, 4), from_gauge_m=round(path.length - path.project(g.centroid)),
+                                  footprint=g.wkt))
             basins = bed_basins(at, cs, tr, crs, path, late, ice_today)
             polys = [g for g, _, e in water_lakes(tifs, crs) if e < MAX_ELONG and on_ice(g) <= 0.5]  # any lake of the domain, whichever path finds it
             seen_keys, candidates, artifacts = set(), [], []

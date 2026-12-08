@@ -530,8 +530,8 @@ wolverine_stream_delta:
   stream: {length: 2100, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
-  wetland: {area: 0, max_area: 57000, mask: 0, elevation: 425, outlet_depth: 2.25, shape: 0.59, sed_conc: 7.5e-4, settle_vel: 1.0e-5,
-            fetch: 200, flat_area: floor}
+  proglacial: true                              # the lake from proglacial_water.py: footprint 0.0435 km2, Huggel depth 9.2 m, Copernicus surface
+  wetland: {sed_conc: 7.5e-4, settle_vel: 1.0e-5, fetch: 200, flat_area: floor}   # sediment fitted at 2.25 m deep: refit at 9.2 m
   delta: {area: 0, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
           use_mask: 1, feeds_next: 1, flat_area: floor}
   decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
@@ -559,7 +559,8 @@ wolverine_general_stream:
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
   gauge: usgs:15236900                          # the calibration gauge: its channel measurements fit each reach's Manning n (reach_roughness.py)
-  wetland: {area: 0, basin: bed, sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}
+  proglacial: true                              # the same lake as the added-data case, by the same rule
+  wetland: {sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}   # sediment fitted at the Millan bed's depth: refit at 9.2 m
   delta: {outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0, use_mask: 1, feeds_next: 1, flat_area: floor}
   decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
   permafrost: cci                               # where, temperatures and active layer from ESA CCI
@@ -591,10 +592,11 @@ lemon_stream_grus:
   glacier_k: length
   gru_snow: [1, 2]                              # as lemon_grus_snow
   albedo_gru: [1, 2, 3]
-  wetland:                                      # Thomas Glacier's water through its three lakes in series, open from the start at their Sentinel-2 July-September median areas 2017-26 (Landsat 2003-13 the same within its 30 m; the NHD outlines are 40% larger; scratch/2026-12-07/lemon_lakes_2004) and elevations (Copernicus), fetch scaled with the root of the area, mean depth 0.104 A^0.42 of glacial lakes (Huggel et al. 2002; no bathymetry, scratch/2026-12-02/lake_depth); the beds' basins under Ptarmigan and Lemon Creek Glacier are not lakes (proglacial_water.py)
-    - {hru: 1, area: 72000, elevation: 851, depth: 11.4, outlet_depth: 11.4, fetch: 420, feeds_next: 1, use_mask: 0}   # upper lake
-    - {hru: 1, area: 53000, elevation: 712, depth: 10.0, outlet_depth: 10.0, fetch: 325, feeds_next: 1, use_mask: 0}   # Lake Thomas
-    - {hru: 1, area: 20000, elevation: 542, depth: 6.7, outlet_depth: 6.7, fetch: 255, use_mask: 0}                  # lower lake
+  proglacial: true                              # areas, depths and elevations from proglacial_water.py (largest late-summer water, Huggel depth, Copernicus)
+  wetland:                                      # Thomas Glacier's water through its three lakes in series, open from the start; fetch scaled with the root of the area; the beds' basins under Ptarmigan and Lemon Creek Glacier are not lakes (proglacial_water.py)
+    - {hru: 1, fetch: 420, feeds_next: 1, use_mask: 0}   # upper lake
+    - {hru: 1, fetch: 325, feeds_next: 1, use_mask: 0}   # Lake Thomas
+    - {hru: 1, fetch: 255, use_mask: 0}                  # lower lake
     # no bed lakes (proglacial_water.py, 8 Dec): below Ptarmigan Glacier the ice has gone and the ground is dry, 20 m above Millan's bed
     # (an artifact); at Lemon Creek Glacier's tongue the basin is still under ice (a candidate for projections, not the hindcast)
   decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}

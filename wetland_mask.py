@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Write a wetlandMask grid into a case's attributes.nc: the lowest valid-bed cells of the wetland's HRU inside a
-domain's lake box, as many as make up the lake's largest area, so SUMMA opens the wetland as the glacier leaves them.
+domain's lake box, as many as make up the lake's largest area, so SUMMA opens the wetland as the glacier leaves them;
+with --footprint, the HRU's valid-bed cells whose centres lie in the lake's seen footprint instead.
 
     ./wetland_mask.py ATTRIBUTES DOMAIN_YAML MAX_AREA_M2 HRU_ID [--box N]     N indexes observations.lake_area (default 0)
+    ./wetland_mask.py ATTRIBUTES DOMAIN_YAML MAX_AREA_M2 HRU_ID --footprint FILE.json   {"crs": ..., "wkt": ...} (proglacial_water.py)
 """
 
 import argparse
@@ -25,11 +27,19 @@ def main():
     ap.add_argument("max_area", type=float)
     ap.add_argument("hru", type=int, help="hruId of the wetland's HRU")
     ap.add_argument("--box", type=int, default=0)
+    ap.add_argument("--footprint", help="JSON with the lake footprint's crs and wkt")
     a = ap.parse_args()
     c = load_config(a.domain)
     tr, crs = grid_transforms(c["project_dir"], c["domain"], c["utm_epsg"])
     ll = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
-    box = c["observations"]["lake_area"][a.box]["box"]
+    box = None if a.footprint else c["observations"]["lake_area"][a.box]["box"]
+    if a.footprint:
+        import json
+        from shapely import wkt
+        from shapely.geometry import Point
+        fp = json.load(open(a.footprint))
+        to_fp = Transformer.from_crs(crs, fp["crs"], always_xy=True)
+        foot = wkt.loads(fp["wkt"])
     with nc4.Dataset(a.attributes, "a") as at:
         if "wetlandMask" not in at.variables:
             at.createVariable("wetlandMask", "f8", at["bed_elev"].dimensions, fill_value=0.0)
@@ -40,10 +50,14 @@ def main():
                                    float(at["dx"][g, 0]), float(at["dy"][g, 0]))
             bed = np.ma.filled(at["bed_elev"][:ny, :nx, g, 0].astype(float), np.nan)
             jj, ii = np.mgrid[0:ny, 0:nx]
-            lon, lat = ll.transform(*(tr[gid] * (ii + 0.5, jj + 0.5)))
-            inbox = (lon >= box[0]) & (lon <= box[2]) & (lat >= box[1]) & (lat <= box[3]) & np.isfinite(bed) \
-                & (np.ma.filled(at["cell2hruId"][:ny, :nx, g, 0], -1) == a.hru)
-            n = min(int(round(a.max_area/(dx*dy))), int(inbox.sum()))
+            mine = np.isfinite(bed) & (np.ma.filled(at["cell2hruId"][:ny, :nx, g, 0], -1) == a.hru)
+            if a.footprint:
+                fx, fy = to_fp.transform(*(tr[gid] * (ii + 0.5, jj + 0.5)))
+                inbox = mine & np.array([foot.contains(Point(x, y)) for x, y in zip(np.ravel(fx), np.ravel(fy))]).reshape(bed.shape)
+            else:
+                lon, lat = ll.transform(*(tr[gid] * (ii + 0.5, jj + 0.5)))
+                inbox = mine & (lon >= box[0]) & (lon <= box[2]) & (lat >= box[1]) & (lat <= box[3])
+            n = int(inbox.sum()) if a.footprint else min(int(round(a.max_area/(dx*dy))), int(inbox.sum()))
             if n == 0:
                 continue
             pick = np.argsort(np.where(inbox, bed, np.inf), axis=None)[:n]
@@ -52,7 +66,7 @@ def main():
             print(f"grid {gid}: {n} cells, {n*dx*dy:.0f} m2, bed {np.sort(bed.ravel()[pick])[[0, -1]].round()} m")
         at["wetlandMask"][:] = mask
     if not mask.any():
-        raise SystemExit(f"{a.attributes}: no cell of HRU {a.hru} with a bed inside the lake box")
+        raise SystemExit(f"{a.attributes}: no cell of HRU {a.hru} with a bed inside the lake {'footprint' if a.footprint else 'box'}")
 
 
 if __name__ == "__main__":
