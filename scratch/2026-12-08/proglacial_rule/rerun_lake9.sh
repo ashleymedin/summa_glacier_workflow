@@ -3,7 +3,7 @@
 # Millan-basin reruns (stream_r12aq_rerun/sample_133_aq, calibration_r12_rerun/sample_443_ff); sediment not refitted yet; summa_r12.
 cd "$(dirname "$0")/../../.."; export PATH=/Users/amedin/miniconda3/envs/glacier/bin:$PATH OMPI_MCA_mpi_yield_when_idle=1 SUMMA_DIR=$HOME/Research/SummaSundials/summa_r12
 caffeinate -ims -w $$ & disown
-L=scratch/2026-12-08/proglacial_rule; step() { n=$1; shift; echo "$(date '+%m-%d %H:%M') $n"; "$@" < /dev/null > $L/rerun_$n.log 2>&1 && echo "$(date '+%m-%d %H:%M') $n done" || { echo "$(date '+%m-%d %H:%M') $n failed"; exit 1; }; }
+L=$PWD/scratch/2026-12-08/proglacial_rule; step() { n=$1; shift; echo "$(date '+%m-%d %H:%M') $n"; "$@" < /dev/null > $L/rerun_$n.log 2>&1 && echo "$(date '+%m-%d %H:%M') $n done" || { echo "$(date '+%m-%d %H:%M') $n failed"; exit 1; }; }
 until grep -q "all done\|failed" $L/rebuild_wolverine.log 2>/dev/null; do sleep 60; done
 grep -q failed $L/rebuild_wolverine.log && { echo "rebuild failed"; exit 1; }
 X=""; for v in scalarStreamTemp scalarStreamOutflow scalarStreamLatInflow scalarStreamWetFrac scalarWetlandFullArea scalarLakeIceThick scalarLakeWhiteIceThick scalarSnowDepth; do X="$X --extra $v"; done
