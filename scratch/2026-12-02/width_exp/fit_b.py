@@ -33,3 +33,12 @@ for s, n in names.items():
     b, a = np.polyfit(np.log(d.Q), np.log(d.W), 1); res = np.log(d.W) - (a + b * np.log(d.Q))
     se = res.std(ddof=2) / np.sqrt(((np.log(d.Q) - np.log(d.Q).mean())**2).sum())
     print(f'  {n:18s} b={b:.2f} +- {1.96*se:.2f} (95%)  n={len(d)}')
+
+print('\nWidth at the mean flow from the same fit (m): the gauge section, not the reach')
+QM = {'15236900': 5.28, '15478040': 2.34, '15052000': 5.39, '15564879': 2.29}
+for s, n in names.items():
+    d = pd.DataFrame([f['properties'] for f in json.load(open(f'{D}/ch_{s}.json'))['features']])
+    d['Q'] = pd.to_numeric(d.channel_flow, errors='coerce') * 0.0283168; d['W'] = pd.to_numeric(d.channel_width, errors='coerce') * 0.3048
+    d = d[(d.Q > 0) & (d.W > 0) & (d.measurement_type != 'Ice') & (pd.to_datetime(d.time).dt.year >= 2000)]
+    b, a = np.polyfit(np.log(d.Q), np.log(d.W), 1)
+    print(f'  {n:18s} W({QM[s]} m3/s) = {np.exp(a) * QM[s] ** b:.1f} m')
