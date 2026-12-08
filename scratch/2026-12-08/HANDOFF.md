@@ -125,12 +125,12 @@ Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`,
   flow (0.70, 0.46). It is upland autumn rain, multiplied by 457's precipMultip@upland 2.28 under `upland_precip: total` (round 12).
   r11 466 (snow-only multiplier): 0.87 vs 0.68 gauge, baseflow 0.41; r12 457: 1.36, baseflow 0.97
   (`aquifer_heat/autumn_budget.py`, `aquifer_heat/autumn_r11_r12.py`). Needs a stage-1 decision from the user (plan, "Cause of the
-  autumn excess"): snow-only upland multiplier, or rain and snow apart with rain near 1. Stage 2 waits on it.
+  autumn excess"): snow-only upland multiplier, or rain and snow apart with rain near 1. Stage 2 waits on it. Decided: apart (round 13).
 - `proglacial_rule/rebuild_wolverine.sh`: both Wolverine stream cases rebuilt on the rule's lake and spun up;
   `proglacial_rule/rerun_lake9.sh` then reruns 133 (`stream_r12aq_rerun/sample_133_lake9`) and 443
   (`calibration_r12_rerun/sample_443_lake9`) for the 9.2 m vs 2.25 m comparison; sediment not refitted yet.
 
-## 8 Dec, late: round 13 running
+## 8 Dec, late: round 13 running (stopped 9 Dec, see below)
 
 - `scratch/2026-12-08/r13/run.sh` (3c8f997): upland_precip split on wolverine_added_10b, wolverine_general, gulkana_added_10b,
   gulkana_general, lemon_grus_snow, lemon_general_grus; seeds 42 (calibration_r13) and 43 (calibration_r13_s43), 32x15, two at a time,
@@ -146,7 +146,14 @@ Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`,
 
 - The 8 Dec launch searched precipMultip@upland (rain and snow) with frozenPrecipMultip@upland on top, so the snow was a ratio to the
   rain (effective snow 0.04-10). Stopped after ~100 trials per Wolverine case; outputs deleted.
-- SUMMA `liquidPrecipMultip` (rain only, default 1) on branch `liquid-precip` (b0386d82, changelog 108), worktree summa_r13p from
-  round 12's 86766a64; not merged into multi-calib (its checkout has uncommitted edits to the same dshare files).
-- `split` now searches liquidPrecipMultip@upland (rain bounds) and frozenPrecipMultip@upland (0.2-5), precipMultip left at 1 (6be928e).
+- SUMMA multi-calib (dc3a600c) and develop (40833c3f): precipMultip is gone, replaced in its slot by `liquidPrecipMultip` (rain only,
+  default 1); snow is times frozenPrecipMultip alone. Changelog entry 104 rewritten for it on both. SUMMA stops (err 40) on a
+  localParamInfo line it does not know, so a case listing precipMultip needs summa_r12 or summa_r13p.
+- summa_r13p (branch `liquid-precip`, round 12's 86766a64 + liquidPrecipMultip on top of precipMultip, changelog 108) is only round 13's
+  binary: same solutions as multi-calib with precipMultip at 1. Do not merge it; delete branch and worktree after round 13.
+- `split` searches liquidPrecipMultip@upland (rain bounds) and frozenPrecipMultip@upland (0.2-5) (6be928e); the split cases' precipMultip
+  lines are removed (ea3dde4), so they run on new binaries too.
+- `upland_precip: total` (the *_pm cases) and the stream cases still list precipMultip: summa_r12 only. Their pinned round-12 trials
+  (443, 457, 133, 342) carry precipMultip@upland = x; on a new binary that is liquidPrecipMultip@upland = x and frozenPrecipMultip@upland =
+  x times the trial's frozen value, and the precipMultip line comes out of localParamInfo. Not done in calibrate.py yet.
 - `scratch/2026-12-09/r13/run.sh` on summa_r13p, same cases, seeds and sizes; logs runs/logs/2026-12-09r13.
