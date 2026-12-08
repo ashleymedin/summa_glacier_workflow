@@ -238,5 +238,4 @@ tempLapseRate             |     0.005466 |       0.0000 |       0.0098
 glacierWindFactor         |     0.595400 |       0.3000 |       1.5000
 glacierTempReduction      |     0.789900 |       0.0000 |       1.0000
 firnViscosity             |   3.2363e+13 |   1.0000e+12 |   1.0000e+14
-precipMultip              |     1.000000 |       0.2000 |       5.0000
 liquidPrecipMultip        |     1.000000 |       0.2000 |       5.0000

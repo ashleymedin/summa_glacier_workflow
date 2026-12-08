@@ -903,7 +903,7 @@ def build_inputs(name, spec, cases_dir):
         set_glacier_snowfall(inputs, source, c.get("snow_top"), spec.get("upland_snow_grad"))
         for q, (v, lo, hi) in spec.get("local_params", {}).items():  # parameter lines the template lacks, which a stream case inherits
             set_param_line(os.path.join(inputs, "localParamInfo.txt"), q, v, lo, hi)
-        if spec.get("upland_precip") == "total":  # SUMMA's precipMultip, rain and snow, which binaries before it reject
+        if spec.get("upland_precip") == "total":  # precipMultip, rain and snow: only summa_r12 and summa_r13p have it
             set_param_line(os.path.join(inputs, "localParamInfo.txt"), "precipMultip", 1.0, 0.2, 5.0)
         if spec.get("upland_precip") == "split":  # SUMMA's liquidPrecipMultip, the rain apart from the snow
             set_param_line(os.path.join(inputs, "localParamInfo.txt"), "liquidPrecipMultip", 1.0, 0.2, 5.0)
