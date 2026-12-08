@@ -71,9 +71,9 @@ STREAM_ONLY = ["wetlandStorageK", "wetlandMinDepth", "wetlandPoolCooling",
 STREAM = DOMAIN + STREAM_ONLY
 
 SEARCHES = {
-    "paper1": {"params": PAPER1, "logs": ["k_soil", "aquiferBaseflowRate", "k_macropore"],
+    "paper1": {"params": PAPER1, "logs": ["k_soil", "aquiferBaseflowRate", "k_macropore", "routingGammaScale"],
                "chains": [(PAPER1_CHAIN, 0.025)], "bounds": {}},
-    "domain": {"params": DOMAIN, "logs": ["k_soil@upland", "aquiferBaseflowRate", "k_macropore@upland"],
+    "domain": {"params": DOMAIN, "logs": ["k_soil@upland", "aquiferBaseflowRate", "k_macropore@upland", "routingGammaScale"],
                "chains": [(DOMAIN_CHAIN, 0.025)],
                "bounds": {"theta_sat@upland": (0.35, 0.65),     # mineral soil
                           "frac_sand@upland": (0.0, 0.9),       # up to what the fixed clay (0.1) leaves
