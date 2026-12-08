@@ -141,3 +141,12 @@ Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`,
 - lemon_general_grus calibration_r11_s43 evaluation stopped at 20:05 after 90 samples (not by this session); round 13 spun the case up on summa_r12.
 - `proglacial_rule/rebuild_lemon.sh`: lemon_stream_grus rebuilt on the rule's lakes, spinning up.
 - Depth reruns: 133_lake9 RMSE 0.685 K (2.25 m: 0.697); 443_lake9 0.697 K (Millan 19.9 m: 0.587), 0.1-0.2 K colder Jun-Nov.
+
+## 9 Dec: round 13 restarted with rain and snow multipliers apart
+
+- The 8 Dec launch searched precipMultip@upland (rain and snow) with frozenPrecipMultip@upland on top, so the snow was a ratio to the
+  rain (effective snow 0.04-10). Stopped after ~100 trials per Wolverine case; outputs deleted.
+- SUMMA `liquidPrecipMultip` (rain only, default 1) on branch `liquid-precip` (b0386d82, changelog 108), worktree summa_r13p from
+  round 12's 86766a64; not merged into multi-calib (its checkout has uncommitted edits to the same dshare files).
+- `split` now searches liquidPrecipMultip@upland (rain bounds) and frozenPrecipMultip@upland (0.2-5), precipMultip left at 1 (6be928e).
+- `scratch/2026-12-09/r13/run.sh` on summa_r13p, same cases, seeds and sizes; logs runs/logs/2026-12-09r13.
