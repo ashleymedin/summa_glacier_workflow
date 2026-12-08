@@ -372,7 +372,8 @@ write_aligned = false
                          f'of        = ["frac_sand{at}", "frac_clay{at}"]\n')
     if algorithm == "nsga2":
         lines.append(f"\n[calibration.nsga2]\n\npopulation_size = {population}\n")
-    lines.append(f'''
+    if "discharge" in targets:
+        lines.append(f'''
 
 [[calibration.target]]
 
@@ -400,6 +401,7 @@ vname_obs = "t_obs"
 metric    = "rmse"
 ''')
     if "flow_low" in targets:  # the low flows, mostly groundwater: the driver's low_flow target, the lowest LOW_FLOW of the observed days
+        low = case_spec(case).get("flow_low", {})  # a case's own gauge file (masked to a season) and fraction
         lines.append(f'''
 
 [[calibration.target]]
@@ -408,10 +410,10 @@ name      = "flow_low"
 variable  = "streamflow"
 {gauge}
 obs_path  = "{obs}"
-obs_file  = "{c["flow"]}"
+obs_file  = "{low.get("file", c["flow"])}"
 vname_obs = "q_obs"
 metric    = "kge"
-low_flow  = {LOW_FLOW}
+low_flow  = {low.get("fraction", LOW_FLOW)}
 ''')
     if "grace" in targets:
         base = datetime.date.fromisoformat(start)  # both series are departures from their mean over the first year

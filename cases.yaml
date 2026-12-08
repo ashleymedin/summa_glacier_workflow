@@ -539,6 +539,7 @@ wolverine_stream_delta:
   calibrate: [2005-10-01, 2022-09-30]
   evaluate: [2022-10-01, 2026-09-30]
   targets: [discharge, mass_balance, stream_temperature]
+  flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
 
 # the general setup's stream case: its own NHD path (2158 m) growing as its glacier leaves it, and the lake the Millan bed holds
 # below its sill on that path (bed_lake.py; carved with Copernicus GLO-30, as a 64 m grid does not resolve the gorge). Its sediment is
