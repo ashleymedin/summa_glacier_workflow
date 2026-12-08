@@ -146,7 +146,7 @@ Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`,
 
 - The 8 Dec launch searched precipMultip@upland (rain and snow) with frozenPrecipMultip@upland on top, so the snow was a ratio to the
   rain (effective snow 0.04-10). Stopped after ~100 trials per Wolverine case; outputs deleted.
-- SUMMA multi-calib (dc3a600c) and develop (40833c3f): precipMultip is gone, replaced in its slot by `liquidPrecipMultip` (rain only,
+- SUMMA multi-calib (dc3a600c) and develop (1959ebf5): precipMultip is gone, replaced in its slot by `liquidPrecipMultip` (rain only,
   default 1); snow is times frozenPrecipMultip alone. Changelog entry 104 rewritten for it on both. SUMMA stops (err 40) on a
   localParamInfo line it does not know, so a case listing precipMultip needs summa_r12 or summa_r13p.
 - summa_r13p (branch `liquid-precip`, round 12's 86766a64 + liquidPrecipMultip on top of precipMultip, changelog 108) is only round 13's
