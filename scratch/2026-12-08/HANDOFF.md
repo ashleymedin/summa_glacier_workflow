@@ -129,3 +129,15 @@ Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`,
 - `proglacial_rule/rebuild_wolverine.sh`: both Wolverine stream cases rebuilt on the rule's lake and spun up;
   `proglacial_rule/rerun_lake9.sh` then reruns 133 (`stream_r12aq_rerun/sample_133_lake9`) and 443
   (`calibration_r12_rerun/sample_443_lake9`) for the 9.2 m vs 2.25 m comparison; sediment not refitted yet.
+
+## 8 Dec, late: round 13 running
+
+- `scratch/2026-12-08/r13/run.sh` (3c8f997): upland_precip split on wolverine_added_10b, wolverine_general, gulkana_added_10b,
+  gulkana_general, lemon_grus_snow, lemon_general_grus; seeds 42 (calibration_r13) and 43 (calibration_r13_s43), 32x15, two at a time,
+  each evaluated; logs runs/logs/2026-12-08r13. Rain 0.8-1.25 (W, G added), 0.2-2 (raw ERA5 precip incl. Lemon added); snow ratio 0.2-5.
+- Slate (slate_stream_org_pfwd) is on split in cases.yaml but not launched: G1 corridor fix and rebuild first.
+- Pick rule: only front trials with autumn low flow within 1.5x the gauge (`aquifer_heat/autumn_parts.py RUN_DIR OBS`); the pinned
+  Lemon split test (runs/lemon_grus_snow/split_test, trial 36) kept a 3.1x floor at KGE 0.768, so discharge alone does not stop it.
+- lemon_general_grus calibration_r11_s43 evaluation stopped at 20:05 after 90 samples (not by this session); round 13 spun the case up on summa_r12.
+- `proglacial_rule/rebuild_lemon.sh`: lemon_stream_grus rebuilt on the rule's lakes, spinning up.
+- Depth reruns: 133_lake9 RMSE 0.685 K (2.25 m: 0.697); 443_lake9 0.697 K (Millan 19.9 m: 0.587), 0.1-0.2 K colder Jun-Nov.
