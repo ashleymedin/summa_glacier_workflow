@@ -57,3 +57,44 @@ Not implemented yet: a script that writes each case's wetlands from the rule ins
   groundwater from a ~1 m aquifer held at the bedrock's +1-2 C (SUMMA's aquiferRockHeat); the general trial's aquifer is empty and its
   reach freezes. The gauge has no winter flow, and the RMSE is mostly summer, so the search keeps the slow aquifer. Next: a shoulder-month
   temperature target or a winter-flow constraint, then search again. Plan updated.
+
+## Afternoon, 8 Dec (14:30): two-stage calibration, repo tidied
+
+Decided with the user: no more targets piling onto one search. **Stage 1** = discharge + one storage target (the paper-1
+searches; Slate: `snotel_swe` added-data, `modis_sca` general). **Stage 2** = pinned on the stage-1 trial, stream + aquifer
+parameters free, scored on **water temperature + `flow_low`** only (`flow_low` = the driver's `low_flow = 0.3` target, discharge
+KGE on the lowest 30% of observed days, as in the Sagehen MODFLOW tests). Written in the plan: "Calibration in two stages
+(decided 8 Dec)", with its own to-do list.
+
+- Stage 2 frees aquiferBaseflowRate, aquiferBaseflowExp, wetlandStorageK, wetlandPoolCooling, albedoFrznWat{Visible,NearIR}@wetland,
+  and wetlandMinDepth where the outlet depth is a range (Gulkana, Lemon; Wolverine's is fixed from the bed).
+- The `temp_shoulder` target was dropped from calibrate.py before it ran (8cf7aea); its masked obs file deleted.
+- No monitoring wells: USGS NWIS has no groundwater site in or near any of the four basins.
+
+### Running / queued (summa_r12 unless noted)
+
+| What | Script / log | State at 14:30 |
+|---|---|---|
+| Wolverine stage 2 `stream_r12lf` (pin 457) | `aquifer_shoulder.sh` → `aquifer_shoulder.log` | waits on the Lemon stream + added-data evaluations (~16:00), then search 16×10 and evaluate |
+| Gulkana stage 2 `stream_r12lf` (pin 444) | `gulkana_fan/run3.sh` → `gulkana_fan/run3.log` | same wait, runs beside Wolverine |
+| Lemon aquifer `stream_r12aq` evaluation (old targets, old bed lakes) | `lemon_lakes/run.log` | 64/87 at 13:48; superseded: redo as stage 2 after the rebuild |
+| Lemon added-data `calibration_pm` evaluation | `runs/logs/2026-12-04pm/evaluate_calibration_pm.log` | 152/156 |
+| Lemon general `calibration_r11_s43` evaluation (summa_r11) | `runs/logs/2026-12-03lg/evaluate_calibration_r11_s43.log` | 57/207, about a day left; nothing waits on it now |
+
+Progress: count `'sample'` lines in the evaluate log against the front size (`pareto_front == 1` in
+`<run>/output/*calibration.nc`), not the `sample_*_settings` folders, which appear only as samples start.
+
+### Next
+1. When `stream_r12lf` starts, check run.log shows both targets scoring.
+2. When it ends: pick (`scratch/2026-12-07/lemon_fig/pick4.py`), rerun with the stream extras, monthly bias with
+   `scratch/2026-12-07/wg_fig/temp_bias.py` vs 133 (+1.7 Apr, +2.2 Nov), and full-discharge KGE vs 457 / 444.
+3. Lemon: rebuild `lemon_stream_grus` (bed lakes gone from cases.yaml), spin up, stage 2 on 342.
+4. Slate: G1 corridor fix (`slate_grus/confluence.py`), rebuild, stage 1 on discharge + snotel_swe without stream params, then stage 2.
+5. Lemon general stream case; paper text for the two stages; copy redrawn figures into the paper.
+
+### Repo tidy (workflow)
+Committed: case inputs as run (8817e3a; stream rebuilds, general stream, `*_pm`, Slate cases, cold states), general forefield
+paths + forefield plots + Coldfoot SNOTEL download (18b0018), scratch figures/notes 25 Nov–7 Dec (7f54ea7).
+Ignored: `runs/*/pin_*` and Lemon's `calibration_pm_s43` links, `scratch/**/inputs/`, `scratch/**/ready`, `scratch/**/*.bak`.
+Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`, `lemon_temp/regress_width`, ~180 MB),
+`slate_extend/before`, two .bak files. Tree clean.
