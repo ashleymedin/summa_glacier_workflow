@@ -75,3 +75,10 @@ runs/*/*/
 !runs/*/summa_inputs/
 /GRCTellus.*.nc
 scratch/**/*_backup/
+# links in a run folder to the calibration it is pinned on or reads from
+runs/*/pin_*
+runs/lemon_stream_grus/calibration_pm_s43
+# scratch copies of run inputs, markers and file backups
+scratch/**/inputs/
+scratch/**/ready
+scratch/**/*.bak

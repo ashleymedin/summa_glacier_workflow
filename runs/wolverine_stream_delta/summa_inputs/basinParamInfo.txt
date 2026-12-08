@@ -44,3 +44,5 @@ debrisCritStress          |   80000.0000 |   20000.0000 |  100000.0000
 latMoraineWidth           |      50.0000 |       0.0000 |     500.0000
 glenAFactor               |       0.3600 |       0.1000 |       3.0000
 C_ATGW                    |       0.5000 |       0.0000 |       1.0000
+streamWidthExp            |     0.360000 |       0.0000 |       0.6000
+streamRefRunoff           |   2.1670e-07 |   1.0000e-09 |   1.0000e-06
