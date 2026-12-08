@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../../runs"; export PATH=/Users/amedin/miniconda3/envs/glaci
 caffeinate -ims -w $$ & disown
 L=../scratch/2026-12-08; step() { n=$1; shift; echo "$(date '+%m-%d %H:%M') $n"; "$@" < /dev/null > $L/aquifer_shoulder_$n.log 2>&1 && echo "$(date '+%m-%d %H:%M') $n done" || { echo "$(date '+%m-%d %H:%M') $n failed"; exit 1; }; }
 T="discharge stream_temperature mass_balance temp_shoulder flow_low"
-while pgrep -f "calibrate.py evaluate lemon" > /dev/null; do sleep 60; done
+while pgrep -f "calibrate.py evaluate lemon_(stream_grus|grus_snow)" > /dev/null; do sleep 60; done
 step search python calibrate.py calibrate wolverine_stream_delta --search stream --population 16 --generations 10 --ranks 3 \
   --pin-trial pin_r12:457 --free aquiferBaseflowRate aquiferBaseflowExp --name stream_r12sh --targets $T
 step evaluate python calibrate.py evaluate wolverine_stream_delta --name stream_r12sh --ranks 2 --jobs 2 --targets $T
