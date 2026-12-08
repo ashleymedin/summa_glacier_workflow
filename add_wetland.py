@@ -81,7 +81,8 @@ def main():
             setv('DOMarea', a.area); setv('DOMelev', a.elev)
             setv('DOMtan_slope', 0.01); setv('DOMcontourLength', a.contour if a.contour else np.sqrt(a.area)); setv('scalarAblFrac', 0.0)
             for k in ('glacMass4AreaChange', 'scalarGlceWE', 'scalarSWE', 'scalarSnowDepth', 'scalarSfcMeltPond'):
-                setv(k, 0.0)
+                if k in d.variables:  # a restart may not carry the melt pond
+                    setv(k, 0.0)
             if restart:
                 print(f'wrote {a.dst}: wetland in HRU {a.hru}, dom {slot + 1}, {a.area:.0f} m2, stream column state kept')
                 return

@@ -58,7 +58,8 @@ def drop_snow(path):
                 x[n:, h, m] = fill
             v[:] = x
         for name in SNOW_SCALARS:
-            d[name][:] = 0.0
+            if name in d.variables:  # a restart may not carry the melt pond
+                d[name][:] = 0.0
         d["nSnow"][:] = 0
 
 
