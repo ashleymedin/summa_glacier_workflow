@@ -106,3 +106,14 @@ Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`,
   (`flow_low:` in cases.yaml, `spikes/autumn_flow.py`); discharge is no longer scored unless listed (0ff94fe).
 - Gulkana `stream_r12lf` stopped before it started (`gulkana_fan/run3.sh` killed): its low-flow days would ask for more groundwater,
   and its temperature record ends 12 Aug 2006. See the plan, "Low flow for excess groundwater".
+
+## 8 Dec, evening: wetlands from the proglacial rule
+
+- `lake_extent.py` (99ba8df): each domain's lake mask from every Aug-Sep Landsat (2003-15) and Sentinel-2 (2016-26) scene, water
+  in two or more summers; `proglacial_water.py` leaves out water on today's ice.
+- `proglacial: true` in cases.yaml (e2c0cfa): `build_cases.py` fills the wetlands from `proglacial.json` (footprint area, Huggel
+  depth, Copernicus surface, shape 1.0; footprint mask under the start ice). On Wolverine (both setups) and lemon_stream_grus.
+  Wolverine's lake is now 43,500 m2 and 9.2 m deep on both setups (was 2.25 m added-data, 19.9 m general). Test builds pass.
+- Not rebuilt in runs/: `stream_r12lf` runs on the old Wolverine lake. The Lemon rebuild (step 3 above) now takes the rule's lakes.
+- `stream_r12lf` after 80 runs: flow_low stuck near -0.30 even at aquiferBaseflowRate 0.03-0.1, so the autumn excess is water
+  volume, not aquifer timing; stage 1's precipMultip@upland (2.28) is the first suspect.
