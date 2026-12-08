@@ -117,3 +117,15 @@ Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`,
 - Not rebuilt in runs/: `stream_r12lf` runs on the old Wolverine lake. The Lemon rebuild (step 3 above) now takes the rule's lakes.
 - `stream_r12lf` after 80 runs: flow_low stuck near -0.30 even at aquiferBaseflowRate 0.03-0.1, so the autumn excess is water
   volume, not aquifer timing; stage 1's precipMultip@upland (2.28) is the first suspect.
+
+## 8 Dec, night: stream_r12lf stopped; autumn excess traced; Wolverine rebuilt on the rule's lake
+
+- `stream_r12lf` stopped at 80/160 (flow_low flat near -0.30 at every aquiferBaseflowRate).
+- Cause: on the low-flow half of 15 Sep - 30 Nov, 133's aquifer baseflow (1.09 Oct, 0.95 Nov m3/s) is more than the gauge's whole
+  flow (0.70, 0.46). It is upland autumn rain, multiplied by 457's precipMultip@upland 2.28 under `upland_precip: total` (round 12).
+  r11 466 (snow-only multiplier): 0.87 vs 0.68 gauge, baseflow 0.41; r12 457: 1.36, baseflow 0.97
+  (`aquifer_heat/autumn_budget.py`, `aquifer_heat/autumn_r11_r12.py`). Needs a stage-1 decision from the user (plan, "Cause of the
+  autumn excess"): snow-only upland multiplier, or rain and snow apart with rain near 1. Stage 2 waits on it.
+- `proglacial_rule/rebuild_wolverine.sh`: both Wolverine stream cases rebuilt on the rule's lake and spun up;
+  `proglacial_rule/rerun_lake9.sh` then reruns 133 (`stream_r12aq_rerun/sample_133_lake9`) and 443
+  (`calibration_r12_rerun/sample_443_lake9`) for the 9.2 m vs 2.25 m comparison; sediment not refitted yet.
