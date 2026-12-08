@@ -157,6 +157,10 @@ def search_for(case, name):
         search["params"] = [q for q in search["params"] if q not in STATION_FIXED]
     else:
         search["multipliers"] = [q for q in RAW_MULTIPLIERS if q in search["params"]]
+    if case_spec(case).get("upland_precip") == "split":  # the upland's rain (precipMultip) beside its snowfall's ratio to it
+        rain = tuple(case_spec(case).get("rain_bounds", (0.8, 1.25) if case_spec(case).get("forcing") == "station_corrected" else (0.2, 2.0)))
+        search["params"] = [p for q in search["params"] for p in ([q, "precipMultip@upland"] if q == "frozenPrecipMultip@upland" else [q])]
+        search["bounds"] = dict(search["bounds"], **{"precipMultip@upland": rain})
     if case_spec(case).get("upland_precip") == "total":  # the upland's rain and snow under one multiplier, in place of its snowfall's
         search["params"] = [("precipMultip@upland" if q == "frozenPrecipMultip@upland" else q) for q in search["params"]]
         search["bounds"] = dict(search["bounds"], **{"precipMultip@upland": search["bounds"]["frozenPrecipMultip@upland"]})
