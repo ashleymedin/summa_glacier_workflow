@@ -241,9 +241,9 @@ glacierWindFactor         |     0.564100 |       0.3000 |       1.5000
 glacierTempReduction      |     0.697712 |       0.0000 |       1.0000
 firnViscosity             |   3.2363e+13 |   1.0000e+12 |   1.0000e+14
 reachOutletElev           |   377.000000 |       0.0000 |    9000.0000
-wetlandMinDepth           |    19.900000 |       0.0100 |      50.0000
-wetlandMaxArea            | 53447.000000 |       0.0000 |   1.0000e+09
-wetlandShape              |     0.770000 |       0.1000 |      10.0000
+wetlandMinDepth           |     9.200000 |       0.0100 |      50.0000
+wetlandMaxArea            | 43500.000000 |       0.0000 |   1.0000e+09
+wetlandShape              |     1.000000 |       0.1000 |      10.0000
 wetlandSedConc            |     0.001130 |       0.0000 |       0.0100
 lakeFetch                 |   200.000000 |       0.0000 |  100000.0000
 wetlandFlatArea           |  9100.000000 |       0.0000 |   1.0000e+07
