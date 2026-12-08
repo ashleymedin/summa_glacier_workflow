@@ -99,3 +99,10 @@ paths + forefield plots + Coldfoot SNOTEL download (18b0018), scratch figures/no
 Ignored: `runs/*/pin_*` and Lemon's `calibration_pm_s43` links, `scratch/**/inputs/`, `scratch/**/ready`, `scratch/**/*.bak`.
 Deleted: finished 1 Dec scratch run copies (`lemon_lakes/build_test`, `regress`, `lemon_temp/regress_width`, ~180 MB),
 `slate_extend/before`, two .bak files. Tree clean.
+
+## 8 Dec, 14:45: stage 2 targets changed
+
+- Wolverine `stream_r12lf` still queued (`aquifer_shoulder.sh`, unchanged). `flow_low` is now the lower half of 15 Sep - 30 Nov
+  (`flow_low:` in cases.yaml, `spikes/autumn_flow.py`); discharge is no longer scored unless listed (0ff94fe).
+- Gulkana `stream_r12lf` stopped before it started (`gulkana_fan/run3.sh` killed): its low-flow days would ask for more groundwater,
+  and its temperature record ends 12 Aug 2006. See the plan, "Low flow for excess groundwater".
