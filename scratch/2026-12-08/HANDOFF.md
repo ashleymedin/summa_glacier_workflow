@@ -66,8 +66,9 @@ parameters free, scored on **water temperature + `flow_low`** only (`flow_low` =
 KGE on the lowest 30% of observed days, as in the Sagehen MODFLOW tests). Written in the plan: "Calibration in two stages
 (decided 8 Dec)", with its own to-do list.
 
-- Stage 2 frees aquiferBaseflowRate, aquiferBaseflowExp, wetlandStorageK, wetlandPoolCooling, albedoFrznWat{Visible,NearIR}@wetland,
-  and wetlandMinDepth where the outlet depth is a range (Gulkana, Lemon; Wolverine's is fixed from the bed).
+- Stage 2 frees aquiferBaseflowRate, aquiferBaseflowExp, wetlandPoolCooling, and wetlandMinDepth where the outlet depth is a
+  range (Gulkana, Lemon; Wolverine's is fixed from the bed). wetlandStorageK (600 s) and albedoFrznWat{Visible,NearIR}@wetland
+  (0.7, 0.5) stay fixed (runs/calibrate.py SEARCHES["stream"]): the fan's flat_area = s/2k is built with k = 600 s.
 - The `temp_shoulder` target was dropped from calibrate.py before it ran (8cf7aea); its masked obs file deleted.
 - No monitoring wells: USGS NWIS has no groundwater site in or near any of the four basins.
 
