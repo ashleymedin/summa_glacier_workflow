@@ -10,30 +10,30 @@
    "lakes": [
     {
      "source": "water",
-     "area_m2": 19700,
-     "elongation": 2.2,
-     "depth": 6.6,
-     "lon": -134.3812,
-     "lat": 58.4034,
-     "from_gauge_m": 246
+     "area_m2": 21500,
+     "elongation": 2.1,
+     "depth": 6.9,
+     "lon": -134.3811,
+     "lat": 58.4035,
+     "from_gauge_m": 264
     },
     {
      "source": "water",
-     "area_m2": 52700,
+     "area_m2": 56200,
      "elongation": 1.6,
-     "depth": 10.0,
-     "lon": -134.3745,
-     "lat": 58.4074,
-     "from_gauge_m": 985
+     "depth": 10.3,
+     "lon": -134.3744,
+     "lat": 58.4075,
+     "from_gauge_m": 997
     },
     {
      "source": "water",
-     "area_m2": 79300,
+     "area_m2": 83600,
      "elongation": 1.6,
-     "depth": 11.9,
-     "lon": -134.3743,
-     "lat": 58.4123,
-     "from_gauge_m": 1600
+     "depth": 12.1,
+     "lon": -134.3742,
+     "lat": 58.4125,
+     "from_gauge_m": 1601
     }
    ],
    "plain": null,

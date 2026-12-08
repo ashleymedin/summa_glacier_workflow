@@ -10,12 +10,12 @@
    "lakes": [
     {
      "source": "water",
-     "area_m2": 12300,
-     "elongation": 1.2,
-     "depth": 5.4,
-     "lon": -148.911,
-     "lat": 60.3736,
-     "from_gauge_m": 812
+     "area_m2": 43500,
+     "elongation": 2.3,
+     "depth": 9.2,
+     "lon": -148.9125,
+     "lat": 60.3743,
+     "from_gauge_m": 951
     }
    ],
    "plain": {

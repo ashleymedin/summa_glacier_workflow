@@ -3,10 +3,10 @@
 
 Along each reach path (the gauge up the bed to the glacier head; one per GRU on a split domain):
 
-  1. Water seen is a lake. A patch of late-summer open water (the domain's `proglacial.water` masks, lake_mask.py) touching the
-     path, at least MIN_LAKE m2 and compact (its minimum rotated rectangle under MAX_ELONG times as long as wide, so a braided
-     channel is not a lake), is a lake: its footprint is its basin, its depth 0.104 A^0.42 (Huggel et al. 2002) unless a bed
-     basin under it is seen (below).
+  1. Water seen is a lake. A patch of late-summer open water (the domain's `proglacial.water` masks, lake_extent.py: water in
+     at least two late summers since 2003) touching the path, at least MIN_LAKE m2, compact (its minimum rotated rectangle under
+     MAX_ELONG times as long as wide, so a braided channel is not a lake) and mostly off today's ice, is a lake: its footprint
+     is its basin, its mean depth 0.104 A^0.42 (Huggel et al. 2002).
   2. Where the ice has gone, the water decides. A closed basin of the case's glacier-grid bed on the path (bed_lake.py's
      carving) that the late-summer imagery shows free of ice (plot_glacier_end.observed: the last survey and the late scenes) is a
      lake only if water lies on it (rule 1); dry, it is a bed artifact (Millan's thickness too deep there, or a filled hollow).
@@ -159,6 +159,12 @@ def main():
         r, k = np.floor(row).astype(int), np.floor(col).astype(int)
         ok = (r >= 0) & (r < glacier_now.shape[0]) & (k >= 0) & (k < glacier_now.shape[1])
         return np.where(ok, glacier_now[np.clip(r, 0, glacier_now.shape[0] - 1), np.clip(k, 0, glacier_now.shape[1] - 1)], False)
+    def on_ice(g):
+        """The share of a water patch on today's ice, sampled every 10 m."""
+        x0, y0, x1, y1 = g.bounds
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 10.0, 10.0), np.arange(y0, y1 + 10.0, 10.0))
+        inside = np.array([g.contains(Point(x, y)) for x, y in zip(xs.ravel(), ys.ravel())])
+        return float(ice_today(xs.ravel()[inside], ys.ravel()[inside]).mean()) if inside.any() else 0.0
     late = sorted(glob.glob(os.path.join(HERE, pg["late_dem"], "*.tif")))
     tifs = [os.path.join(HERE, t) for t in pg["water"]]
     ff = os.path.join(HERE, c["project_dir"], "observations", "forefield", "forefield.json")
@@ -170,13 +176,13 @@ def main():
             path = linemerge(path) if path.geom_type == "MultiLineString" else path
             lakes = []
             for g, area, elong in water_lakes(tifs, crs, path):
-                if elong >= MAX_ELONG:
+                if elong >= MAX_ELONG or on_ice(g) > 0.5:  # a braided thread, or water on today's ice (shadow, slush)
                     continue
                 c0 = gpd.GeoSeries([g.centroid], crs=crs).to_crs(4326).iloc[0]
                 lakes.append(dict(source="water", area_m2=round(area), elongation=round(elong, 1), depth=round(huggel_depth(area), 1),
                                   lon=round(c0.x, 4), lat=round(c0.y, 4), from_gauge_m=round(path.length - path.project(g.centroid))))
             basins = bed_basins(at, cs, tr, crs, path, late, ice_today)
-            polys = [g for g, _, e in water_lakes(tifs, crs) if e < MAX_ELONG]  # any lake of the domain, whichever path finds it
+            polys = [g for g, _, e in water_lakes(tifs, crs) if e < MAX_ELONG and on_ice(g) <= 0.5]  # any lake of the domain, whichever path finds it
             seen_keys, candidates, artifacts = set(), [], []
             for b in basins:
                 key = (b["lon"], b["lat"], b["area_m2"])  # the same basin on two grids
