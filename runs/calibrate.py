@@ -108,15 +108,16 @@ RAW_MULTIPLIERS = ["frozenPrecipMultip@glacier"]
 NETCDF = Lock()  # netCDF/HDF5 is not thread-safe; threads that run models in parallel take turns at the files
 
 def tie_open_water(case, settings, values):
-    """The wetland and reach domains in settings take the upland's precipitation multiplier, the forcing's bias, on any forcing;
+    """The wetland and reach domains in settings take the upland's precipitation and rain multipliers, the forcing's bias, on any forcing;
     on raw forcing they also take its snowfall multiplier, which mostly removes that bias; on station-corrected forcing they keep
     the corrected snowfall (1.0), the upland's extra being drift onto the land. An explicit value stays."""
     with nc4.Dataset(os.path.join(settings, "coldState.nc")) as d:
         types = set(np.ma.compressed(d["domType"][:]).tolist())
     domains = [name for name, t in (("wetland", 5), ("stream", 6)) if t in types]
-    if "precipMultip@upland" in values:
-        for dom in domains:
-            values.setdefault(f"precipMultip@{dom}", values["precipMultip@upland"])
+    for q in ("precipMultip", "liquidPrecipMultip"):
+        if f"{q}@upland" in values:
+            for dom in domains:
+                values.setdefault(f"{q}@{dom}", values[f"{q}@upland"])
     if case_spec(case).get("forcing") == "station_corrected":
         return values
     if "frozenPrecipMultip@upland" in values:
@@ -157,10 +158,10 @@ def search_for(case, name):
         search["params"] = [q for q in search["params"] if q not in STATION_FIXED]
     else:
         search["multipliers"] = [q for q in RAW_MULTIPLIERS if q in search["params"]]
-    if case_spec(case).get("upland_precip") == "split":  # the upland's rain (precipMultip) beside its snowfall's ratio to it
+    if case_spec(case).get("upland_precip") == "split":  # the upland's rain (liquidPrecipMultip) and snowfall multipliers apart
         rain = tuple(case_spec(case).get("rain_bounds", (0.8, 1.25) if case_spec(case).get("forcing") == "station_corrected" else (0.2, 2.0)))
-        search["params"] = [p for q in search["params"] for p in ([q, "precipMultip@upland"] if q == "frozenPrecipMultip@upland" else [q])]
-        search["bounds"] = dict(search["bounds"], **{"precipMultip@upland": rain})
+        search["params"] = [p for q in search["params"] for p in ([q, "liquidPrecipMultip@upland"] if q == "frozenPrecipMultip@upland" else [q])]
+        search["bounds"] = dict(search["bounds"], **{"liquidPrecipMultip@upland": rain})
     if case_spec(case).get("upland_precip") == "total":  # the upland's rain and snow under one multiplier, in place of its snowfall's
         search["params"] = [("precipMultip@upland" if q == "frozenPrecipMultip@upland" else q) for q in search["params"]]
         search["bounds"] = dict(search["bounds"], **{"precipMultip@upland": search["bounds"]["frozenPrecipMultip@upland"]})
