@@ -725,8 +725,9 @@ slate_added_stream:
   upland_soil: {class: loam, sand: 0.44}
   permafrost: jorgenson
   organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
-  local_params: {f_impede: [1.0, 1.0, 10.0]}
-  search_add: {albedoMinSpring: [0.4, 0.65], fixedThermalCond_snow: [0.1, 0.35], refInterceptCapSnow: [1, 10],
+  local_params: {f_impede: [1.0, 1.0, 10.0],
+                 fixedThermalCond_snow: [0.06, 0.01, 1.0]}  # SNOTEL 958 soil heat flux under the snow (scratch/2026-12-09/snow_k)
+  search_add: {albedoMinSpring: [0.4, 0.65], refInterceptCapSnow: [1, 10],
                snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
 slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded SWE (Seo et al. 2026) in place of the SNOTEL station
