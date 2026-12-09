@@ -176,6 +176,9 @@ def search_for(case, name):
     if case_spec(case).get("upland_snow_grad"):  # trialParams.nc's upland snowfall rise with elevation, under one multiplier
         search["multipliers"] = search.get("multipliers", []) + ["frozenPrecipMultip@upland"]
         search["bounds"] = dict(search["bounds"], **{"frozenPrecipMultip@upland": tuple(case_spec(case)["upland_snow_grad"])})
+    wets = case_spec(case).get("wetland", {})
+    if not any(isinstance(w.get("outlet_depth"), list) for w in (wets if isinstance(wets, list) else [wets])):
+        search["params"] = [q for q in search["params"] if q != "wetlandMinDepth"]  # searched only where an outlet depth is a range
     for q, b in case_spec(case).get("search_add", {}).items():  # the case's own extra parameters, [lower, upper] or [lower, upper, log]
         search["params"] = search["params"] + [q]
         search["bounds"] = dict(search["bounds"], **{q: (b[0], b[1])})
