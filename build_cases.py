@@ -27,7 +27,7 @@ that differ between the upland soil and the debris are then written into its tri
            holds below its sill (bed_lake.py: max_area, elevation, outlet_depth, shape and the mask, unless given), `sed_conc` is wetlandSedConc, the
            sediment its inflow carries (m3 of deposit per m3), and `settle_vel` is wetlandSettleVel, how fast it settles (m s-1);
            `flat_area` is wetlandFlatArea, the area it gains per metre above its outlet (m2 m-1), `floor` for the valley
-           floor's along the reach (valley_floor.py). A list of wetlands, each with its `hru`, puts them in order: one with
+           floor's along the reach (valley_floor.py); `storage_k` is wetlandStorageK (s, default forefield.STORAGE_K). A list of wetlands, each with its `hru`, puts them in order: one with
            `feeds_next: 1` drains to the next open one of its GRU (SUMMA wetlands in series), `use_mask: 0` keeps a lake
            already open at its area, and `gru`/`under_ice` pass bed_lake.py --gru/--under-ice; each takes its own parameter
            values by domain in trialParams.nc; which water is a lake, delta or fan follows proglacial_water.py's rule
@@ -84,6 +84,7 @@ import yaml
 from domain_config import load_config
 from shaw_cooling import shaw_k
 from reach_roughness import set_reach_roughness
+from forefield import STORAGE_K, apply
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -538,6 +539,7 @@ def wetland_param_lines(params, wetland):
         set_param_line(params, "wetlandFlatArea", wetland["flat_area"], 0.0, 1e7)
     if "settle_vel" in wetland:
         set_param_line(params, "wetlandSettleVel", wetland["settle_vel"], 0.0, 1.0)
+    set_param_line(params, "wetlandStorageK", wetland.get("storage_k", STORAGE_K), 600.0, 864000.0)  # s; SUMMA's own default is 3600
     set_param_line(params, "wetlandPoolCooling", wetland.get("pool_cooling", 0.0), 0.0, 10.0)  # K; listed so a rerun can --set it
 
 
@@ -938,7 +940,6 @@ def main():
             for key in INHERITED:  # the parent's soil and glacier factors, unless the stream case sets its own
                 if key in parent:
                     cases[name].setdefault(key, parent[key])
-        from forefield import apply
         build(name, proglacial_lakes(apply(cases[name])), cases_dir)
 
 
