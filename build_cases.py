@@ -861,7 +861,8 @@ def build_inputs(name, spec, cases_dir):
                 inherit_params(inputs, os.path.join(cases_dir, spec["parent_dest"], "summa_inputs"))
             if spec.get("upland_precip") == "split":  # a rebuild keeps the old inputs: no precipMultip line, which newer SUMMA refuses
                 path = os.path.join(inputs, "localParamInfo.txt")
-                open(path, "w").writelines(l for l in open(path).readlines() if l.split("|")[0].strip() != "precipMultip")
+                lines = [l for l in open(path) if l.split("|")[0].strip() != "precipMultip"]
+                open(path, "w").writelines(lines)
             if spec["stream"] != "grus" and "outlet_elevation" in spec["stream"]:  # the reach falls from the glacier front to its outlet
                 set_param_line(os.path.join(inputs, "localParamInfo.txt"), "reachOutletElev",
                                spec["stream"]["outlet_elevation"], 0.0, 9000.0)
