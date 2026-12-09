@@ -717,7 +717,7 @@ slate_added_stream:
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
-  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: smnv2000}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: smnv2000}  # fixed snow conductivity, set below
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, snotel_swe, stream_temperature]   # stage 1 scores discharge and snotel_swe (--targets), stage 2 the water
@@ -744,7 +744,7 @@ slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
-  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: smnv2000}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: strm1997}
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, sweml_swe, stream_temperature]
@@ -753,5 +753,5 @@ slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded
   permafrost: cci
   organic: 0.25
   local_params: {f_impede: [1.0, 1.0, 10.0]}
-  search_add: {albedoMinSpring: [0.4, 0.65], fixedThermalCond_snow: [0.1, 0.35], refInterceptCapSnow: [1, 10],
+  search_add: {albedoMinSpring: [0.4, 0.65], refInterceptCapSnow: [1, 10],
                snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
