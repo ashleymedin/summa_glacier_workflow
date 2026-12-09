@@ -217,7 +217,8 @@ CASES = {  # domain, observation files and gauge of each run
               "grace": "lemoncreek_grace_tws.nc", "wgms_amce": "lemoncreek_wgms_amce.nc"},
     "slate": {"obs": "data/domain_SlateCreek/observations/calibration", "flow": "USGS_15564879_daily_flow.nc",
               "temp": "USGS_15564879_daily_temperature.nc", "grace": "slatecreek_grace_tws.nc",
-              "snotel": ("snotel_958_swe.nc", 7), "modis_sca": "slatecreek_modis_sca.nc"},
+              "snotel": ("snotel_958_swe.nc", 7), "modis_sca": "slatecreek_modis_sca.nc",
+              "sweml": "slatecreek_sweml_swe.nc"},
 }
 
 
@@ -463,6 +464,19 @@ obs_path     = "{obs}"
 obs_file     = "{c["modis_sca"]}"
 vname_obs    = "sca_obs"
 metric       = "rmse"
+''')
+    if "sweml_swe" in targets:  # general: SWEML's gridded SWE (Seo et al. 2026) over the whole basin
+        lines.append(f'''
+
+[[calibration.target]]
+
+name         = "sweml_swe"
+variable     = "scalarSWE"
+spatial_unit = "domain"
+obs_path     = "{obs}"
+obs_file     = "{c["sweml"]}"
+vname_obs    = "swe_obs"
+metric       = "kge"
 ''')
     if "wgms_amce" in targets:
         lines.append(f'''
