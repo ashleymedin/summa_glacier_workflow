@@ -202,7 +202,7 @@ def search_for(case, name):
         search["params"] = [q for q in search["params"] if not q.endswith("@glacier") and not q.startswith("glacStor_")]
         search["multipliers"] = [q for q in search.get("multipliers", []) if not q.endswith("@glacier")]
     if not np.any(types == 5):
-        search["params"] = [q for q in search["params"] if not q.startswith("wetland")]
+        search["params"] = [q for q in search["params"] if not q.startswith("wetland") and not q.endswith("@wetland")]
         search["logs"] = [q for q in search["logs"] if not q.startswith("wetland")]
     elif not any(isinstance(w.get("outlet_depth", []), list) for w in (lambda w: w if isinstance(w, list) else [w])(case_spec(case).get("wetland", {}))):
         search["params"] = [q for q in search["params"] if q != "wetlandMinDepth"]  # fixed from the bed

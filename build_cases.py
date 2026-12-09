@@ -863,6 +863,9 @@ def build_inputs(name, spec, cases_dir):
                 path = os.path.join(inputs, "localParamInfo.txt")
                 lines = [l for l in open(path) if l.split("|")[0].strip() != "precipMultip"]
                 open(path, "w").writelines(lines)
+                set_param_line(path, "liquidPrecipMultip", 1.0, 0.2, 5.0)
+            for q, (v, lo, hi) in spec.get("local_params", {}).items():
+                set_param_line(os.path.join(inputs, "localParamInfo.txt"), q, v, lo, hi)
             if spec["stream"] != "grus" and "outlet_elevation" in spec["stream"]:  # the reach falls from the glacier front to its outlet
                 set_param_line(os.path.join(inputs, "localParamInfo.txt"), "reachOutletElev",
                                spec["stream"]["outlet_elevation"], 0.0, 9000.0)

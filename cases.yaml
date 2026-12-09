@@ -682,6 +682,7 @@ lemon_general_stream:
   wscale: 0.00221                               # 12.5 m wide at the gauge
   width_exp: 0.27
   ref_runoff: 1.692e-07
+  gauge: usgs:15052000                          # the calibration gauge: its channel measurements fit each reach's Manning n
   glacier_k: length
   proglacial: true
   wetland:
