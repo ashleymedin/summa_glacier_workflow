@@ -80,9 +80,11 @@ wolverine_general:
   copy_forcing: false
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-09-30]
-  targets: [discharge, wgms_amce]
+  targets: [discharge, wgms_amce, flow_low]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 1: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   upland_soil: {class: sandy loam, sand: 0.54}  # SoilGrids 2.0 (scratch/2026-11-19/soilgrids_texture.py)
-  upland_precip: split                          # the upland's rain (liquidPrecipMultip) and snow apart: one multiplier for both (r12) doubled Wolverine's autumn baseflow
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
 
 wolverine_added_10b:
   domain: wolverine
@@ -94,9 +96,11 @@ wolverine_added_10b:
   copy_forcing: false
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-09-30]
-  targets: [discharge, mass_balance]
+  targets: [discharge, mass_balance, flow_low]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 1: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   upland_soil: {class: sandy loam, sand: 0.54}  # SoilGrids 2.0 (scratch/2026-11-19/soilgrids_texture.py)
-  upland_precip: split                          # the upland's rain (liquidPrecipMultip) and snow apart: one multiplier for both (r12) doubled Wolverine's autumn baseflow
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
 
 gulkana_general:
   domain: gulkana_general
@@ -108,9 +112,11 @@ gulkana_general:
   copy_forcing: false
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-09-30]
-  targets: [discharge, wgms_amce]
+  targets: [discharge, wgms_amce, flow_low]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15478040_daily_flow_autumn.nc, fraction: 0.5}   # stage 1: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   upland_soil: {class: loam, sand: 0.49}  # SoilGrids 2.0 (scratch/2026-11-19/soilgrids_texture.py)
-  upland_precip: split                          # the upland's rain (liquidPrecipMultip) and snow apart: one multiplier for both (r12) doubled Wolverine's autumn baseflow
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
 
 gulkana_added_10b:
   domain: gulkana
@@ -122,10 +128,12 @@ gulkana_added_10b:
   copy_forcing: false
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-09-30]
-  targets: [discharge, mass_balance]
+  targets: [discharge, mass_balance, flow_low]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15478040_daily_flow_autumn.nc, fraction: 0.5}   # stage 1: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   upland_soil: {class: loam, sand: 0.49}  # SoilGrids 2.0 (scratch/2026-11-19/soilgrids_texture.py)
   air_cooling: site_b  # glacierTempReduction from Gulkana Site B against this forcing, not Shaw et al.'s k
-  upland_precip: split                          # the upland's rain (liquidPrecipMultip) and snow apart: one multiplier for both (r12) doubled Wolverine's autumn baseflow
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
 
 # precipMultip pair test against round 11 seed 42: the paper cases with the upland's rain and snow under one multiplier (scratch/2026-12-03/HANDOFF_precip_multiplier.md)
 wolverine_general_pm:
@@ -192,13 +200,15 @@ lemon_general_grus:  # the general setup in lemon_grus_snow's 3 GRUs (domains/le
   first_month: 2004-10
   last_month: 2026-07
   forcing: raw
-  upland_precip: split                          # the upland's rain (liquidPrecipMultip) and snow apart, raw ERA5's rain bounds 0.2-2
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   copy_forcing: false
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc}   # discharge WY2006-15, as lemon_grus
   eval_obs: {flow: USGS_15052000_daily_flow_eval.nc}   # discharge WY2016-20, as lemon_grus; 15052000 departs from Mendenhall from WY2021
-  targets: [discharge, wgms_amce]
+  targets: [discharge, wgms_amce, flow_low]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15052000_daily_flow_autumn_cal.nc, fraction: 0.5}   # stage 1, WY2006-15 as the discharge: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   glacier_k: length
   balance_gru: 3                                # Lemon Creek Glacier, whose WGMS series is scored
   wgms_gru: {"01506": 1, "01105": 2}            # WGMS's annual balances of Thomas Glacier (G1) and Ptarmigan (G2), as of Lemon Creek Glacier (G3)
@@ -212,19 +222,21 @@ lemon_grus_snow:  # the added-data setup in 3 GRUs (Thomas Glacier and lakes, Pt
   last_month: 2026-07
   forcing: station_corrected
   copy_forcing: false
-  calibrate: [2005-10-01, 2022-09-30]
+  calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]            # each target scored on its own years, by the masked files below (scratch/2026-11-25/lemon_obs_windows.py)
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc, wgms_01506: lemoncreek_wgms_amce_01506_cal.nc, wgms_01105: lemoncreek_wgms_amce_01105_cal.nc}   # discharge WY2006-15, WGMS WY2006-14 as the general setup
-  eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, mb: lemoncreek_mass_balance_seasonal_2006_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc, wgms_01506: lemoncreek_wgms_amce_01506_eval.nc, wgms_01105: lemoncreek_wgms_amce_01105_eval.nc}   # discharge WY2016-20, stakes from the summer 2022 survey, WGMS from WY2015, temperature WY2023-26; 15052000 departs from Mendenhall from WY2021
-  targets: [discharge, mass_balance, wgms_gru]
+  eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, mb: lemoncreek_mass_balance_seasonal_2006_eval15.nc, temp: USGS_15052000_daily_temperature_eval.nc, wgms_01506: lemoncreek_wgms_amce_01506_eval.nc, wgms_01105: lemoncreek_wgms_amce_01105_eval.nc}   # discharge WY2016-20, stakes from the summer 2022 survey, WGMS from WY2015, temperature WY2023-26; 15052000 departs from Mendenhall from WY2021
+  targets: [discharge, mass_balance, wgms_gru, flow_low]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15052000_daily_flow_autumn_cal.nc, fraction: 0.5}   # stage 1, WY2006-15 as the discharge: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   glacier_k: length
   balance_gru: 3                                # the stakes' glacier
-  mb_file: lemoncreek_mass_balance_seasonal_2006.nc   # the balances that start inside the run
+  mb_file: lemoncreek_mass_balance_seasonal_2006_cal.nc   # the stakes balances of WY2006-15, as every stage-1 target
   wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), the glaciers without stakes, as the general setup; the stakes score Lemon Creek Glacier (G3)
   gru_snow: [1, 2]                              # glacier snowfall multipliers searched; G3's is the stakes'
   albedo_gru: [1, 2, 3]                         # with --search domain_gru
   upland_soil: {class: sandy loam, sand: 0.55}
-  upland_precip: split                          # the upland's rain (liquidPrecipMultip) and snow apart: one multiplier for both (total) doubled the autumn baseflow (scratch/2026-12-08/aquifer_heat)
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   rain_bounds: [0.2, 2.0]                       # raw ERA5's: the station correction leaves Lemon's precipitation alone (lemon_creek_grus.yaml)
 
 # Slate Creek, no glacier: 3 GRUs, each with a stream HRU and a reach on its NHD stream (add_stream_grus.py), routed to the gauge.
@@ -451,7 +463,7 @@ slate_stream_org_pfwd:  # slate_stream_org_pf on Bettles' share of wet days (wet
   first_month: 2004-10
   last_month: 2026-07                           # NCAR's last month; Aug-Sep 2026 are on CDS only
   forcing: wet_days_bettles
-  upland_precip: split                          # the upland's rain (liquidPrecipMultip) and snow apart, raw ERA5's rain bounds 0.2-2 (wet-day frequency only)
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   stream: grus
   width_exp: 0.32
   ref_runoff: 1.207e-08
@@ -701,7 +713,7 @@ lemon_general_stream:
 # aquifer on water temperature and autumn low flow. A bucket aquifer with its own temperature, as the glacier basins (was lateral
 # soil flow, bbLatflow, with soilBase). Beyond the domain search, the snow and canopy parameters its snow target and summer flow
 # can see: the glacier basins fit theirs with glacier parameters Slate lacks; rain interception sets its summer ET (ERA5 wets the
-# canopy most days). Fixed: f_impede at 1, where trial 131 put it (1.01 of 1-10); field capacity from the SoilGrids class, as the
+# canopy most days). Fixed: f_impede at the template's 2, as the others; field capacity from the SoilGrids class, as the
 # others; kAnisotropic is inert without lateral soil flow
 slate_added_stream:
   domain: slate_creek
@@ -711,7 +723,7 @@ slate_added_stream:
   last_month: 2026-07
   forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
   copy_forcing: false
-  upland_precip: split
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   stream: grus
   stream_shade: maps
   width_exp: 0.32
@@ -721,14 +733,13 @@ slate_added_stream:
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, snotel_swe, stream_temperature]   # stage 1 scores discharge and snotel_swe (--targets), stage 2 the water
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
   flow_low: {file: USGS_15564879_daily_flow_autumn.nc, fraction: 0.5}
   upland_soil: {class: loam, sand: 0.44}
   permafrost: jorgenson
   organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
-  local_params: {f_impede: [1.0, 1.0, 10.0],
-                 fixedThermalCond_snow: [0.06, 0.01, 1.0]}  # SNOTEL 958 soil heat flux under the snow (scratch/2026-12-09/snow_k)
-  search_add: {albedoMinSpring: [0.4, 0.65], refInterceptCapSnow: [1, 10],
-               snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+  local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}  # SNOTEL 958 soil heat flux under the snow (scratch/2026-12-09/snow_k)
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
 slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded SWE (Seo et al. 2026) in place of the SNOTEL station
   domain: slate_creek
@@ -738,7 +749,7 @@ slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded
   last_month: 2026-07
   forcing: raw
   copy_forcing: false
-  upland_precip: split
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   stream: grus
   stream_shade: maps
   width_exp: 0.32
@@ -748,10 +759,9 @@ slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
   targets: [discharge, sweml_swe, stream_temperature]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
   flow_low: {file: USGS_15564879_daily_flow_autumn.nc, fraction: 0.5}
   upland_soil: {class: loam, sand: 0.44}
   permafrost: cci
   organic: 0.25
-  local_params: {f_impede: [1.0, 1.0, 10.0]}
-  search_add: {albedoMinSpring: [0.4, 0.65], refInterceptCapSnow: [1, 10],
-               snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}

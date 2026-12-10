@@ -71,17 +71,17 @@ STREAM_ONLY = ["wetlandStorageK", "wetlandMinDepth", "wetlandPoolCooling",
 STREAM = DOMAIN + STREAM_ONLY
 
 SEARCHES = {
-    "paper1": {"params": PAPER1, "logs": ["k_soil", "aquiferBaseflowRate", "k_macropore", "routingGammaScale"],
+    "paper1": {"params": PAPER1, "logs": ["k_soil", "aquiferBaseflowRate", "k_macropore"],
                "chains": [(PAPER1_CHAIN, 0.025)], "bounds": {}},
-    "domain": {"params": DOMAIN, "logs": ["k_soil@upland", "aquiferBaseflowRate", "k_macropore@upland", "routingGammaScale"],
+    "domain": {"params": DOMAIN, "logs": ["k_soil@upland", "aquiferBaseflowRate", "k_macropore@upland"],
                "chains": [(DOMAIN_CHAIN, 0.025)],
                "bounds": {"theta_sat@upland": (0.35, 0.65),     # mineral soil
                           "frac_sand@upland": (0.0, 0.9),       # up to what the fixed clay (0.1) leaves
                           "frac_sand@glacDbr": (0.0, 0.9),
                           "albedoDecayRate": (0.2e6, 5.0e6),    # s; summer snow at Gulkana Site B decays in 2-6 days (Wilson et al. 2026)
-                          "frozenPrecipMultip": (0.2, 5.0),
-                          "frozenPrecipMultip@upland": (0.2, 5.0),       # ERA5 with CHELSA is 0.6 of the gauges at Gulkana, up to twice them at Wolverine
-                          "frozenPrecipMultip@glacier": (0.2, 5.0)}},  # with blown and avalanched snow, Kneib et al. (2025)
+                          "frozenPrecipMultip": (0.2, 3.0),
+                          "frozenPrecipMultip@upland": (0.2, 3.0),       # ERA5 with CHELSA is 0.6 of the gauges at Gulkana, up to twice them at Wolverine
+                          "frozenPrecipMultip@glacier": (0.2, 3.0)}},  # with blown and avalanched snow, Kneib et al. (2025)
 }
 SEARCHES["domain_soil"] = dict(SEARCHES["domain"], soil=True)  # the upland soil searched even on a case with a SoilGrids class
 SEARCHES["domain_gru"] = dict(SEARCHES["domain"])  # with the glacier albedo by GRU (cases.yaml albedo_gru)
@@ -162,6 +162,10 @@ def search_for(case, name):
         rain = tuple(case_spec(case).get("rain_bounds", (0.8, 1.25) if case_spec(case).get("forcing") == "station_corrected" else (0.2, 2.0)))
         search["params"] = [p for q in search["params"] for p in ([q, "liquidPrecipMultip@upland"] if q == "frozenPrecipMultip@upland" else [q])]
         search["bounds"] = dict(search["bounds"], **{"liquidPrecipMultip@upland": rain})
+    if case_spec(case).get("upland_precip") == "shared":  # one rain multiplier (liquidPrecipMultip) for the upland and the glacier, the upland's snowfall apart
+        rain = tuple(case_spec(case).get("rain_bounds", (0.8, 1.25) if case_spec(case).get("forcing") == "station_corrected" else (0.2, 2.0)))
+        search["params"] = [p for q in search["params"] for p in ([q, "liquidPrecipMultip"] if q == "frozenPrecipMultip@upland" else [q])]
+        search["bounds"] = dict(search["bounds"], **{"liquidPrecipMultip": rain})
     if case_spec(case).get("upland_precip") == "total":  # the upland's rain and snow under one multiplier, in place of its snowfall's
         search["params"] = [("precipMultip@upland" if q == "frozenPrecipMultip@upland" else q) for q in search["params"]]
         search["bounds"] = dict(search["bounds"], **{"precipMultip@upland": search["bounds"]["frozenPrecipMultip@upland"]})
@@ -187,7 +191,7 @@ def search_for(case, name):
     if snow:  # (the SUMMA of branch gru-select)
         search["multipliers"] = search.get("multipliers", []) + snow
         search["params"] = search["params"] + snow
-        search["bounds"] = dict(search["bounds"], **{q: (0.4, 1.5) for q in snow})
+        search["bounds"] = dict(search["bounds"], **{q: (0.2, 3.0) for q in snow})
     if name == "domain_gru":  # the snow albedo of each GRU's glaciers apart, and of the upland
         for q in ("albedoDecayRate", "albedoMax"):
             apart = [f"{q}@upland"] + [f"{q}@glacier_gru{g}" for g in case_spec(case)["albedo_gru"]]
@@ -392,7 +396,7 @@ variable  = "streamflow"
 obs_path  = "{obs}"
 obs_file  = "{c["flow"]}"
 vname_obs = "q_obs"
-metric    = "kge"
+metric    = "{os.environ.get("DISCHARGE_METRIC") or case_spec(case).get("discharge_metric", "kge")}"
 ''')
     if (temperature and routed and "temp" in c and "stream_temperature" in targets
             and has_obs(os.path.join(obs, c["temp"]), "t_obs", score_start, score_end)):  # a window with no record cannot be scored

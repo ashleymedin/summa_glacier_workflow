@@ -193,13 +193,15 @@ def bars(ax, sims, target, obs_label, title, seasonal=False, cases=None):
 def main():
     basin, pdf, specs = sys.argv[1], sys.argv[2], [x.split(":") for x in sys.argv[3:]]
     temps = [x[1:] for x in specs if x[0] == "temp"]
+    short = any(x[0] == "short" for x in specs)  # panels as low as the stream figures
+    specs = [x for x in specs if x[0] != "short"]
     specs = [x for x in specs if x[0] != "temp"]
     folder, flow = OBS[basin]
     q = series(os.path.join(WORKFLOW, folder, flow), "q_obs")[START:END]
     sims = [(label, *trial(case, name, sample)) for case, name, sample, label in specs]
 
     rows = 6 if temps else 4
-    fig, ax = plt.subplots(rows, 1, figsize=(10, (1.6 if temps else 3.5) * rows), gridspec_kw={"height_ratios": [1.1] + [1] * (rows - 1)})
+    fig, ax = plt.subplots(rows, 1, figsize=(10, (1.6 if temps or short else 3.5) * rows), gridspec_kw={"height_ratios": [1.1] + [1] * (rows - 1)})
     held = int(HELD[:4]) + 1
     ax[0].axvspan(held - 0.5, WY_LAST + 0.5, color="0.93", zorder=0)
     ax[0].plot(wyx(q.index), q.values, color="k", lw=0.8, label="USGS gauge")

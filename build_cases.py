@@ -914,7 +914,7 @@ def build_inputs(name, spec, cases_dir):
             set_param_line(os.path.join(inputs, "localParamInfo.txt"), q, v, lo, hi)
         if spec.get("upland_precip") == "total":  # precipMultip, rain and snow: only summa_r12 and summa_r13p have it
             set_param_line(os.path.join(inputs, "localParamInfo.txt"), "precipMultip", 1.0, 0.2, 5.0)
-        if spec.get("upland_precip") == "split":  # SUMMA's liquidPrecipMultip, the rain apart from the snow
+        if spec.get("upland_precip") in ("split", "shared"):  # SUMMA's liquidPrecipMultip, the rain apart from the snow
             set_param_line(os.path.join(inputs, "localParamInfo.txt"), "liquidPrecipMultip", 1.0, 0.2, 5.0)
         write_file_list(os.path.join(inputs, "forcingFileList.txt"), [os.path.basename(f) for f in files])
         if copy_forcing:
