@@ -113,3 +113,28 @@
 - glacier.tex: discharge objective is NSE only; KGE equation, low-flow paragraph, low-flow clause in results and figure caption removed. Moved (with the Wolverine general A/B, NSE 0.87 vs 0.83) to glacier_forcing_runs.tex, new section "Discharge objectives".
 - plot_setup_runs.py: low-flow KGE in the legend only with LOWFLOW=1 (left uncommitted: the file had other uncommitted edits already).
 - Still to do when r16 lands: Table 4 + its comments, figs (wolverine_best, gulkana_best, glacier_end), values in text.
+
+## 11. Handoff for 15 Dec (written 14 Dec night)
+Plan doc section "Round 16, the Anvil tests and the one-stage A/B (14 Dec)" has the same, with the run table.
+
+Running:
+- Laptop: r16/run.sh (Gulkana added s42 ~22:00, s43 ~00:30; Gulkana general ~02:00/05:00; post_merge into runs/logs/2026-12-14r16 after, ~07-09 Tue). Log r16/run.log.
+- Anvil (logs /anvil/scratch/x-avanb/summa_glacier_workflow/anvil/logs, *-JOBID.out in anvil/):
+  slate-t16 22726823 (pending), lemon-t16 22726824 (running), ws-1stage 22728366 (pending; one-stage Wolverine added,
+  DISCHARGE_METRIC=nse, --obs *_to2015.nc masks flow + stakes after WY2015, temperature WY2016-22).
+
+To do, in order:
+1. glacier.tex from round 16 picks (post_merge output): Table 4 (table4.py) + its two source comments (still say round 15),
+   figs wolverine_best / gulkana_best / glacier_end (plot_setup_runs.py without LOWFLOW), numbers in Results (multiplier
+   comments, NSE claims, red-limit TODO). Wolverine before Gulkana everywhere.
+2. glacier_forcing_runs.tex: streamflow results — r15 vs r16 (with/without flow_low), discharge_shape.py seasonal NSE,
+   storm_forcing.py peaks, Slate routing delay vs snow multiplier, Lemon storms falling as snow and winter aquifer excess.
+3. Anvil Slate/Lemon tests: fetch (rsync back runs/<case>/t16_* and *_evaluation; write anvil/fetch.sh), compare each
+   variant to t16_base (NSE cal/held, monthly sim/gauge, storm peaks, SWE, tempCritRain value). Write as Slate and Lemon
+   without stream temperature or flow_low in glacier_forcing_runs.tex (Lemon Creek and Slate Creek section).
+4. One-stage A/B: run stage 2 of round 16 on wolverine_stream_delta pinned to the r16 Wolverine added pick (same as r15
+   stage2 but --pin-trial calibration_r16[_s43]:N); then compare with ws-1stage's pick (rerun_trials.py WY2006-26 for
+   held-out hydrology, temperature WY2023-26).
+5. If tempCritRain is identified at Lemon, decide on searching it everywhere; merge corr-metric (38b78f5f) with a changelog
+   entry only if SWE-by-correlation is adopted.
+Laptop out after Fri 18 Dec morning: anything long goes to Anvil (sync.sh first).
