@@ -138,3 +138,13 @@ To do, in order:
 5. If tempCritRain is identified at Lemon, decide on searching it everywhere; merge corr-metric (38b78f5f) with a changelog
    entry only if SWE-by-correlation is adopted.
 Laptop out after Fri 18 Dec morning: anything long goes to Anvil (sync.sh first).
+
+## 12. Runoff-debt fix and the temperature runs (14 Dec, 23:00)
+SUMMA 92200850 (multi-calib) fixes the runoff debt (HANDOFF_debt_fix.md). Water is unchanged, so round 16, the Lemon and
+Slate t16 tests and all stage-1 searches stand. Stream temperature changes (Wolverine added 121 gauge RMSE 0.634 -> 0.596).
+- New build summa_r16t = summa_r14 (ca7ceb78) + the fix cherry-picked (fd82c699, branch r14-debtfix, worktree
+  ~/Research/SummaSundials/summa_r16t), so it differs from summa_r14 only in the fix. Same on Anvil: ~/models/summa_r16t.
+- ws-1stage resubmitted on summa_r16t: job 22731511 (22728366 cancelled before it started).
+- Use summa_r16t for every temperature run from now on: round-16 stage 2 (SUMMA_DIR=$HOME/Research/SummaSundials/summa_r16t
+  locally), and rerun the stage-2 picks shown in glacier_forcing_runs.tex (Figs with water temperature, the stage-2 A/B
+  numbers) on it before quoting them.

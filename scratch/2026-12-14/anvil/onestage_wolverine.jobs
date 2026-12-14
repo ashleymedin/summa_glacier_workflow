@@ -1,4 +1,4 @@
 # One-stage search on Wolverine added (wolverine_stream_delta): discharge (NSE) + stake balances scored WY2006-15 (masked obs), water temperature WY2016-22, all at once.
-# Same years per target as round 16 stage 1 + stage 2, so the A/B is joint vs sequential. Submit with DISCHARGE_METRIC=nse (the stream case has no discharge_metric).
-summa_r14 - wolverine_stream_delta onestage     --search stream --population 60 --generations 20 --seed 42 --obs flow=USGS_15236900_daily_flow_to2015.nc mb=wolverine_mass_balance_seasonal_to2015.nc
-summa_r14 - wolverine_stream_delta onestage_s43 --search stream --population 60 --generations 20 --seed 43 --obs flow=USGS_15236900_daily_flow_to2015.nc mb=wolverine_mass_balance_seasonal_to2015.nc
+# Build summa_r16t = summa_r14 + the runoff-debt fix (92200850), which changes stream temperature only. Same years per target as round 16 stage 1 + stage 2, so the A/B is joint vs sequential. Submit with DISCHARGE_METRIC=nse (the stream case has no discharge_metric).
+summa_r16t - wolverine_stream_delta onestage     --search stream --population 60 --generations 20 --seed 42 --obs flow=USGS_15236900_daily_flow_to2015.nc mb=wolverine_mass_balance_seasonal_to2015.nc
+summa_r16t - wolverine_stream_delta onestage_s43 --search stream --population 60 --generations 20 --seed 43 --obs flow=USGS_15236900_daily_flow_to2015.nc mb=wolverine_mass_balance_seasonal_to2015.nc
