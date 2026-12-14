@@ -1,0 +1,5 @@
+# Lemon short searches (one seed, 16 x 10): no flow_low, with and without the rain/snow threshold searched.
+summa_r14 - lemon_grus_snow    t16_base --targets discharge mass_balance wgms_gru --population 16 --generations 10 --seed 42
+summa_r14 - lemon_grus_snow    t16_tcr  --targets discharge mass_balance wgms_gru --population 16 --generations 10 --seed 42 --add tempCritRain=272.16,274.16
+summa_r14 - lemon_general_grus t16_base --targets discharge wgms_amce --population 16 --generations 10 --seed 42
+summa_r14 - lemon_general_grus t16_tcr  --targets discharge wgms_amce --population 16 --generations 10 --seed 42 --add tempCritRain=272.16,274.16

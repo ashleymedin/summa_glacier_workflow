@@ -1,0 +1,9 @@
+# Slate short searches (one seed, 16 x 10): no flow_low, then routing capped, SWE by correlation, both.
+summa_r14  -    slate_added_stream   t16_base  --targets discharge snotel_swe --population 16 --generations 10 --seed 42
+summa_r14  -    slate_added_stream   t16_route --targets discharge snotel_swe --population 16 --generations 10 --seed 42 --bounds routingGammaScale=1000,50000
+summa_corr corr slate_added_stream   t16_corr  --targets discharge snotel_swe --population 16 --generations 10 --seed 42
+summa_corr corr slate_added_stream   t16_both  --targets discharge snotel_swe --population 16 --generations 10 --seed 42 --bounds routingGammaScale=1000,50000
+summa_r14  -    slate_general_stream t16_base  --targets discharge sweml_swe --population 16 --generations 10 --seed 42
+summa_r14  -    slate_general_stream t16_route --targets discharge sweml_swe --population 16 --generations 10 --seed 42 --bounds routingGammaScale=1000,50000
+summa_corr corr slate_general_stream t16_corr  --targets discharge sweml_swe --population 16 --generations 10 --seed 42
+summa_corr corr slate_general_stream t16_both  --targets discharge sweml_swe --population 16 --generations 10 --seed 42 --bounds routingGammaScale=1000,50000

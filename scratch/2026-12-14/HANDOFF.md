@@ -101,3 +101,10 @@
 - Picks' mean gamma delay: Wolverine 0.2-0.4 d, Gulkana 0.1, Lemon 0.1/1.4, Slate 5.0/3.2.
 - Inflow sources (`inflow_diag.sh` reruns sample_*_inflow, `inflow_sources.py` -> inflow_sources.txt): mid-summer lateral inflow 0.3-0.5 C (glacier melt, glacier runoff ~ all surface runoff), reach warms 0.3-1 K, gauge needs 1.2-2 C (Lemon 4 C vs 2.4). Late season the aquifer sets it: Wolverine aquifer 1.9 C -> reach 2.0-2.3 in Oct (gauge 1.35); Lemon aquifer 2.3 C, reach 1.5-2.2 (gauge 3.3-3.5). Gulkana May: gauge 0 C (ice), reach 0.7-1.3 C at near-zero flow.
 - Lemon general stage 2 on the bed-stem geometry (lemon_general_s2.sh) STOPPED 14 Dec by the user at ~44/160 trials; runs/lemon_general_stream/stage2_r15 is partial, the short-path ones are *_shortpath. Lemon waits on the rain/snow (tempCritPrecip) fix.
+
+## 9. Anvil and short tests (14 Dec evening)
+- Anvil set up, see `scratch/2026-12-14/anvil/README.md` (laptop can't calibrate after Fri 18 Dec morning).
+- calibrate.py: `--add NAME=LO,HI`, `--bounds NAME=LO,HI` (f55c083), `SWE_METRIC` env (2e97c2c). SUMMA corr metric on branch corr-metric (38b78f5f, worktree ../summa_corr), not on multi-calib yet: changelog entry when it merges.
+- Submitted: Slate added/general x {base, routing 1e3-5e4, SWE corr, both}; Lemon added/general x {base, +tempCritRain 272.16-274.16}. Compare each with its t16_base (no flow_low), NSE, monthly ratios, storm peaks (storm_forcing.py), SWE.
+- Lemon winter excess is aquifer baseflow (0.7-1.5 mm/d Dec-Mar), not rain; Oct-Nov is snow in the model (12-17 mm/d, snow x2.5).
+- Stage-2 baseflow freeing was already tested in r15 (stage2_r15_flow, <=0.07 K held-out): don't repeat; the late-season error is aquifer temperature. One-stage three-target search: proposed A/B on Wolverine added on Anvil, not started.
