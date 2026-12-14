@@ -259,14 +259,14 @@ LOW_FLOW = 0.3  # fraction of the lowest observed days the flow_low target score
 
 
 def config_text(case, run_dir, settings, work, start, end, score_start, score_end, algorithm, n_samples,
-                population, temperature, search=SEARCHES["paper1"], pinned=None, targets=None, seed=42, geodetic_base=None):
+                population, temperature, search=SEARCHES["paper1"], pinned=None, targets=None, seed=42, geodetic_base=None, obs_files=None):
     """The calibration driver's TOML for one search or one pinned trial; every pinned value is held by equal
     bounds, which override the search's own (pin_settings also pins the plain names in the parameter files).
     Every member of an ordered chain is searched."""
     bounds = dict(search["bounds"])
     bounds.update({k: (v, v) for k, v in (pinned or {}).items()})
     c = CASES[case.split("_")[0]]
-    c = {**c, **(case_spec(case).get("eval_obs" if algorithm == "dds" else "cal_obs") or {})}  # observation files masked to the years each is scored on
+    c = {**c, **(case_spec(case).get("eval_obs" if algorithm == "dds" else "cal_obs") or {}), **(obs_files or {})}  # observation files masked to the years each is scored on
     targets = targets or case_spec(case).get("targets", ["discharge", "mass_balance", "stream_temperature"])
     reach, balance_gru = case_spec(case).get("gauge_reach", 1), case_spec(case).get("balance_gru", 1)
     routed = os.path.exists(os.path.join(run_dir, "topology.nc"))
@@ -657,6 +657,7 @@ def main():
                    help="calibrate with --pin-trial: also search these, e.g. aquiferBaseflowRate aquiferBaseflowExp")
     p.add_argument("--targets", nargs="+", help="targets in place of the case's, e.g. discharge stream_temperature modis_sca")
     p.add_argument("--add", nargs="+", default=[], metavar="NAME=LO,HI", help="calibrate: also search these, e.g. tempCritRain=272.16,274.16")
+    p.add_argument("--obs", nargs="+", default=[], metavar="KEY=FILE", help="calibrate: observation files in place of the case's, e.g. flow=USGS_15236900_daily_flow_to2015.nc")
     p.add_argument("--bounds", nargs="+", default=[], metavar="NAME=LO,HI", help="calibrate: search these over this range instead, e.g. routingGammaScale=1000,50000")
     a = p.parse_args()
     run_dir = os.path.join(HERE, a.case)
@@ -688,7 +689,8 @@ def main():
             print(f"pinned {len(pinned)} parameters at {a.pin_trial}; searching {', '.join(free)}", flush=True)
         config = config_text(a.case, run_dir, settings, work, cal0, cal1, a.score_start or cal0, cal1,
                              "nsga2", a.population * a.generations, a.population, temperature=a.search == "stream" or no_ice_temp(a.case),
-                             search=search, pinned=pinned, targets=a.targets, seed=a.seed, geodetic_base=cal0)
+                             search=search, pinned=pinned, targets=a.targets, seed=a.seed, geodetic_base=cal0,
+                             obs_files=dict(s.split("=") for s in a.obs))
         run_driver(work, config, settings, a.ranks)
         print(f"calibration written to {calibration_file(work)}")
         return

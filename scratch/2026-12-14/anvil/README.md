@@ -6,3 +6,9 @@
 - Check: trial 392 of wolverine_general calibration_r15_noflow reruns to NSE 0.8507788, wgms_amce 391.515968 (laptop the same).
 - `batch.slurm JOBS RANKS`: every search in a jobs file at once, then evaluations. Account ees250064. `sbatch -J NAME --partition=wholenode --ntasks=128 batch.slurm tests_slate.jobs 16`.
 - 14 Dec: slate-t16 (22726823, 8 searches) and lemon-t16 (22726824, 4 searches), 16 x 10, seed 42, no flow_low. Logs in `anvil/logs` on Anvil.
+
+## One-stage A/B (Wolverine added)
+`DISCHARGE_METRIC=nse sbatch -J ws-1stage --partition=wholenode --ntasks=122 batch.slurm onestage_wolverine.jobs 61`
+Two seeds of 60 x 20 on wolverine_stream_delta with `--search stream` (domain + pooling), targets discharge, mass_balance, stream_temperature over WY2006-22.
+`--obs` swaps in discharge and stake files masked after WY2015 (`*_to2015.nc`), so hydrology is fit on WY2006-15 and temperature on WY2016-22, as in the two stages.
+Its own evaluation scores WY2023-26; hydrology held out WY2016-26 needs rerun_trials.py on the pick. The comparison is round 16 stage 1 pick + its stage 2 on wolverine_stream_delta.
