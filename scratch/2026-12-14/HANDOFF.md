@@ -108,3 +108,8 @@
 - Submitted: Slate added/general x {base, routing 1e3-5e4, SWE corr, both}; Lemon added/general x {base, +tempCritRain 272.16-274.16}. Compare each with its t16_base (no flow_low), NSE, monthly ratios, storm peaks (storm_forcing.py), SWE.
 - Lemon winter excess is aquifer baseflow (0.7-1.5 mm/d Dec-Mar), not rain; Oct-Nov is snow in the model (12-17 mm/d, snow x2.5).
 - Stage-2 baseflow freeing was already tested in r15 (stage2_r15_flow, <=0.07 K held-out): don't repeat; the late-season error is aquifer temperature. One-stage three-target search: proposed A/B on Wolverine added on Anvil, not started.
+
+## 10. glacier.tex without KGE/flow_low (14 Dec evening)
+- glacier.tex: discharge objective is NSE only; KGE equation, low-flow paragraph, low-flow clause in results and figure caption removed. Moved (with the Wolverine general A/B, NSE 0.87 vs 0.83) to glacier_forcing_runs.tex, new section "Discharge objectives".
+- plot_setup_runs.py: low-flow KGE in the legend only with LOWFLOW=1 (left uncommitted: the file had other uncommitted edits already).
+- Still to do when r16 lands: Table 4 + its comments, figs (wolverine_best, gulkana_best, glacier_end), values in text.
