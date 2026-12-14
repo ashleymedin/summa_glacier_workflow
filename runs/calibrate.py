@@ -457,7 +457,7 @@ spatial_id   = {c["snotel"][1]}
 obs_path     = "{obs}"
 obs_file     = "{c["snotel"][0]}"
 vname_obs    = "swe_obs"
-metric       = "kge"
+metric       = "{os.environ.get("SWE_METRIC", "kge")}"
 ''')
     if "modis_sca" in targets:  # general: MODIS snow-covered fraction of the whole basin
         lines.append(f'''
@@ -483,7 +483,7 @@ spatial_unit = "domain"
 obs_path     = "{obs}"
 obs_file     = "{c["sweml"]}"
 vname_obs    = "swe_obs"
-metric       = "kge"
+metric       = "{os.environ.get("SWE_METRIC", "kge")}"
 ''')
     if "wgms_amce" in targets:
         lines.append(f'''
