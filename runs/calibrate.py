@@ -656,6 +656,8 @@ def main():
     p.add_argument("--free", nargs="+", default=[], metavar="NAME",
                    help="calibrate with --pin-trial: also search these, e.g. aquiferBaseflowRate aquiferBaseflowExp")
     p.add_argument("--targets", nargs="+", help="targets in place of the case's, e.g. discharge stream_temperature modis_sca")
+    p.add_argument("--add", nargs="+", default=[], metavar="NAME=LO,HI", help="calibrate: also search these, e.g. tempCritRain=272.16,274.16")
+    p.add_argument("--bounds", nargs="+", default=[], metavar="NAME=LO,HI", help="calibrate: search these over this range instead, e.g. routingGammaScale=1000,50000")
     a = p.parse_args()
     run_dir = os.path.join(HERE, a.case)
     settings = os.path.join(run_dir, "summa_inputs")
@@ -666,6 +668,13 @@ def main():
     if a.mode == "calibrate":
         work = os.path.join(run_dir, a.name)
         search = search_for(a.case, a.search)
+        for q, b in [s.split("=") for s in a.add + a.bounds]:  # --add appends a parameter, --bounds sets the range of one already searched
+            lo, hi = (float(x) for x in b.split(","))
+            if q not in search["params"]:
+                if q in [s.split("=")[0] for s in a.bounds]:
+                    raise SystemExit(f"--bounds {q}: not searched; use --add")
+                search["params"] = search["params"] + [q]
+            search["bounds"] = dict(search["bounds"], **{q: (lo, hi)})
         pinned = None
         if a.pin_trial:
             name, sample = a.pin_trial.rsplit(":", 1)
