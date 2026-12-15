@@ -396,7 +396,7 @@ variable  = "streamflow"
 obs_path  = "{obs}"
 obs_file  = "{c["flow"]}"
 vname_obs = "q_obs"
-metric    = "{os.environ.get("DISCHARGE_METRIC") or case_spec(case).get("discharge_metric", "kge")}"
+metric    = "{os.environ.get("DISCHARGE_METRIC") or case_spec(case).get("discharge_metric", "nse")}"
 ''')
     if (temperature and routed and "temp" in c and "stream_temperature" in targets
             and has_obs(os.path.join(obs, c["temp"]), "t_obs", score_start, score_end)):  # a window with no record cannot be scored
