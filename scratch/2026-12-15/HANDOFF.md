@@ -23,7 +23,7 @@ Every basin has a matched pair on the same setup:
 ## 2. Slate snow targets
 - Added: SNOTEL 958 SWE at HRU 7 by KGE (summa_r14 / summa_r16t). General: SWEML basin mean by correlation (summa_corr / summa_r16tc). Same in 16 and 16t.
 - Why: SWEML matches each station at the station's own cell (45 Alaska SNOTEL stations, r ~0.98; north of 64N ratio 0.8-1.2; 958's cell 175 vs 157 mm Feb-Apr) but the two cells over 96% of Slate stay 180-210 mm in the dry winters 2007/2010/2013/2015 while the gauge's Apr-Jun runoff is 40-86 mm. Elevation doesn't explain it (cells ~759 m vs basin 722 m; model snow flat with height). No single global correction: the error grows with distance from a station. Scripts `scratch/2026-12-15/slate_snow/`, `sweml_fix/`; station data `data/external/SNOTEL_AK` (git-ignored).
-- slate-t16 (22726823, KGE-vs-corr and routing-cap tests, still pending) is superseded on the metric; cancel unless the routing-cap result is wanted.
+- slate-t16 (22726823, 16x10 tests: no flow_low, routing capped at routingGammaScale 1e3-5e4, SWE by correlation, both) is kept running but not used for 16/16t; look at its results when it lands, mainly the routing cap.
 
 ## 3. SUMMA changes (multi-calib and develop, not pushed)
 - `metric = "corr"` (Pearson r via metrics.f90's `correlation`), checks in test_metrics.f90: multi-calib 4f812b74, a679b268, log b3afbfa2; develop 92e01a94, b91bdb80, log c13e5401.
