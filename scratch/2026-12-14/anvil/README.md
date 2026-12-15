@@ -23,3 +23,8 @@ Every basin gets round 16 (discharge NSE + mass or snow, WY2006-15, domain searc
 - Lemon 16 = r16-lemon 22755069 (`r16_lemon.jobs`, summa_r14); 16t = os-lemon 22751386, os-lemon_general 22751387.
 - Slate 16 = r16-slate 22756796 (`r16_slate.jobs`); 16t = os-slate 22751388, os-slate_general 22756833 (resubmitted; 22751389 cancelled). Added scores SNOTEL 958 by KGE (summa_r14 / summa_r16t), general SWEML by correlation (summa_corr / summa_r16tc).
 - `~/models/summa_r16tc` = summa_r16t + corr patch (38b78f5f), built 15 Dec. Anvil's workflow copy: /anvil/scratch/x-avanb/summa_glacier_workflow; jobs files go in its anvil/ folder.
+
+## 15 Dec evening: 16 on the setups without the stream
+- Round 16 runs on each basin's setup without stream HRUs, lake or delta; 16t on the stream case. Lemon's r16 cases (`lemon_grus_snow`, `lemon_general_grus`) already were; Slate's now use the new `slate_added` / `slate_general` (cases.yaml; no bedrock, discharge summed over the 3 GRUs, SNOTEL still HRU 7). `r16_slate.jobs` edited before 22756796 started, so that job runs them.
+- calibrate.py's discharge default is now NSE (was KGE), so cases without `discharge_metric` score NSE without `DISCHARGE_METRIC`.
+- `eval.slurm JOBS RANKS`: evaluations only, finished front members kept. lemon-t16-eval 22765574 (`tests_lemon.jobs 32`, wholenode) finishes lemon-t16's evaluations, which timed out at 26/51, 28/84, 34/63 and 40/80.

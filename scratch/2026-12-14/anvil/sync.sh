@@ -2,7 +2,7 @@
 # Copies the workflow code, the glacier/stream cases' inputs (no outputs), observations and SUMMA forcing to Anvil scratch, then points forcing_path.txt there.
 # Rerun after changing inputs locally; calibration results come back with fetch.sh.
 G=$(cd "$(dirname "$0")/../../.." && pwd); R=/anvil/scratch/x-avanb/summa_glacier_workflow; H=anv
-CASES="wolverine_added_10b wolverine_general gulkana_added_10b gulkana_general lemon_grus_snow lemon_general_grus slate_added_stream slate_general_stream
+CASES="wolverine_added_10b wolverine_general gulkana_added_10b gulkana_general lemon_grus_snow lemon_general_grus slate_added slate_general slate_added_stream slate_general_stream
 wolverine_stream_delta wolverine_general_stream gulkana_stream gulkana_general_stream lemon_stream_grus lemon_general_stream"
 cd "$G"
 rsync -a --relative ./*.py ./*.yaml runs/*.py "$H:$R/"
