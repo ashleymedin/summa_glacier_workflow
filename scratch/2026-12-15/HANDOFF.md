@@ -42,6 +42,13 @@ All `summa_r16t`, `--search stream`, 60×20, seeds 42+43, DISCHARGE_METRIC=nse. 
 - corr metric merged: multi-calib 4f812b74 + a679b268 (log b3afbfa2), develop 92e01a94 + b91bdb80 (log c13e5401); test_metrics checks it.
 - User (15 Dec): whatever SWE scoring is chosen, Slate needs a matched pair per case (discharge NSE + SWE, and the same + temperature RMSE), since the metric change alone moves parameters. Options on the table: a global SWEML correction fitted on Alaska SNOTEL stations (958 held out) then KGE, or correlation.
 
+- Lemon matched half: `r16-lemon` 22755069 (`anvil/r16_lemon.jobs`): lemon_grus_snow (discharge, mass_balance, wgms_gru) and lemon_general_grus (discharge, wgms_amce), domain search 32x15, seeds 42/43, summa_r14, DISCHARGE_METRIC=nse, as the Wolverine/Gulkana round 16. Anvil's workflow copy is /anvil/scratch/x-avanb/summa_glacier_workflow, jobs go in its anvil/ folder.
+
+### SWEML correction (scratch/2026-12-15/sweml_fix/)
+- `fetch_ak_snotel.py`: 45 Alaska SNOTEL stations with SWE, 2004-10 to 2020-12, in data/external/SNOTEL_AK (22 more have no WTEQ).
+- `compare.py`: at each station's own SWEML cell, Feb-Apr ratio median 1.71 but r 0.98; interior (lat > 64) 0.8-1.2, coastal/southern 2-5x (cells span mountains). 958's cell: 175 vs 157 mm, r 0.99 (SWEML probably trained on it).
+- `slate_cells.py`: the station cell tracks SNOTEL +~20 mm every year, dry years included (2007 82 vs 64). The two cells east (0.62 and 0.34 of the basin) stay 180-210 mm in dry years (2007, 2010, 2013, 2015) while the gauge's spring runoff is 40-86 mm; in wet years all cells agree. SWEML relaxes to a climatology away from the stations it was trained on. No single global map fixes that: the error grows with distance from a station, not with amount.
+
 ## 4. Next
 1. Write `anvil/fetch.sh`; fetch calibration folders when jobs finish.
 2. Pick from merged two-seed fronts (`scratch/2026-12-10/r15/post_merge.py`).

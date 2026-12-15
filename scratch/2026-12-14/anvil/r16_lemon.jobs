@@ -1,0 +1,5 @@
+# Round 16 without water temperature on Lemon, as round 16 on Wolverine/Gulkana (r16/run.sh): parent cases, domain search, 32 x 15, discharge (NSE) + mass, WY2006-15, summa_r14. Matched half of os-lemon/os-lemon_general. Submit with DISCHARGE_METRIC=nse.
+summa_r14 - lemon_grus_snow r16 --targets discharge mass_balance wgms_gru --population 32 --generations 15 --seed 42
+summa_r14 - lemon_grus_snow r16_s43 --targets discharge mass_balance wgms_gru --population 32 --generations 15 --seed 43
+summa_r14 - lemon_general_grus r16 --targets discharge wgms_amce --population 32 --generations 15 --seed 42
+summa_r14 - lemon_general_grus r16_s43 --targets discharge wgms_amce --population 32 --generations 15 --seed 43
