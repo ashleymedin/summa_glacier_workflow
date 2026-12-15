@@ -16,3 +16,10 @@ Its own evaluation scores WY2023-26; hydrology held out WY2016-26 needs rerun_tr
 ## One-stage on every stream case (15 Dec)
 Same design as ws-1stage, one job per case (`onestage_<case>.jobs`, 2 seeds of 60 x 20 on 61 ranks, summa_r16t, DISCHARGE_METRIC=nse): os-wolverine_general 22751383, os-gulkana 22751384, os-gulkana_general 22751385, os-lemon 22751386 (30 h), os-lemon_general 22751387, os-slate 22751388, os-slate_general 22751389.
 Hydrology masked after WY2015 (`*_to2015.nc` from `scratch/2026-12-15/onestage/mask_to2015.py`, Lemon's `*_cal.nc`); temperature over the rest of each calibration window (Gulkana: Feb-Aug 2006 only; Lemon WY2018-22; Slate's window ends WY2015).
+
+## Round 16 and 16t pairs (15 Dec, final round design)
+Every basin gets round 16 (discharge NSE + mass or snow, WY2006-15, domain search 32 x 15, seeds 42/43) and 16t (the same + water temperature RMSE, `--search stream`, 60 x 20, hydrology masked after WY2015). No stage 2, no flow_low.
+- Wolverine/Gulkana 16 = paper 1 (glacier.tex); 16t = ws-1stage 22731511, os-wolverine_general 22751383, os-gulkana 22751384, os-gulkana_general 22751385.
+- Lemon 16 = r16-lemon 22755069 (`r16_lemon.jobs`, summa_r14); 16t = os-lemon 22751386, os-lemon_general 22751387.
+- Slate 16 = r16-slate 22756796 (`r16_slate.jobs`); 16t = os-slate 22751388, os-slate_general 22756833 (resubmitted; 22751389 cancelled). Added scores SNOTEL 958 by KGE (summa_r14 / summa_r16t), general SWEML by correlation (summa_corr / summa_r16tc).
+- `~/models/summa_r16tc` = summa_r16t + corr patch (38b78f5f), built 15 Dec. Anvil's workflow copy: /anvil/scratch/x-avanb/summa_glacier_workflow; jobs files go in its anvil/ folder.

@@ -1,0 +1,6 @@
+# Round 16 without water temperature on Slate, as round 16 on Wolverine/Gulkana (r16/run.sh): domain search, 32 x 15, discharge (NSE) + snow, WY2006-15. Matched half of os-slate/os-slate_general.
+# Added: SNOTEL 958 SWE at HRU 7 by KGE (summa_r14). General: SWEML basin SWE by correlation (summa_corr), since SWEML loses the dry years away from its stations. Submit with DISCHARGE_METRIC=nse.
+summa_r14  -    slate_added_stream   r16     --targets discharge snotel_swe --population 32 --generations 15 --seed 42
+summa_r14  -    slate_added_stream   r16_s43 --targets discharge snotel_swe --population 32 --generations 15 --seed 43
+summa_corr corr slate_general_stream r16     --targets discharge sweml_swe  --population 32 --generations 15 --seed 42
+summa_corr corr slate_general_stream r16_s43 --targets discharge sweml_swe  --population 32 --generations 15 --seed 43
