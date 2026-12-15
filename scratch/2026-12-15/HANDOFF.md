@@ -28,6 +28,7 @@ All `summa_r16t`, `--search stream`, 60×20, seeds 42+43, DISCHARGE_METRIC=nse. 
 | Slate general | os-slate_general 22751389 | WY2006–15 | SWEML basin SWE, KGE |
 
 - Slate has no glacier and no GRACE target: its third target is SWE (`snotel_swe` at HRU 7 / `sweml_swe` domain), metric `SWE_METRIC`, default KGE (jobs pass `-`).
+- **os-slate and os-slate_general are HELD** (`scontrol release` to start). As submitted they score SWE by KGE, whose bias term pulls snow toward SWEML's 1.8x-SNOTEL amount (14 Dec handoff, "SWEML vs SNOTEL"). The KGE-vs-correlation test (slate-t16 22726823) has not started yet, and the comparable-snow-targets TODO is undone. The corr metric is only in summa_corr (branch corr-metric), not summa_r16t: a correlation run needs r16t + corr built. Decide the metric, then release or cancel/resubmit.
 - Lemon runs on its current setup although the tempCritRain test evaluations were not finished (user approved).
 - Job files `scratch/2026-12-14/anvil/onestage_*.jobs`; README section "One-stage on every stream case (15 Dec)".
 - calibrate.py: `--obs mb=` now overrides a case's `mb_file` (6755db8).
