@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""LaTeX rows for glacier_forcing_runs.tex tab:r15r16: the balanced trials of round 15 (discharge NSE, autumn low flow, mass) and round 16
+(discharge NSE, mass), parameters and scores side by side. A round-16 value is blue (\\moved) when it sits more than 5% of its search
+range from round 15's (log for ranges of a decade or more), red (\\atlim) within 2% of a limit.
+
+    r15_vs_r16.py > tab_r15r16_rows.tex
+"""
+import glob, os, sys
+import netCDF4 as nc4, numpy as np
+
+GL = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
+sys.path.insert(0, GL)
+import plot_setup_runs as P  # noqa: E402
+
+CASES = ["wolverine_general", "gulkana_general", "wolverine_added_10b", "gulkana_added_10b"]
+R15 = {"wolverine_general": ("calibration_r15_nse", 467), "gulkana_general": ("calibration_r15_s43", 172),
+       "wolverine_added_10b": ("calibration_r15", 429), "gulkana_added_10b": ("calibration_r15", 381)}
+R16 = {"wolverine_general": ("calibration_r15_noflow", 392), "gulkana_general": ("calibration_r16", 461),
+       "wolverine_added_10b": ("calibration_r16", 464), "gulkana_added_10b": ("calibration_r16_s43", 434)}
+NAMES = [("liquidPrecipMultip", r"$\mu_\text{rain}$"), ("frozenPrecipMultip@upland", r"$\mu_\text{snow}^\text{upland}$"),
+         ("frozenPrecipMultip@glacier", r"$\mu_\text{snow}^\text{glac}$"), ("albedoMax", r"$\alpha_\text{max}$"),
+         ("albedoDecayRate", r"$\tau_\alpha$ (s)"), ("k_snow", r"$k_\text{sat}^\text{snow}$ (m~s\textsuperscript{--1})"),
+         ("mw_exp", r"$\xi_\text{mw}$"), ("k_macropore@upland", r"$k_\text{sat}^\text{mac}$ (m~s\textsuperscript{--1})"),
+         ("frac_sand@glacDbr", r"$\lambda_\text{mnrl}$ (W~m\textsuperscript{--1}~K\textsuperscript{--1})"),
+         ("aquiferBaseflowRate", r"$k_\text{base}$ (m~s\textsuperscript{--1})"), ("aquiferBaseflowExp", r"$n_\text{base}$"),
+         ("qSurfScale", r"$\kappa_\text{inf}$"), ("routingGammaScale", r"$\tau$ (s)"), ("routingGammaShape", r"$b$"),
+         ("glacStor_kIce", r"$\tau_\text{fast}$ (h)"), ("glacStor_kSnow", r"$\tau_\text{med}$ (h)"), ("glacStor_kFirn", r"$\tau_\text{slow}$ (h)")]
+
+
+def params(case, name, s):
+    """{parameter: (value, position in its search range 0-1)} of one trial."""
+    with nc4.Dataset(sorted(glob.glob(os.path.join(GL, "runs", case, name, "output", "*_calibration.nc")))[0]) as d:
+        i = int(np.flatnonzero(d["sample"][:] == s)[0]) if "sample" in d.variables else s - 1
+        out = {}
+        for v in d.variables.values():
+            if getattr(v, "sampled", 0) != 1 or v.dimensions[:1] != ("sample",):
+                continue
+            x, lo, hi = float(np.ravel(v[i])[0]), v.lower_bound, v.upper_bound
+            f = np.log10 if v.transformation == "log" or (lo > 0 and hi >= 10 * lo) else (lambda y: y)
+            out[v.name] = (x, (f(x) - f(lo)) / (f(hi) - f(lo)))
+        return out
+
+
+def fmt(name, x):
+    """A value as Table 4 writes it."""
+    if name == "frac_sand@glacDbr":
+        return f"{(8.80 * x + 0.292) / (x + 0.1):.1f}"
+    if name.startswith("glacStor"):
+        return f"{x / 3600:.2g}" if x < 36000 else f"{x / 3600:.0f}"
+    if x != 0 and (abs(x) < 0.01 or abs(x) >= 1000):
+        m, e = f"{x:.1e}".split("e")
+        return rf"${m}\times10^{{{int(e)}}}$"
+    return f"{x:.3g}" if x < 1 else f"{x:.2f}" if x < 10 else f"{x:.3g}"
+
+
+def cell(name, p, base=None):
+    if name not in p:
+        return "--"
+    x, pos = p[name]
+    t = fmt(name, x)
+    if min(pos, 1 - pos) < 0.02:
+        t = rf"\atlim{{{t}}}"
+    if base is not None and name in base and abs(pos - base[name][1]) > 0.05:
+        t = rf"\moved{{{t}}}"
+    return t
+
+
+def scores(case, name, s):
+    """(NSE, low-flow KGE, seasonal-stake RMSE, WGMS annual RMSE), each (calibration, held out)."""
+    _, ev = P.trial(case, name, s)
+    out = [P.split(ev["discharge"], P.nse), P.split(ev["discharge"], P.low_kge)]
+    for t in ("mass_balance", "wgms_amce"):
+        out.append(P.split(ev[t], P.rmse) if t in ev else (np.nan, np.nan))
+    return out
+
+
+p15 = {c: params(c, *R15[c]) for c in CASES}
+p16 = {c: params(c, *R16[c]) for c in CASES}
+print("% rows: " + ", ".join(f"{c} r15 {R15[c][0]}:{R15[c][1]} r16 {R16[c][0]}:{R16[c][1]}" for c in CASES))
+print(r"trial" + "".join(f" & {R15[c][1]} & {R16[c][1]}" for c in CASES) + r" \\")
+print(r"\addlinespace[2pt]\multicolumn{9}{@{}l}{\textbf{\textit{Parameters}}} \\*")
+for n, lab in NAMES:
+    print(lab + "".join(f" & {cell(n, p15[c])} & {cell(n, p16[c], p15[c])}" for c in CASES) + r" \\")
+s15 = {c: scores(c, *R15[c]) for c in CASES}
+s16 = {c: scores(c, *R16[c]) for c in CASES}
+print(r"\addlinespace[2pt]\multicolumn{9}{@{}l}{\textbf{\textit{Scores, calibration / held out}}} \\*")
+for k, (lab, f) in enumerate([("discharge NSE", "{:.2f}"), ("autumn low-flow KGE", "{:.2f}"),
+                              ("seasonal balances, RMSE (mm)", "{:.0f}"), ("annual balances, RMSE (mm)", "{:.0f}")]):
+    two = lambda v: "--" if np.isnan(v[0]) else f"{f.format(v[0])} / {f.format(v[1])}"  # noqa: E731
+    print(lab + "".join(f" & {two(s15[c][k])} & {two(s16[c][k])}" for c in CASES) + r" \\")

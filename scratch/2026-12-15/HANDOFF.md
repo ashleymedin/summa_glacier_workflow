@@ -38,6 +38,10 @@ All `summa_r16t`, `--search stream`, 60×20, seeds 42+43, DISCHARGE_METRIC=nse. 
 - `swe_by_hru.py` (r15 stage-2 reruns, domains area-weighted, WY2006-15): the model's HRU 7 (435 m) holds slightly MORE than the basin mean (Feb-Apr 98 vs 89 mm added, 143 vs 126 general). Observed SWEML basin / SNOTEL = 1.5 (203 vs 133 mm). Lapsing to the 326 m station lowers the model's snow, widening the gap.
 - So the two products disagree on amount by ~1.7x after the elevation adjustment; making them comparable by elevation is not possible. KGE (bias and variability terms) on either imposes that product's amount. The driver's domain mean already weights wetland domains (simulated_series.f90).
 
+- `spring_volume.py`: gauge Apr-Jun runoff vs peak SWE, WY2006-26. SNOTEL peak 172 mm, SWEML 240, spring runoff 155. Runoff/peak 0.90 SNOTEL, 0.62 SWEML; interannual r 0.80 vs 0.77. SWEML misses the dry years (2007: runoff 40, SNOTEL 64, SWEML 178; also 2010, 2013, 2015): its range is compressed toward the mean (148-349 vs 64-277). Discharge backs SNOTEL's amount.
+- corr metric merged: multi-calib 4f812b74 + a679b268 (log b3afbfa2), develop 92e01a94 + b91bdb80 (log c13e5401); test_metrics checks it.
+- User (15 Dec): whatever SWE scoring is chosen, Slate needs a matched pair per case (discharge NSE + SWE, and the same + temperature RMSE), since the metric change alone moves parameters. Options on the table: a global SWEML correction fitted on Alaska SNOTEL stations (958 held out) then KGE, or correlation.
+
 ## 4. Next
 1. Write `anvil/fetch.sh`; fetch calibration folders when jobs finish.
 2. Pick from merged two-seed fronts (`scratch/2026-12-10/r15/post_merge.py`).
