@@ -528,7 +528,7 @@ variable   = "basin__GlacierMassChange"
 spatial_unit = "gru"
 spatial_id   = {balance_gru}
 obs_path   = "{obs}"
-obs_file   = "{(case_spec(case).get("eval_obs") or {}).get("mb") if algorithm == "dds" and "mb" in (case_spec(case).get("eval_obs") or {}) else case_spec(case).get("mb_file", c["mb"])}"
+obs_file   = "{(case_spec(case).get("eval_obs") or {}).get("mb") if algorithm == "dds" and "mb" in (case_spec(case).get("eval_obs") or {}) else (obs_files or {}).get("mb") or case_spec(case).get("mb_file", c["mb"])}"
 vname_obs  = "mb_obs"
 accumulate = true
 balance    = "seasonal"

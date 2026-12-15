@@ -1,0 +1,3 @@
+# One-stage search (round 16 with water temperature) on wolverine_general_stream: hydrology scored WY2006-15 (masked obs), water temperature over the rest of the calibration window, all at once. summa_r16t; submit with DISCHARGE_METRIC=nse.
+summa_r16t - wolverine_general_stream onestage --search stream --population 60 --generations 20 --seed 42 --obs flow=USGS_15236900_daily_flow_to2015.nc wgms_amce=wolverine_wgms_amce_to2015.nc
+summa_r16t - wolverine_general_stream onestage_s43 --search stream --population 60 --generations 20 --seed 43 --obs flow=USGS_15236900_daily_flow_to2015.nc wgms_amce=wolverine_wgms_amce_to2015.nc
