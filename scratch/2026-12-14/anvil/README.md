@@ -12,3 +12,7 @@
 Two seeds of 60 x 20 on wolverine_stream_delta with `--search stream` (domain + pooling), targets discharge, mass_balance, stream_temperature over WY2006-22.
 `--obs` swaps in discharge and stake files masked after WY2015 (`*_to2015.nc`), so hydrology is fit on WY2006-15 and temperature on WY2016-22, as in the two stages.
 Its own evaluation scores WY2023-26; hydrology held out WY2016-26 needs rerun_trials.py on the pick. The comparison is round 16 stage 1 pick + its stage 2 on wolverine_stream_delta.
+
+## One-stage on every stream case (15 Dec)
+Same design as ws-1stage, one job per case (`onestage_<case>.jobs`, 2 seeds of 60 x 20 on 61 ranks, summa_r16t, DISCHARGE_METRIC=nse): os-wolverine_general 22751383, os-gulkana 22751384, os-gulkana_general 22751385, os-lemon 22751386 (30 h), os-lemon_general 22751387, os-slate 22751388, os-slate_general 22751389.
+Hydrology masked after WY2015 (`*_to2015.nc` from `scratch/2026-12-15/onestage/mask_to2015.py`, Lemon's `*_cal.nc`); temperature over the rest of each calibration window (Gulkana: Feb-Aug 2006 only; Lemon WY2018-22; Slate's window ends WY2015).
