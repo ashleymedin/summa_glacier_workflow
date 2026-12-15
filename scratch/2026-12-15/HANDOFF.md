@@ -33,6 +33,11 @@ All `summa_r16t`, `--search stream`, 60×20, seeds 42+43, DISCHARGE_METRIC=nse. 
 - Job files `scratch/2026-12-14/anvil/onestage_*.jobs`; README section "One-stage on every stream case (15 Dec)".
 - calibrate.py: `--obs mb=` now overrides a case's `mb_file` (6755db8).
 
+### Slate snow targets made comparable? (scratch/2026-12-15/slate_snow/)
+- `elevations.py`: SWEML's 3 cells, weighted as the target weights them, average ~759 m vs the basin's 722 m. Elevation does not explain SWEML's extra snow.
+- `swe_by_hru.py` (r15 stage-2 reruns, domains area-weighted, WY2006-15): the model's HRU 7 (435 m) holds slightly MORE than the basin mean (Feb-Apr 98 vs 89 mm added, 143 vs 126 general). Observed SWEML basin / SNOTEL = 1.5 (203 vs 133 mm). Lapsing to the 326 m station lowers the model's snow, widening the gap.
+- So the two products disagree on amount by ~1.7x after the elevation adjustment; making them comparable by elevation is not possible. KGE (bias and variability terms) on either imposes that product's amount. The driver's domain mean already weights wetland domains (simulated_series.f90).
+
 ## 4. Next
 1. Write `anvil/fetch.sh`; fetch calibration folders when jobs finish.
 2. Pick from merged two-seed fronts (`scratch/2026-12-10/r15/post_merge.py`).
