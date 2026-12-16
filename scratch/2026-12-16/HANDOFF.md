@@ -53,3 +53,9 @@ Update, night (offline queue)
   breakup_window e.g. 30, metric mae. Salcha obs written (acquire_breakup_dates.py --target usgs_ice_end).
 - Still blocked on ERA5 (23:00: 0 months). CDS single levels cycle submit -> (rejected?) -> resubmit through 2017, nothing written;
   probably the per-user queue shared with Lemon's CDS job (pid 4629). Not touched.
+
+17 Dec 00:20 (summa-b8)
+- The user wants CDS over NCAR, and Slate's CDS single levels before Salcha's and Matanuska's. Running: `retry.sh acquire_era5.py ... domains/slate_creek.yaml --jobs 2`
+  (log data/domain_SlateCreek/forcing/logs/era5_cds.log). It shares the CDS per-user queue with Lemon's (3 jobs) and Salcha+Matanuska's (3 jobs + levels 2+2), so expect rejections.
+  When Slate's raw_data reaches 264, switch slate_creek.yaml raw_data to raw_data and remap.
+- ERA5 status tables: breakup plan (Overnight work queue) and the Stream Wetland plan ("ERA5 downloads"); update them each session.
