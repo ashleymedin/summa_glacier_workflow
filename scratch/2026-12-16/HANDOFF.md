@@ -71,3 +71,14 @@ Update, 17 Dec early (figures, session while the user slept)
 - Matanuska G2 (Matanuska Glacier GRU) has no reach: NHD's Matanuska River starts below the tongue. Fix before its stream case.
 - Matanuska imagery: Sentinel-2 2025-09-28 and 2026-08-01 in observations/imagery (check_glacier_imagery.py now runs before the cold state).
 - plot_basin_setup.py still has another session's uncommitted Lemon --reach-run-general hunks; mine are committed (ec1d221).
+
+Update, 17 Dec morning (user's asks: valley split on Slate, thin HRU lines, Matanuska lakes, glaciers whole in a GRU, G2 reach)
+- split_grus.py: split by HUC, each glacier + advance room goes whole to its majority GRU (15 Matanuska glaciers were split; Matanuska
+  Glacier 5.3 km2 in G3/G4). Matanuska rebuilt from bands on (27 HRUs) + permafrost/organic. G2 reach = front to river (264 m);
+  no bed stem: the bed DEM does not drain the tongue to its front (nhd_reach.bed_stem would walk up the Matanuska River instead).
+- Matanuska lakes: none worth a domain (NHD 10.4 km2 total, 0.16 km2 within 500 m of ice); outwash west of the tongue = possible aufeis fan later.
+- make_hrus.py hru_valley {hand, alpine, stream_km2}: HAND from NHD streams draining >= 5 km2. Slate variant domains/slate_creek_valley.yaml
+  (data/domain_SlateCreekValley, raw ERA5 linked), case slate_added_stream_valley. Floor 9% of basin at hand 15 m.
+- Same-parameter test (r15 pick 406, summa_r16t; scratch/2026-12-17/slate_valley/compare.py): WY2006-15 NSE 0.526 -> 0.550, volume 0.91 -> 1.06,
+  Sep 1.81 -> 3.08 (obs 3.30), Oct 0.73 -> 1.63 (obs 1.51) m3/s; water T RMSE 1.88 -> 1.99 K. WY2016-26 NSE 0.437 -> 0.419, T 1.45 -> 1.37 K.
+  SNOTEL score 0.74 -> 0.63 (HRU 7 is now the 353 m valley floor). Parameters tuned on bands: a matched search on each is the fair test.
