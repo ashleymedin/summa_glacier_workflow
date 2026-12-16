@@ -32,7 +32,7 @@ from glacier_rasters import image_ice_fraction  # noqa: E402
 from plot_basin_setup import (BROWN, CONTOUR, CONTOUR_INDEX, DEBRIS_EDGE, DIM_ALPHA, HILL_VMIN, HRU_LW, ICE_ALPHA, ICE_FILL,  # noqa: E402
                               OUTLINE_LW, PURPLE, VERT_EXAG, chaikin, legend_below, on_grid, soft)
 
-TONGUE = (-147.7470, 61.7550, 9000.0)  # lon, lat and half width (m) of panel (b)
+TONGUE = (-147.7000, 61.7450, 9000.0)  # lon, lat and half width (m) of panel (b)
 
 
 def main():
@@ -92,6 +92,7 @@ def main():
         if k == 0:
             ax.add_patch(Rectangle((frames[1][0], frames[1][1]), 2 * TONGUE[2], 2 * TONGUE[2], fill=False, ec="#ffd92f", lw=1.6, ls="--", zorder=9))
         ax.set_xlim(l, r); ax.set_ylim(b, t); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
+        ax.set_xlabel(""); ax.set_ylabel("")
         bx, by = l + 0.05 * (r - l), b + 0.05 * (t - b)
         ax.add_patch(Rectangle((bx - 0.015 * (r - l), by - 0.012 * (t - b)), bar + 0.03 * (r - l), 0.06 * (t - b), fc="white", alpha=0.75, ec="none", zorder=11))
         ax.plot([bx, bx + bar], [by, by], color="black", lw=3, zorder=12, solid_capstyle="butt")
