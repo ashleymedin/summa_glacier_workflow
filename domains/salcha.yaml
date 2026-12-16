@@ -23,6 +23,17 @@ data:
 
 hru_bands: [400, 700, 1000]                     # elevation band edges, m, of the HRUs (make_hrus.py)
 basin_within: huc12                             # clip the basin to the USGS HUC12s draining to the gauge (acquire_nhd.py)
+grus:                                           # one GRU per HUC10 (split_grus.py); main stem Headwaters > Paldo > Porcupine > Flat Creek > Outlet
+  - {name: Headwaters Salcha River, huc12: "1908030501", stream: Salcha River, to: 5}
+  - {name: Lost Creek, huc12: "1908030509", stream: Lost Creek, to: 5}
+  - {name: Headwaters North Fork, huc12: "1908030511", stream: North Fork Salcha River, to: 4}
+  - {name: Outlet North Fork, huc12: "1908030512", stream: North Fork Salcha River, to: 6}
+  - {name: Paldo Creek-Salcha River, huc12: "1908030510", stream: Salcha River, to: 6}
+  - {name: Porcupine Creek-Salcha River, huc12: "1908030504", stream: Salcha River, to: 8}
+  - {name: South Fork Salcha River, huc12: "1908030505", stream: South Fork Salcha River, to: 8}
+  - {name: Flat Creek-Salcha River, huc12: "1908030506", stream: Salcha River, to: 10}
+  - {name: McCoy Creek, huc12: "1908030507", stream: McCoy Creek, to: 10}
+  - {name: Outlet Salcha River, huc12: "1908030508", stream: Salcha River}
 
 forcing_period: {first: 2004-10, last: 2026-09}
 raw_data: raw_data_ncar                         # the raw ERA5 under forcing/ the forcing is made from: NCAR's (10 m wind)

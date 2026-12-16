@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Split a domain's basin into the GRUs of its YAML's `grus:` list, from the USGS HUC12s (acquire_nhd.py) and the bed DEM.
 
-Each entry is {name, huc12, above: [lon, lat]?, stream: <NHD gnis_name>?}: the part of the basin in that HUC12, or with `above`
+Each entry is {name, huc12, above: [lon, lat]?, stream: <NHD gnis_name>?}: the part of the basin in that HUC12 (or list of them; a
+10-digit code is every HUC12 of that HUC10), or with `above`
 only the part draining to the NHD `stream` at that point (on the surface DEM with the NHD flowlines burnt in --burn m, so it follows
 NHD), taken from the cells the entries before it left; the last entry of a HUC12 takes what is left of it. A GRU's reach is the
 next entry its water reaches: `to` names it, 0 (the default for the last) is the outlet. With `glaciers: [RGI ids]` in any entry
@@ -103,7 +104,8 @@ def main():
             rows.append({"GRU_ID": k + 1, "name": g["name"], "to_GRU": int(g.get("to", 0)), "geometry": geom})
             print(f"GRU {k + 1} {g['name']}: {cell_m[part].sum() / 1e6:.2f} km2, to GRU {g.get('to', 0)}")
             continue
-        part = left & rast([huc.loc[str(g["huc12"])].geometry.intersection(basin)])
+        codes = tuple(str(x) for x in (g["huc12"] if isinstance(g["huc12"], list) else [g["huc12"]]))  # a HUC10 code takes its HUC12s
+        part = left & rast(list(huc[huc.index.str.startswith(codes)].geometry.intersection(basin)))
         if "above" in g:
             x, y = gpd.GeoSeries([Point(*g["above"])], crs=4326).to_crs(crs).iloc[0].coords[0]
             on = rast(flow[flow.gnis_name == g["stream"]].geometry, True)
