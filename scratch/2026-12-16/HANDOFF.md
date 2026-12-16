@@ -29,3 +29,18 @@ Update, afternoon
   retries up to 150 passes 10 min apart, single levels then pressure levels; progress in data/domain_Salcha/forcing/logs/era5_passes.log.
   Run it for Matanuska once its HRUs exist. Never run two NCAR downloads at once.
 - Matanuska: NHD in (second try; WBD timed out once); YAML has an upland: block now; glacier pipeline to HRUs running (data/domain_Matanuska/setup.log).
+
+Update, late afternoon (session summa-e7)
+- Matanuska: 7 GRUs, one per HUC10 (grus: in matanuska.yaml, b5bfba0), 27 HRUs; ESA CCI permafrost + SoilGrids organic redone on them.
+- Breakup targets: acquire_breakup_dates.py -> data/domain_<basin>/observations/breakup/breakup_dates.csv (USGS winter 'e' run, APRFC ids 372/497 Salcha, 169/168 Matanuska).
+  Salcha usgs_ice_end is 1-8 days after APRFC where both exist; Matanuska's 'e' run breaks off mid-winter, so its target stays imagery.
+- ERA5: NCAR still HTTP 429. CDS started 15:25, beside the NCAR loop (each skips the other's months):
+    acquire_era5.py salcha+matanuska (shared requests) -> forcing/raw_data, log data/domain_Salcha/forcing/logs/era5_cds.log
+    acquire_era5_levels.py --source cds per basin -> raw_levels, logs forcing/logs/levels_cds.log
+  The YAMLs still say raw_data: raw_data_ncar; switch to raw_data if the CDS finishes first. CDS model levels can queue for days:
+  if not done by Thursday evening, restart the same commands on Anvil (no ~/.cdsapirc there yet; job ids are in raw_data/.era5_jobs.json).
+- CHELSA cut-outs for both (acquire_climatology.py now falls back to the HRU grid).
+- Added data: NRCS SNOTEL/snow courses (scratch/2026-12-16/fetch_nrcs_stations.py) and IEM ASOS daily (PAEI, PAAQ) in observations/stations/.
+- ArcticDEM: per-glacier debris strips (acquire_arcticdem.py --series --debris-km2) are too few on Matanuska (1-3 Aug-Sep each,
+  none kept on Matanuska Glacier); in data/external/GlacierDEM/ArcticDEM_Matanuska_series, not in the YAML. Use Hugonnet dh/dt for stagnant debris.
+- Anvil: scratch/2026-12-16/sync_breakup.sh copied both domains + code; rerun after forcing and cases.
