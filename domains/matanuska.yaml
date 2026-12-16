@@ -28,6 +28,14 @@ glacier_dem: {dems: "data/external/Copernicus_GLO30/Copernicus_DSM_COG_10_N6[12]
 hru_bands: [500, 1000, 1500]                    # elevation band edges, m, of the HRUs (make_hrus.py)
 min_room: 1                                     # cells of advance room every glacier has at least
 basin_within: huc12                             # clip the basin to the USGS HUC12s draining to the gauge (acquire_nhd.py)
+grus:                                           # one GRU per HUC10 (split_grus.py); main stem Upper > Middle > Lower Matanuska
+  - {name: Caribou Creek, huc12: "1902040201", stream: Caribou Creek, to: 3}
+  - {name: Matanuska Glacier, huc12: "1902040202", stream: Matanuska River, to: 3}
+  - {name: Upper Matanuska River, huc12: "1902040203", stream: Matanuska River, to: 4}
+  - {name: Middle Matanuska River, huc12: "1902040204", stream: Matanuska River, to: 7}
+  - {name: Chickaloon River, huc12: "1902040205", stream: Chickaloon River, to: 7}
+  - {name: Kings River, huc12: "1902040206", stream: Kings River, to: 7}
+  - {name: Lower Matanuska River, huc12: "1902040207", stream: Matanuska River}
 
 forcing_period: {first: 2004-10, last: 2026-09}
 raw_data: raw_data_ncar                         # NCAR's (10 m wind)
