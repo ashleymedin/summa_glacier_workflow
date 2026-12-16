@@ -59,3 +59,6 @@ Update, night (offline queue)
   (log data/domain_SlateCreek/forcing/logs/era5_cds.log). It shares the CDS per-user queue with Lemon's (3 jobs) and Salcha+Matanuska's (3 jobs + levels 2+2), so expect rejections.
   When Slate's raw_data reaches 264, switch slate_creek.yaml raw_data to raw_data and remap.
 - ERA5 status tables: breakup plan (Overnight work queue) and the Stream Wetland plan ("ERA5 downloads"); update them each session.
+- 00:30, with the user's OK: Salcha+Matanuska CDS single levels stopped (no jobs were queued) so Slate goes first. Restart when Slate's raw_data has 264:
+  nohup caffeinate -ims scratch/2026-11-19/retry.sh /Users/amedin/miniconda3/envs/glacier/bin/python ./acquire_era5.py 2004-10 2026-09 domains/salcha.yaml domains/matanuska.yaml --jobs 3 >> data/domain_Salcha/forcing/logs/era5_cds.log 2>&1 &
+  Their CDS pressure levels and the NCAR loop still run.
