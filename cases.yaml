@@ -741,6 +741,32 @@ slate_added_stream:
   local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}  # SNOTEL 958 soil heat flux under the snow (scratch/2026-12-09/snow_k)
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
+
+slate_added_stream_valley:  # slate_added_stream on valley floor, upland and alpine HRUs (domains/slate_creek_valley.yaml) instead of elevation bands
+  domain: slate_creek_valley
+  dest: runs/slate_added_stream_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
+  copy_forcing: false
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
+  stream: grus
+  stream_shade: maps
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: smnv2000}  # fixed snow conductivity, set below
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, snotel_swe, stream_temperature]   # stage 1 scores discharge and snotel_swe (--targets), stage 2 the water
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15564879_daily_flow_autumn.nc, fraction: 0.5}
+  upland_soil: {class: loam, sand: 0.44}
+  permafrost: jorgenson
+  organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
+  local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}  # SNOTEL 958 soil heat flux under the snow (scratch/2026-12-09/snow_k)
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded SWE (Seo et al. 2026) in place of the SNOTEL station
   domain: slate_creek
   dest: runs/slate_general_stream

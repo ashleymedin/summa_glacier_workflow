@@ -5,7 +5,9 @@ The GRU is the basin of glacier_extend.py (shapefiles/river_basins), whole glaci
 shapefiles/catchment/<name>_GRUs.shp, each of those GRUs, numbered as there. The HRUs are each GRU's elevation bands, the
 YAML's hru_bands (edges in m, so n edges make n+1 HRUs), else bands hru_band_size (m, default 400) wide from the lowest elevation in
 the basin, as SYMFLUENCE's ELEVATION_BAND_SIZE did, numbered up from the lowest, each the union of the basin cells of the start surface (domain_<name>_glacier_elv.tif: MERIT, with the USGS survey surface on the benchmark glacier in the added-data setup, so the setups' HRUs differ) in the band, so a band can be several islands.
-With hru_min_km2 a smaller band of a GRU joins its larger neighbour. A 3x3 median filter on the band numbers takes the single-cell speckle out. Writes
+With hru_valley: {hand: m, alpine: m} the classes are instead the valley floor (height above the nearest NHD stream, HAND, at most
+`hand`), the upland above it, both below `alpine`, and the alpine above `alpine`: a split for dissected uplands, where a band edge
+follows a contour up every side valley. With hru_min_km2 a smaller band of a GRU joins its larger neighbour. A 3x3 median filter on the band numbers takes the single-cell speckle out. Writes
 
   shapefiles/catchment/<name>_HRUs_elevation.shp   GRU_ID, HRU_ID, elevClass, with HRU_area, centre and elev_mean (hru_attributes.py
                                                    writes the true values)
@@ -31,6 +33,41 @@ from shapely.ops import unary_union
 from domain_config import load_config
 
 
+def height_above_stream(project, name, c):
+    """HAND (m) of each cell of the start surface's grid: its height above the NHD stream cell its water reaches, of the streams draining
+    at least hru_valley stream_km2 (default 5 km2), on the surface with the flowlines lowered by burn_streams (default 20 m) so the
+    drainage follows NHD."""
+    from pysheds.grid import Grid
+    path = os.path.join(project, "attributes", "elevation", "dem", f"domain_{name}_glacier_elv.tif")
+    grid = Grid.from_raster(path)
+    dem = grid.read_raster(path)
+    with rasterio.open(path) as src:
+        crs, shape_ = src.crs, src.shape
+    flow = gpd.read_file(os.path.join(project, "shapefiles", "nhd.gpkg"), layer="flowlines").to_crs(crs)
+    from rasterio.features import rasterize
+    stream = rasterize([(g, 1) for g in flow.geometry], out_shape=shape_, transform=grid.affine, all_touched=True).astype(bool)
+    z = dem.copy()
+    z[stream] -= float(c.get("burn_streams", 20.0))
+    fdir = grid.flowdir(grid.resolve_flats(grid.fill_depressions(grid.fill_pits(z))))
+    acc, F, z0 = np.asarray(grid.accumulation(fdir)), np.asarray(fdir), np.asarray(dem, float)
+    lat = grid.affine.f + grid.affine.e * (np.arange(z0.shape[0]) + 0.5)
+    cell_km2 = abs(grid.affine.a * grid.affine.e) * 111.32 * 110.574 * np.cos(np.radians(lat))[:, None]
+    stream &= acc * cell_km2 >= c["hru_valley"].get("stream_km2", 5.0)  # the valleys of streams draining this much, not every gully
+    step = {64: (-1, 0), 128: (-1, 1), 1: (0, 1), 2: (1, 1), 4: (1, 0), 8: (1, -1), 16: (0, -1), 32: (-1, -1)}
+    base = np.full(z0.shape, np.nan)  # elevation of the stream cell each cell drains to; downstream cells come first
+    for flat in np.argsort(acc, axis=None)[::-1]:
+        i, j = divmod(int(flat), z0.shape[1])
+        if stream[i, j]:
+            base[i, j] = z0[i, j]
+        elif int(F[i, j]) in step:
+            di, dj = step[int(F[i, j])]
+            if 0 <= i + di < z0.shape[0] and 0 <= j + dj < z0.shape[1]:
+                base[i, j] = base[i + di, j + dj]
+    hand = z0 - base
+    hand[~np.isfinite(hand)] = np.inf
+    return hand
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("config", help="domain YAML in domains/")
@@ -47,6 +84,11 @@ def main():
         lo, hi = np.nanmin(dem[inside]), np.nanmax(dem[inside])
         edges = list(np.arange(lo + c.get("hru_band_size", 400.0), hi, c.get("hru_band_size", 400.0)))
     band = np.where(inside, np.digitize(dem, edges) + 1, 0).astype(np.int16)
+    if c.get("hru_valley"):
+        v = c["hru_valley"]
+        floor = height_above_stream(project, name, c) <= v["hand"]
+        band = np.where(inside, np.where(dem >= v["alpine"], 3, np.where(floor, 1, 2)), 0).astype(np.int16)
+        edges = [0, 0]  # three classes
     smooth = median_filter(band, size=3)
     band = np.where(inside & (smooth > 0), smooth, band)
     split = os.path.join(project, "shapefiles", "catchment", f"{name}_GRUs.shp")
@@ -82,7 +124,7 @@ def main():
     whole["GRU_area"] = whole.to_crs(c["utm_crs"]).geometry.area.values
     whole[["GRU_ID", "gru_to_seg", "GRU_area", "HRU_ID", "hru_type", "elev_mean", "center_lon", "center_lat", "HRU_area", "geometry"]].to_file(
         os.path.join(out, f"{name}_HRUs_GRUs.shp"))
-    print(f"{len(hrus)} HRUs in {len(grus)} GRU(s) from the bands {[round(e) for e in edges]} m: "
+    print(f"{len(hrus)} HRUs in {len(grus)} GRU(s) from " + (f"valley floor, upland and alpine {c['hru_valley']}" if c.get("hru_valley") else f"the bands {[round(e) for e in edges]} m") + ": "
           + ", ".join(f"{r.HRU_ID} (GRU {r.GRU_ID}): {r.HRU_area / 1e6:.2f} km2 at {r.elev_mean:.0f} m" for r in hrus.itertuples()))
 
 
