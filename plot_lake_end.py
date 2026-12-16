@@ -9,8 +9,8 @@ fan on the setup's path below the stream case's reach (cases.yaml stream length,
 --observed-lake basin:tif draws the open water of acquire_lake_area.py's test (end_lake/lake_mask.py).
 
     ./plot_lake_end.py figs/lake_end.pdf \\
-        wolverine:general:runs/wolverine_general/calibration_s43_rerun/sample_454_aligned:454 \\
-        wolverine:added:runs/wolverine_added_10b/calibration_s43_rerun/sample_420_aligned:420:runs/wolverine_stream_delta/calibration_final_rerun/sample_420_delta \\
+        wolverine:general:runs/wolverine_general/calibration_r15_noflow_rerun/sample_392_aligned:392 \\
+        wolverine:added:runs/wolverine_added_10b/calibration_r16_rerun/sample_464_aligned:464:runs/wolverine_stream_delta/calibration_r15_rerun/sample_1_r16_464 \\
         ... --observed-lake wolverine:data/domain_Wolverine/observations/lake_area/wolverine_lake_2026-09-22.tif
 """
 
