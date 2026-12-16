@@ -44,3 +44,12 @@ Update, late afternoon (session summa-e7)
 - ArcticDEM: per-glacier debris strips (acquire_arcticdem.py --series --debris-km2) are too few on Matanuska (1-3 Aug-Sep each,
   none kept on Matanuska Glacier); in data/external/GlacierDEM/ArcticDEM_Matanuska_series, not in the YAML. Use Hugonnet dh/dt for stagnant debris.
 - Anvil: scratch/2026-12-16/sync_breakup.sh copied both domains + code; rerun after forcing and cases.
+
+Update, night (offline queue)
+- SUMMA dynamic-breakup: 1c7649b4 snow-covered ice run; c229d496 pass-through/jam (new param streamIceJamConc, default 0.3)
+  and melt in mixing-only reaches; f62d9bb7 calibration target key breakup_window (days). Logs 9c7d70db, cbb2bf0c, 7249c8ab.
+  Worktree binary rebuilt. Bundled stream test bit for bit with all off; balances at round-off with ratio 0 and 0.5.
+- Breakup target: variable scalarStreamIceRun, spatial_unit hru (the stream HRU), obs breakup_dates.nc / breakup_day,
+  breakup_window e.g. 30, metric mae. Salcha obs written (acquire_breakup_dates.py --target usgs_ice_end).
+- Still blocked on ERA5 (23:00: 0 months). CDS single levels cycle submit -> (rejected?) -> resubmit through 2017, nothing written;
+  probably the per-user queue shared with Lemon's CDS job (pid 4629). Not touched.
