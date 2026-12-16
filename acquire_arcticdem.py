@@ -13,6 +13,12 @@ a survey outline has melted out.
 
     ./acquire_arcticdem.py domains/gulkana.yaml
     ./acquire_arcticdem.py domains/gulkana.yaml --series
+
+With --series --debris-km2 the strips are instead clipped glacier by glacier, to the debris of each glacier with that much of it
+(--buffer around), into a folder per glacier under data/external/GlacierDEM/ArcticDEM_<domain>_series: a box over a large basin is too
+big a strip.
+
+    ./acquire_arcticdem.py domains/matanuska.yaml --series --debris-km2 2 --buffer 1500
 """
 
 import argparse
@@ -84,6 +90,33 @@ def series(c, a):
     write_strips(items, tuple(8 * round(b / 8) for b in area.bounds), out_dir, a.step, a.min_cover)
 
 
+def debris_series(c, a):
+    """The August and September strips from a.first_year on over each glacier with at least a.debris_km2 of debris in the domain's
+    debris raster, clipped to the box of its debris and a.buffer around, into data/external/GlacierDEM/ArcticDEM_<domain>_series/<RGIId>/."""
+    glacier_dir = os.path.join(HERE, c["project_dir"], "attributes", "glaciers")
+    dom = c["domain"]
+    with rasterio.open(os.path.join(glacier_dir, f"domain_{dom}_debris_thickness.tif")) as r:
+        deb, tr, crs = r.read(1) > 0, r.transform, r.crs
+    with rasterio.open(os.path.join(glacier_dir, f"domain_{dom}_rgi_id.tif")) as r:
+        gid = r.read(1)
+    rows = np.arange(deb.shape[0])[:, None]
+    cell_km2 = abs(tr.a * tr.e) * (111.32 ** 2) * np.cos(np.radians(tr.f + tr.e * rows))
+    area = np.bincount(gid[deb], weights=np.broadcast_to(cell_km2, deb.shape)[deb])
+    for g in np.flatnonzero(area >= a.debris_km2)[np.argsort(-area[area >= a.debris_km2])]:
+        rgi = f"RGI60-{g // 100000:02d}.{g % 100000:05d}"
+        rr, cc = np.nonzero(deb & (gid == g))
+        xs, ys = rasterio.transform.xy(tr, [rr.min(), rr.max()], [cc.min(), cc.max()])
+        box_g = gpd.GeoSeries([box(min(xs), min(ys), max(xs), max(ys))], crs=crs).to_crs(3413).buffer(a.buffer)
+        ll = box_g.to_crs(4326).total_bounds
+        items = pystac_client.Client.open(STAC).search(collections=[COLLECTION], bbox=list(ll),
+                                                       datetime=f"{a.first_year}-01-01T00:00:00Z/..").item_collection()
+        items = [i for i in items if 8 <= i.datetime.month <= 9]
+        out_dir = os.path.join(HERE, "data", "external", "GlacierDEM", f"ArcticDEM_{dom}_series", rgi)
+        os.makedirs(out_dir, exist_ok=True)
+        print(f"{rgi}: {area[g]:.1f} km2 debris, {len(items)} strips from August and September {a.first_year} on")
+        write_strips(items, tuple(8 * round(b / 8) for b in box_g.total_bounds), out_dir, a.step, a.min_cover)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
@@ -93,8 +126,11 @@ def main():
     p.add_argument("--step", type=int, default=4, help="strip pixels per output pixel (4: the 8 m overview)")
     p.add_argument("--series", action="store_true", help="the multi-year strips of small_meltout, not those after later_outline")
     p.add_argument("--first-year", type=int, default=2011, help="first year of --series")
+    p.add_argument("--debris-km2", type=float, help="--series per glacier with this much debris (km2)")
     a = p.parse_args()
     c = load_config(a.config)
+    if a.series and a.debris_km2:
+        return debris_series(c, a)
     if a.series:
         return series(c, a)
     later, usgs = c["later_outline"], c["usgs_outline"]

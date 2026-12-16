@@ -3,21 +3,20 @@
 (bio12) to the YAML's precip_climatology, and the twelve monthly mean wind speeds (sfcWind) as the bands of its
 wind_climatology, each with its own scale and offset.
 
-The window is the domain's raw ERA5 grid (forcing/raw_data) and half a degree around it, read from the global files
-in place.
+The window is the domain's raw ERA5 grid (forcing/raw_data, else the cells its HRUs overlap and one more around, as
+acquire_era5.py takes them) and half a degree around it, read from the global files in place.
 
     ./acquire_climatology.py domains/gulkana_general.yaml
 """
 
 import argparse
-import glob
 import os
 
 import numpy as np
 import rasterio
-from netCDF4 import Dataset
 from rasterio.windows import from_bounds
 
+from acquire_era5 import grid_area
 from domain_config import load_config
 
 BASE = "/vsicurl/https://os.zhdk.cloud.switch.ch/chelsav2/GLOBAL/climatologies/1981-2010/"
@@ -52,12 +51,8 @@ def main():
     a = p.parse_args()
     c = load_config(a.config)
     dom, project = c["domain"], c["project_dir"]
-    raw = sorted(glob.glob(os.path.join(c["raw_data"], f"domain_{dom}_ERA5_merged_*.nc")))
-    if not raw:
-        raise SystemExit(f"no raw ERA5 in {c['raw_data']}; run acquire_era5.py first")
-    with Dataset(raw[0]) as f:
-        lat, lon = f["latitude"][:], f["longitude"][:]
-    bounds = (lon.min() - MARGIN, lat.min() - MARGIN, lon.max() + MARGIN, lat.max() + MARGIN)
+    n, w, s, e = grid_area(project, dom, c["raw_data"])
+    bounds = (w - MARGIN, s - MARGIN, e + MARGIN, n + MARGIN)
     if "precip_climatology" in c:
         clip([PRECIP], c["precip_climatology"], bounds)
     if "wind_climatology" in c:
