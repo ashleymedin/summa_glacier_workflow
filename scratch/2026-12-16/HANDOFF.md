@@ -62,3 +62,12 @@ Update, night (offline queue)
 - 00:30, with the user's OK: Salcha+Matanuska CDS single levels stopped (no jobs were queued) so Slate goes first. Restart when Slate's raw_data has 264:
   nohup caffeinate -ims scratch/2026-11-19/retry.sh /Users/amedin/miniconda3/envs/glacier/bin/python ./acquire_era5.py 2004-10 2026-09 domains/salcha.yaml domains/matanuska.yaml --jobs 3 >> data/domain_Salcha/forcing/logs/era5_cds.log 2>&1 &
   Their CDS pressure levels and the NCAR loop still run.
+
+Update, 17 Dec early (figures, session while the user slept)
+- glacier_forcing_runs.tex: new section "Salcha and Matanuska: the breakup basins" (sec:breakupbasins) with figs salcha_setup.png,
+  matanuska_setup.png, matanuska_proglacial.png, matanuska_end.png (scripts and outputs in scratch/2026-12-17/). Compiles clean.
+  Backup: glacier_forcing_runs.tex.bak_breakup.
+- Open: elevation-band HRUs make laces in Salcha/Slate (dissected uplands); user doubts them; valley floor/upland split suggested, undecided.
+- Matanuska G2 (Matanuska Glacier GRU) has no reach: NHD's Matanuska River starts below the tongue. Fix before its stream case.
+- Matanuska imagery: Sentinel-2 2025-09-28 and 2026-08-01 in observations/imagery (check_glacier_imagery.py now runs before the cold state).
+- plot_basin_setup.py still has another session's uncommitted Lemon --reach-run-general hunks; mine are committed (ec1d221).
