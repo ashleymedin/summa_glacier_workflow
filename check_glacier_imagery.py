@@ -112,8 +112,13 @@ def main():
     out_dir = os.path.join(project, "observations", "imagery")
     os.makedirs(out_dir, exist_ok=True)
     glac_dir = os.path.join(project, "attributes", "glaciers")
-    with Dataset(os.path.join(project, "settings", "SUMMA", "attributes_glac.nc")) as d:
-        modelled = [int(v) for v in np.asarray(d["gridId"][:]).ravel() if v > 0]
+    glac_nc = os.path.join(project, "settings", "SUMMA", "attributes_glac.nc")
+    if os.path.exists(glac_nc):
+        with Dataset(glac_nc) as d:
+            modelled = [int(v) for v in np.asarray(d["gridId"][:]).ravel() if v > 0]
+    else:  # before the cold state: every glacier of the domain's raster
+        with rasterio.open(os.path.join(glac_dir, f"domain_{name}_rgi_id.tif")) as r:
+            modelled = [int(v) for v in np.unique(r.read(1)) if v > 0]
     inside = lambda ds: to_grid(os.path.join(glac_dir, f"domain_{name}_hru_id.tif"), ds) > 0
 
     for sensor, years in (("landsat", a.landsat), ("sentinel", a.sentinel)):

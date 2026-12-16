@@ -28,7 +28,7 @@ from nhd_reach import model_reach_length
 NAVY = "#08306b"  # as plot_basin_setup.py
 LIGHT = [patheffects.withStroke(linewidth=4.0, foreground="white", alpha=0.5)]  # the line stays visible on dark water
 HERE = os.path.dirname(os.path.abspath(__file__))
-EPSG = {"lemon_creek": 32608, "wolverine": 32606, "gulkana": 32606}  # each site in its UTM zone, north up (Alaska Albers, 3338, the default, is turned)
+EPSG = {"lemon_creek": 32608, "wolverine": 32606, "gulkana": 32606, "matanuska": 32606}  # each site in its UTM zone, north up (Alaska Albers, 3338, the default, is turned)
 URL = ("https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/export?"
        "bbox={},{},{},{}&bboxSR={}&imageSR={}&size={},{}&format=png&f=image")
 # domain, title, gauge (lon, lat), terminus (lon, lat), panel centre (lon, lat), half width (m), features (label, lon, lat)
@@ -39,6 +39,11 @@ SITES = [("wolverine", "Wolverine Glacier and USGS 15236900", (-148.896667, 60.3
 SITES.append(("lemon_creek", "Lemon Creek Glacier and USGS 15052000", (-134.4226873, 58.3915312), (-134.369, 58.4045), (-134.3935, 58.3955), 2550,
               [("Lake Thomas", -134.3850, 58.4090), ("lower lake", -134.3880, 58.4050), ("upper lake", -134.3815, 58.4135),
                ("Thomas Glacier", -134.3585, 58.4155), ("Ptarmigan Glacier", -134.3680, 58.3738), ("Lemon Creek\nGlacier", -134.3610, 58.3960)]))
+# Matanuska's gauge at Palmer is 100 km below the ice, off its panel; its ice edge is the RGI 6.0 outline (no ArcticDEM front)
+SITES.append(("matanuska", "Matanuska Glacier and USGS 15284000", (-149.0730639, 61.60862507), (-147.7497, 61.7864), (-147.7470, 61.7790), 3500,
+              [("Matanuska Glacier", -147.7300, 61.7600)]))
+END_SCENES = {"matanuska": ("S2B_MSIL2A_20260801T212519_R043_T06VVP_20260801T232136", "Sentinel-2, 2026-08-01")}  # an end image in place of Esri's
+RGI_EDGE = {"matanuska": "RGI60-01.10557"}  # sites drawn with an RGI 6.0 outline in place of the ArcticDEM ice front
 ESRI_DATES = {"wolverine": "WorldView-2, 2025-09-29", "gulkana": "WorldView-2, 2024-07-22", "lemon_creek": "Esri World Imagery"}  # the end images
 # a domain drawn on a Sentinel-2 scene (item id, half width of a second, closer panel of it, its centre and features)
 SCENES = {"lemon_creek": ("S2A_MSIL2A_20240818T201851_R071_T08VNK_20240819T014500", 1000, (-134.3745, 58.4080),
@@ -236,17 +241,36 @@ def before_after(out, names):
             lines = [gpd.GeoSeries([q], crs=g["utm_crs"]).to_crs(code).iloc[0] for k in range(1, len(g["grus"]) + 1)
                      for part in reach_parts(g, k)[1:2] for q in getattr(part, "geoms", [part]) if q.length > 0]
             fronts = [km(*q["reach"]["points"][0]) for q in g["grus"]]
+        elif domain in RGI_EDGE:  # the NHD streams in the panel, and the glacier's RGI outline
+            from shapely.geometry import box
+            frame = box(cx - half, cy - half, cx + half, cy + half)
+            fl = gpd.read_file(nhd, layer="flowlines").to_crs(code)
+            fl = fl[fl.gnis_name.notna() & fl.intersects(frame)]
+            lines = [q for g_ in fl.geometry.intersection(frame) for q in getattr(g_, "geoms", [g_]) if q.length > 0]
+            fronts = []
+            rgi = gpd.read_file(os.path.join(HERE, "data/external/RGI_data/nsidc0770_01.rgi60.Alaska/01_rgi60_Alaska.shp"),
+                                bbox=tuple(Transformer.from_crs(code, 4326, always_xy=True).transform(cx - half, cy - half))
+                                + tuple(Transformer.from_crs(code, 4326, always_xy=True).transform(cx + half, cy + half)))
+            edge = rgi[rgi.RGIId == RGI_EDGE[domain]].to_crs(code).geometry.iloc[0].intersection(frame).boundary
         else:
             lines = [gpd.read_file(nhd, layer="reach_mapped").to_crs(code).geometry.iloc[0]]
             f = gpd.read_file(nhd, layer="terminus").to_crs(code).geometry.iloc[0]
             fronts = [((f.x - cx) / 1000, (f.y - cy) / 1000)]
         start_img, start_date = landsat(cx, cy, half, code)
-        for i, (img, when) in enumerate(((start_img, start_date), (esri(cx, cy, half, code), ESRI_DATES.get(domain, "Esri World Imagery")))):
+        if domain in END_SCENES:
+            end_img, end_date = sentinel2(END_SCENES[domain][0], cx, cy, half, code), END_SCENES[domain][1]
+        else:
+            end_img, end_date = esri(cx, cy, half, code), ESRI_DATES.get(domain, "Esri World Imagery")
+        for i, (img, when) in enumerate(((start_img, start_date), (end_img, end_date))):
             ax = axes[i, j]
             ax.imshow(img, extent=ext)
             for q in lines:
                 ax.plot(*local(q), color=NAVY, lw=2.2, zorder=4, path_effects=LIGHT)
-            ax.plot(gx, gy, marker="^", ms=11, mfc="red", mec="white", mew=1.5, ls="none", zorder=6)
+            if ext[0] < gx < ext[1] and ext[2] < gy < ext[3]:
+                ax.plot(gx, gy, marker="^", ms=11, mfc="red", mec="white", mew=1.5, ls="none", zorder=6)
+            if domain in RGI_EDGE:
+                for q in getattr(edge, "geoms", [edge]):
+                    ax.plot(*local(q), color="yellow", lw=1.4, ls="--", zorder=5)
             for tx, ty in fronts:
                 if ext[0] < tx < ext[1] and ext[2] < ty < ext[3]:
                     ax.plot(tx, ty, marker="o", ms=8, mfc="none", mec="yellow", mew=2, ls="none", zorder=6)
@@ -269,6 +293,8 @@ def before_after(out, names):
             ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3]); ax.set_xticks([]); ax.set_yticks([])
     handles = [plt.Line2D([], [], color=NAVY, lw=2.2, label="NHD stream"), plt.Line2D([], [], marker="^", ls="none", mfc="red", mec="white", ms=9, label="gauge"),
                plt.Line2D([], [], marker="o", ls="none", mfc="none", mec="yellow", mew=2, ms=8, label="recent ice front (ArcticDEM)")]
+    if any(s[0] in RGI_EDGE for s in sites):
+        handles = handles[:1] + [plt.Line2D([], [], color="yellow", lw=1.4, ls="--", label="glacier outline (RGI 6.0, 2000s)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.5, -0.005))
     fig.tight_layout(rect=(0, 0.025, 1, 1))
     fig.savefig(out, dpi=200, pad_inches=0.05)

@@ -269,6 +269,9 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
         for k in range(1, len(c["grus"]) + 1):
             line, on, off = reach_parts(c, k)
             if line.geom_type == "MultiLineString":
+            if line.is_empty:  # a GRU with no NHD stream of its name
+                print(f"GRU {k}: no reach line")
+                continue
                 from shapely.ops import linemerge
                 line = linemerge(line)
             if k in fracs:  # the stretch open at the run's start, up from the GRU's outlet at the line's end; the fraction is of the path up the bed
@@ -332,7 +335,8 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
     ax.set_xlabel("")
     ax.set_ylabel("")
     # scale bar and north arrow
-    length = 1000 if (right - left) < 9000 else 2000
+    width = right - left
+    length = 1000 if width < 9000 else 2000 if width < 30000 else 10000 if width < 150000 else 20000
     bx0, by0 = left + 0.05 * (right - left), bottom + 0.05 * (top - bottom)
     ax.add_patch(Rectangle((bx0 - 0.015 * (right - left), by0 - 0.012 * (top - bottom)), length + 0.03 * (right - left), 0.06 * (top - bottom),
                            fc="white", alpha=0.75, ec="none", zorder=11))
