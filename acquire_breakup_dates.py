@@ -7,8 +7,10 @@ Two sources, one row per water year in <domain>/observations/breakup/breakup_dat
   n_e                            estimated days in that run
   aprfc_<id>                     breakup date at each APRFC breakup-database location given (empty where none)
 The raw USGS daily values (NWIS rdb, with qualifiers) and the APRFC records are kept beside it.
+With --target COLUMN, that column is also written as <domain>/observations/calibration/breakup_dates.nc for a
+calibration target with breakup_window: each time is the end of the local breakup day, so a run on the day scores -1 to 0.
 
-    ./acquire_breakup_dates.py data/domain_Salcha 15484000 --aprfc 372 497
+    ./acquire_breakup_dates.py data/domain_Salcha 15484000 --aprfc 372 497 --target usgs_ice_end
     ./acquire_breakup_dates.py data/domain_Matanuska 15284000 --aprfc 169 168
 """
 
@@ -20,7 +22,10 @@ import os
 import time
 import urllib.request
 
+import numpy as np
 import pandas as pd
+
+from observation_netcdf import write_observations
 
 NWIS = ("https://waterservices.usgs.gov/nwis/dv/?format=rdb&sites={site}&parameterCd=00060"
         "&startDT={first}&endDT={last}")
@@ -73,6 +78,8 @@ def main():
     p.add_argument("--aprfc", nargs="*", default=[], help="APRFC breakup-database location ids")
     p.add_argument("--period", nargs=2, default=["2004-10-01", "2026-09-30"], metavar=("FIRST", "LAST"))
     p.add_argument("--gap", type=int, default=3, help="days without 'e' still counted inside one run")
+    p.add_argument("--target", help="column written as the calibration observation, such as usgs_ice_end")
+    p.add_argument("--utc-offset", type=float, default=-9.0, help="hours local standard time is from UTC (AKST -9)")
     a = p.parse_args()
 
     out = os.path.join(a.domain, "observations", "breakup")
@@ -102,6 +109,17 @@ def main():
     df.to_csv(os.path.join(out, "breakup_dates.csv"), index=False)
     print(df.to_string(index=False))
     print(f"wrote {out}/breakup_dates.csv, {dt.date.today()}")
+    if a.target:
+        days = pd.to_datetime(df[a.target].dropna()).sort_values()
+        ends = [d.to_pydatetime() + dt.timedelta(days=1, hours=-a.utc_offset) for d in days]
+        starts = [e - dt.timedelta(days=1) for e in ends]
+        doy = np.array([(d - pd.Timestamp(d.year - (d.month < 10), 10, 1)).days for d in days], dtype="f8")
+        path = os.path.join(a.domain, "observations", "calibration", "breakup_dates.nc")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        write_observations(path, starts, ends, doy, "breakup_day", "days", "breakup date as days after 1 Oct",
+                           attrs={"source": f"{a.target} of breakup_dates.csv (acquire_breakup_dates.py)"},
+                           cell_methods="time: point")
+        print(f"wrote {path}: {len(doy)} breakup dates from {a.target}")
 
 
 if __name__ == "__main__":
