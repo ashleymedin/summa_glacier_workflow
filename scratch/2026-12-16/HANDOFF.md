@@ -22,3 +22,10 @@ Next, in order (glacier conda env: PATH=/Users/amedin/miniconda3/envs/glacier/bi
 Breakup code: the onset test only runs on covers with nSnow == 0 (lakeIceCover.f90:174); Salcha covers will carry snow in late April,
 so snow-covered breakup is the first code piece. Output scalarStreamIceRun and take the first spring ice run per reach as the model date
 (no new SUMMA variable needed).
+
+Update, afternoon
+- Salcha: 10 GRUs (one per HUC10), 34 HRUs, basin 5,728 km2; flow, temperature, GRACE, ESA CCI permafrost, SoilGrids organic in.
+- NCAR THREDDS is refusing reads server-wide ("max connections reached: 3", even with one worker of ours). `scratch/2026-12-16/era5_until_done.sh salcha Salcha`
+  retries up to 150 passes 10 min apart, single levels then pressure levels; progress in data/domain_Salcha/forcing/logs/era5_passes.log.
+  Run it for Matanuska once its HRUs exist. Never run two NCAR downloads at once.
+- Matanuska: NHD in (second try; WBD timed out once); YAML has an upland: block now; glacier pipeline to HRUs running (data/domain_Matanuska/setup.log).
