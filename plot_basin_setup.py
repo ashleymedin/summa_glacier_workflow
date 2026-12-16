@@ -50,7 +50,8 @@ GRU_EDGE, GRU_LS = "#4d4d4d", (0, (6, 2, 1.5, 2))  # dash-dot grey, apart from t
 SKY = "#56b4e9"  # the on-ice station
 CONTOUR, CONTOUR_INDEX = "#8a8a8a", "#5a5a5a"  # contour lines and the labelled ones, the same in both figures
 OUTLINE_LW, DEBRIS_EDGE = 0.5, "#6b3a12"  # glacier, debris and advance-room outlines, one width in both figures
-HRU_LW = 1.8  # the HRU lines, and the observed outlines of plot_glacier_end.py
+HRU_LW = 1.8  # the observed outlines of plot_glacier_end.py
+HRU_LINE_LW = 0.7  # the HRU lines, thin enough to see what lies under them
 DIM_ALPHA = 0.15  # opacity of the grey over the hillshade, the same in both figures
 HILL_VMIN = -0.3  # the hillshade's black point; below 0 its darkest slopes stay mid-grey
 VERT_EXAG = 1.0  # hillshade relief exaggeration, the same in both figures
@@ -204,7 +205,7 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
                 dist = distance_transform_edt(part)
                 row, col = np.unravel_index(np.argmax(dist), dist.shape)
                 ax.annotate(f"{g // 100000}.{g % 100000:05d}{GLACIER_NAMES.get(int(g), '')}", (xs[col], ys[row]), fontsize=6.5, color=PURPLE, weight="bold", ha="center", va="center", zorder=15, path_effects=HALO)
-    smooth_hrus.boundary.plot(ax=ax, color=GREEN, linewidth=HRU_LW, zorder=6)
+    smooth_hrus.boundary.plot(ax=ax, color=GREEN, linewidth=HRU_LINE_LW, zorder=6)
     smooth_basin.boundary.plot(ax=ax, color="black", linewidth=1.8, zorder=7)
     split = os.path.join(project, "shapefiles", "catchment", f"{name}_GRUs.shp")
     if os.path.exists(split):  # the GRUs of split_grus.py, labelled by id
@@ -531,7 +532,7 @@ def main():
     handles.append(Line2D([], [], color="black", lw=1.8, label="basin"))
     if grus:
         handles.append(Line2D([], [], color=GRU_EDGE, lw=1.4, ls=GRU_LS, label="GRUs (G)"))
-    handles += [Line2D([], [], color=GREEN, lw=HRU_LW, label="HRUs"), Line2D([], [], marker="^", ls="none", mfc=RED, mec="white", ms=8, label="gauge")]
+    handles += [Line2D([], [], color=GREEN, lw=HRU_LINE_LW * 2, label="HRUs"), Line2D([], [], marker="^", ls="none", mfc=RED, mec="white", ms=8, label="gauge")]
     if a.grids:
         handles.append(Line2D([], [], color=ORANGE, lw=1.2, label="flow-model grid"))
     if a.stations and setup == "added":  # the stations belong to the added-data setup

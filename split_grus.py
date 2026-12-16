@@ -11,7 +11,7 @@ the `above` point (an unnamed stream's: no `stream`; `within` m of it, default 1
 
   shapefiles/catchment/<name>_GRUs.shp   GRU_ID (1, 2, ... in list order), name, to_GRU, GRU_area (m2)
 
-which make_hrus.py then cuts into elevation bands.
+which make_hrus.py then cuts into elevation bands. Split by HUC12, a glacier and its advance room go whole to the GRU holding most of it.
 
     ./split_grus.py domains/slate_creek.yaml
 """
@@ -127,6 +127,19 @@ def main():
     lab = np.zeros(dem.shape, int)  # every piece of a GRU but its largest goes to the GRU it borders most
     for row in rows:
         lab |= np.where(rast([row["geometry"]]) & (lab == 0), row["GRU_ID"], 0)
+    held = np.zeros(dem.shape, bool)  # glacier cells placed whole with their glacier, kept where they are by the clean-up below
+    extend = os.path.join(project, "attributes", "glaciers", f"domain_{name}_rgi_id_extend.tif")
+    if owner is None and os.path.exists(extend):  # a glacier and its advance room go whole to the GRU holding most of it
+        with rasterio.open(extend) as r, rasterio.open(extend.replace("_extend", "")) as q:
+            ids = r.read(1)
+            ids = np.where(ids > 0, ids, q.read(1))
+        for gid in np.unique(ids[(ids > 0) & (lab > 0)]):
+            cells = (ids == gid) & (lab > 0)
+            gs = np.bincount(lab[cells])
+            if np.count_nonzero(gs) > 1:
+                print(f"  glacier {gid}: {cell_m[cells & (lab != gs.argmax())].sum() / 1e6:.2f} km2 moved to GRU {gs.argmax()}")
+                lab[cells] = gs.argmax()
+            held |= cells
     for row in rows:
         k = row["GRU_ID"]
         comp, n = label(lab == k)
@@ -137,6 +150,8 @@ def main():
             if q == keep:
                 continue
             piece = comp == q
+            if (piece & held).any():
+                continue
             ring = binary_dilation(piece) & ~piece & (lab > 0) & (lab != k)
             if ring.any():
                 to = np.bincount(lab[ring]).argmax()
