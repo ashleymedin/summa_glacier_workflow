@@ -1,0 +1,44 @@
+# Matanuska River at Palmer, Alaska: USGS 15284000, glacial (Matanuska Glacier and its neighbours), general setup: global data only.
+# The second river for mechanical breakup: intense ice runs every spring. WBD HUC10s 1902040201-07 above the gauge; the Knik glaciers drain elsewhere.
+project_dir: data/domain_Matanuska
+domain: Matanuska
+bounding_box: 62.25/-149.33/61.42/-147.10       # lat_max/lon_min/lat_min/lon_max, HUC10s 01-07 of HUC8 19020402 plus a margin
+pour_point: 61.60862507/-149.0730639            # lat/lon of the gauge
+utm_crs: EPSG:32606                             # UTM 6N
+utm_epsg: 32606
+rgi6_region: 01Alaska
+main_glacier: RGI60-01.10557                    # Matanuska Glacier (308 km2), for the glacier-wide factors
+min_glacier_size_km2: 1
+min_debris_thickness: 0.04
+
+upland:
+  dem: "data/external/Copernicus_GLO30/Copernicus_DSM_COG_10_N6[12]_00_W1[45][0789]_00_DEM.tif"   # cell means on a 3 arc-second grid
+  settings_from: data/domain_Wolverine/settings/SUMMA
+
+landclass: {source: worldcover, igbp: {30: 19}}   # ESA WorldCover 2021, majority of each HRU's ice-free cells (upland_domain.py vegetation)
+
+data:
+  rgi: data/external/RGI_data
+  debris_extent: data/external/Debris_data
+  debris_thickness: data/external/Debris_thick
+  ice_thickness: data/external/Thickness_data
+
+glacier_dem: {dems: "data/external/Copernicus_GLO30/Copernicus_DSM_COG_10_N6[12]_00_W1[45][0789]_00_DEM.tif", date: 2012/07/01, dhdt: "data/external/Hugonnet/01_02_rgi60_2000-01-01_2020-01-01/dhdt/N6[12]W1[45][0789]*.tif"}  # TanDEM-X 2011-14, carried to cold_start at the 2000-19 rates
+
+hru_bands: [500, 1000, 1500]                    # elevation band edges, m, of the HRUs (make_hrus.py)
+min_room: 1                                     # cells of advance room every glacier has at least
+basin_within: huc12                             # clip the basin to the USGS HUC12s draining to the gauge (acquire_nhd.py)
+
+forcing_period: {first: 2004-10, last: 2026-09}
+raw_data: raw_data_ncar                         # NCAR's (10 m wind)
+precip_climatology: data/external/CHELSA/CHELSA_bio12_1981-2010_V.2.1_Matanuska.tif
+wind_climatology: data/external/CHELSA/CHELSA_sfcWind_1981-2010_V.2.1_Matanuska.tif
+wind_climatology_basin: true
+observations:
+  streamflow: {source: usgs, gauge: "15284000"}
+  stream_temperature: {site: "15284000"}
+  grace: true
+
+cold_start: 2004-10
+soil_offset: 1.5
+ice_temp: -1.0
