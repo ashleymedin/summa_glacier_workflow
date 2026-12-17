@@ -30,7 +30,7 @@ min_room: 1                                     # cells of advance room every gl
 basin_within: huc12                             # clip the basin to the USGS HUC12s draining to the gauge (acquire_nhd.py)
 grus:                                           # one GRU per HUC10 (split_grus.py); main stem Upper > Middle > Lower Matanuska
   - {name: Caribou Creek, huc12: "1902040201", stream: Caribou Creek, to: 3}
-  - {name: Matanuska Glacier, huc12: "1902040202", to: 3, reach: {points: [[-147.7497, 61.7864]], to: [-147.74751, 61.78853]}}   # from the 2000s RGI front to the Matanuska River; the bed DEM does not drain the tongue to the front, so no bed stem yet
+  - {name: Matanuska Glacier, huc12: "1902040202", to: 3, reach: {points: [[-147.7497, 61.7864], [-147.76286, 61.78184], [-147.78681, 61.78267], [-147.80596, 61.78867], [-147.80421, 61.79529]], to: [-147.80421, 61.79529]}}   # from the 2000s RGI front west across the braided outwash (Sentinel-2 2026-08-01) to the NHD Matanuska River; no bed stem: the bed DEM does not drain the tongue to its front
   - {name: Upper Matanuska River, huc12: "1902040203", stream: Matanuska River, to: 4}
   - {name: Middle Matanuska River, huc12: "1902040204", stream: Matanuska River, to: 7}
   - {name: Chickaloon River, huc12: "1902040205", stream: Chickaloon River, to: 7}
