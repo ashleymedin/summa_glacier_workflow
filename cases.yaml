@@ -832,3 +832,70 @@ slate_general:
   permafrost: cci
   organic: 0.25
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+
+slate_added_valley:  # slate_added on valley floor, upland and alpine HRUs (domains/slate_creek_valley.yaml) instead of elevation bands
+  domain: slate_creek_valley
+  dest: runs/slate_added_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: wet_days_bettles
+  copy_forcing: false
+  upland_precip: shared
+  decisions: {deepTherml: none, thCondSnow: smnv2000}
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, snotel_swe]
+  discharge_metric: nse
+  upland_soil: {class: loam, sand: 0.44}
+  permafrost: jorgenson
+  organic: 0.25
+  local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+
+slate_general_valley:  # slate_general on valley floor, upland and alpine HRUs (domains/slate_creek_valley.yaml) instead of elevation bands
+  domain: slate_creek_valley
+  dest: runs/slate_general_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  upland_precip: shared
+  decisions: {deepTherml: none, thCondSnow: strm1997}
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, sweml_swe]
+  discharge_metric: nse
+  upland_soil: {class: loam, sand: 0.44}
+  permafrost: cci
+  organic: 0.25
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+
+slate_general_stream_valley:  # slate_general_stream on valley floor, upland and alpine HRUs (domains/slate_creek_valley.yaml) instead of elevation bands
+  domain: slate_creek_valley
+  dest: runs/slate_general_stream_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
+  stream: grus
+  stream_shade: maps
+  width_exp: 0.32
+  ref_runoff: 1.207e-08
+  gauge_reach: 3
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: strm1997}
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, sweml_swe, stream_temperature]
+  discharge_metric: nse                         # stage 1 scores the daily discharge with NSE, which sees the spring timing KGE does not; flow_low stays KGE
+  flow_low: {file: USGS_15564879_daily_flow_autumn.nc, fraction: 0.5}
+  upland_soil: {class: loam, sand: 0.44}
+  permafrost: cci
+  organic: 0.25
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+
+# Slate's round-16 setups (discharge + snow, no water temperature): slate_added_stream and slate_general_stream without
+# the stream HRUs and reaches, discharge the sum of the GRUs' routed runoff, no bedrock, as the glacier basins' parent cases

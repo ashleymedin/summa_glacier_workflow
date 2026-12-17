@@ -1,0 +1,3 @@
+# Round 16t on Slate's valley floor / upland / alpine HRUs: onestage_slate.jobs on slate_added_stream_valley. summa_r16t; submit with DISCHARGE_METRIC=nse.
+summa_r16t - slate_added_stream_valley onestage --search stream --population 60 --generations 20 --seed 42
+summa_r16t - slate_added_stream_valley onestage_s43 --search stream --population 60 --generations 20 --seed 43

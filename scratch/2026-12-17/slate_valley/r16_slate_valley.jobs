@@ -1,0 +1,5 @@
+# Round 16 on Slate's valley floor / upland / alpine HRUs (domains/slate_creek_valley.yaml): r16_slate.jobs on slate_added_valley and slate_general_valley. Submit with DISCHARGE_METRIC=nse.
+summa_r14  -    slate_added_valley   r16     --targets discharge snotel_swe --population 32 --generations 15 --seed 42
+summa_r14  -    slate_added_valley   r16_s43 --targets discharge snotel_swe --population 32 --generations 15 --seed 43
+summa_corr corr slate_general_valley r16     --targets discharge sweml_swe  --population 32 --generations 15 --seed 42
+summa_corr corr slate_general_valley r16_s43 --targets discharge sweml_swe  --population 32 --generations 15 --seed 43

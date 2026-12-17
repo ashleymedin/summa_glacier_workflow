@@ -28,3 +28,8 @@ Every basin gets round 16 (discharge NSE + mass or snow, WY2006-15, domain searc
 - Round 16 runs on each basin's setup without stream HRUs, lake or delta; 16t on the stream case. Lemon's r16 cases (`lemon_grus_snow`, `lemon_general_grus`) already were; Slate's now use the new `slate_added` / `slate_general` (cases.yaml; no bedrock, discharge summed over the 3 GRUs, SNOTEL still HRU 7). `r16_slate.jobs` edited before 22756796 started, so that job runs them.
 - calibrate.py's discharge default is now NSE (was KGE), so cases without `discharge_metric` score NSE without `DISCHARGE_METRIC`.
 - `eval.slurm JOBS RANKS`: evaluations only, finished front members kept. lemon-t16-eval 22765574 (`tests_lemon.jobs 32`, wholenode) finishes lemon-t16's evaluations, which timed out at 26/51, 28/84, 34/63 and 40/80.
+
+## 17 Dec: Slate 16 and 16t on valley floor / upland / alpine HRUs
+Cases slate_added_valley, slate_general_valley, slate_added_stream_valley, slate_general_stream_valley (domains/slate_creek_valley.yaml;
+make_hrus.py hru_valley), the same lines as r16_slate.jobs / onestage_slate*.jobs. DISCHARGE_METRIC=nse.
+r16-slate-valley 22809979 (`r16_slate_valley.jobs 32`, 128 tasks), os-slate-valley 22809980 and os-slate_general-valley 22809981 (61 ranks, 122 tasks).
