@@ -23,8 +23,8 @@ sys.path.insert(0, HERE)
 from add_stream_grus import gru_line  # noqa: E402
 from domain_config import load_config  # noqa: E402
 
-BANDS = ["#c7e9c0", "#74c476", "#238b45", "#00441b"]  # low to high
-VALLEY = ["#6baed6", "#a1d99b", "#bdbdbd"]  # valley floor, upland, alpine
+BANDS = ["#c7e9c0", "#74c476", "#238b45", "#00441b", "#00290f"]  # low to high
+VALLEY = ["#d8b365", "#a1d99b", "#bdbdbd", "#969696", "#737373"]  # valley floor, upland, alpine bands low to high
 
 
 def panel(ax, path, letter):
@@ -38,8 +38,22 @@ def panel(ax, path, letter):
     ax.imshow(LightSource(315, 40).hillshade(np.where(np.isfinite(dem), dem, np.nanmin(dem)), vert_exag=2, dx=abs(tr.a), dy=abs(tr.e)),
               cmap="gray", vmin=-0.3, vmax=1.2, extent=ext, zorder=0)
     valley = bool(c.get("hru_valley"))
-    cols = VALLEY if valley else BANDS
-    h.plot(ax=ax, color=[cols[int(k) - 1] for k in h.elevClass], alpha=0.8, linewidth=0, zorder=1)
+    e = c["hru_bands"]
+    band_labels = [f"below {e[0]} m"] + [f"{a}-{b} m" for a, b in zip(e, e[1:])] + [f"above {e[-1]} m"]
+    style = {}  # elevClass: (colour, label)
+    if valley:
+        v = c["hru_valley"]; above = [x for x in e if x > v["alpine"]]
+        alp = [f"alpine above {v['alpine']} m"] if not above else \
+              [f"alpine {lo}-{hi} m" for lo, hi in zip([v["alpine"]] + above, above)] + [f"alpine above {above[-1]} m"]
+        for k, lab in enumerate([f"valley floor (within {v['hand']} m of a stream draining {v.get('stream_km2', 5)} km$^2$)",
+                                 f"upland below {v['alpine']} m"] + alp, start=1):
+            style[k] = (VALLEY[k - 1], lab)
+        for k, lab in enumerate(band_labels, start=1):
+            style[10 + k] = (BANDS[k - 1], f"{lab} (bands kept: GRU {', '.join(map(str, v.get('keep_bands', [])))})")
+    else:
+        for k, lab in enumerate(band_labels, start=1):
+            style[k] = (BANDS[k - 1], lab)
+    h.plot(ax=ax, color=[style[int(k)][0] for k in h.elevClass], alpha=0.8, linewidth=0, zorder=1)
     g.boundary.plot(ax=ax, color="black", linewidth=1.0, zorder=3)
     for k in range(1, len(c["grus"]) + 1):
         line = gru_line(c, k)
@@ -57,23 +71,16 @@ def panel(ax, path, letter):
     ax.plot(gx, gy, marker="^", ms=10, mfc="red", mec="white", ls="none", zorder=6)
     x0, y0, x1, y1 = g.total_bounds; pad = 0.04 * max(x1 - x0, y1 - y0)
     ax.set_xlim(x0 - pad, x1 + pad); ax.set_ylim(y0 - pad, y1 + pad); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel(""); ax.set_ylabel("")
-    if valley:
-        v = c["hru_valley"]
-        labels = [f"valley floor (within {v['hand']} m of a stream draining {v.get('stream_km2', 5)} km$^2$)", f"upland below {v['alpine']} m", f"alpine above {v['alpine']} m"]
-        title = "valley floor, upland and alpine"
-    else:
-        e = c["hru_bands"]
-        labels = [f"below {e[0]} m"] + [f"{a}-{b} m" for a, b in zip(e, e[1:])] + [f"above {e[-1]} m"]
-        title = "elevation bands"
+    title = "valley floor, upland and alpine" if valley else "elevation bands"
     area = {int(k): h[h.elevClass == k].area.sum() / h.area.sum() for k in sorted(h.elevClass.unique())}
-    ax.legend(handles=[Patch(fc=cols[k - 1], alpha=0.8, label=f"{labels[k - 1]}, {100 * area[k]:.0f}%") for k in area],
-              loc="lower right", fontsize=7, framealpha=0.85)
+    ax.legend(handles=[Patch(fc=style[k][0], alpha=0.8, label=f"{style[k][1]}, {100 * area[k]:.0f}%") for k in area],
+              loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=2, fontsize=7, frameon=False)
     ax.set_title(f"({letter}) {title}", fontsize=10, loc="left")
 
 
 def main():
     out, paths = sys.argv[1], sys.argv[2:]
-    fig, axes = plt.subplots(1, len(paths), figsize=(6.2 * len(paths), 5.2))
+    fig, axes = plt.subplots(1, len(paths), figsize=(6.2 * len(paths), 6.0))
     for k, (ax, path) in enumerate(zip(np.atleast_1d(axes), paths)):
         panel(ax, path, "abcd"[k])
     fig.tight_layout()

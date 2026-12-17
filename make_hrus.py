@@ -6,8 +6,8 @@ shapefiles/catchment/<name>_GRUs.shp, each of those GRUs, numbered as there. The
 YAML's hru_bands (edges in m, so n edges make n+1 HRUs), else bands hru_band_size (m, default 400) wide from the lowest elevation in
 the basin, as SYMFLUENCE's ELEVATION_BAND_SIZE did, numbered up from the lowest, each the union of the basin cells of the start surface (domain_<name>_glacier_elv.tif: MERIT, with the USGS survey surface on the benchmark glacier in the added-data setup, so the setups' HRUs differ) in the band, so a band can be several islands.
 With hru_valley: {hand: m, alpine: m} the classes are instead the valley floor (height above the nearest NHD stream, HAND, at most
-`hand`), the upland above it, both below `alpine`, and the alpine above `alpine`: a split for dissected uplands, where a band edge
-follows a contour up every side valley. With hru_min_km2 a smaller band of a GRU joins its larger neighbour. A 3x3 median filter on the band numbers takes the single-cell speckle out. Writes
+`hand`), the upland above it, both below `alpine`, and the alpine above `alpine`, cut by any hru_bands edges above it: a split for dissected uplands, where a band edge
+follows a contour up every side valley; its keep_bands lists GRUs that keep the bands (elevClass 10 + band). With hru_min_km2 a smaller band of a GRU joins its larger neighbour. A 3x3 median filter on the band numbers takes the single-cell speckle out. Writes
 
   shapefiles/catchment/<name>_HRUs_elevation.shp   GRU_ID, HRU_ID, elevClass, with HRU_area, centre and elev_mean (hru_attributes.py
                                                    writes the true values)
@@ -84,31 +84,38 @@ def main():
         lo, hi = np.nanmin(dem[inside]), np.nanmax(dem[inside])
         edges = list(np.arange(lo + c.get("hru_band_size", 400.0), hi, c.get("hru_band_size", 400.0)))
     band = np.where(inside, np.digitize(dem, edges) + 1, 0).astype(np.int16)
+    keep_bands = []
     if c.get("hru_valley"):
         v = c["hru_valley"]
+        keep_bands = v.get("keep_bands", [])  # GRUs that keep the elevation bands, as class 10 + band
         floor = height_above_stream(project, name, c) <= v["hand"]
-        band = np.where(inside, np.where(dem >= v["alpine"], 3, np.where(floor, 1, 2)), 0).astype(np.int16)
-        edges = [0, 0]  # three classes
+        above = [e for e in edges if e > v["alpine"]]  # band edges above the alpine line still split it
+        valley = np.where(inside, np.where(dem >= v["alpine"], 3 + np.digitize(dem, above), np.where(floor, 1, 2)), 0).astype(np.int16)
+        valley = np.where(inside & (median_filter(valley, size=3) > 0), median_filter(valley, size=3), valley)
     smooth = median_filter(band, size=3)
     band = np.where(inside & (smooth > 0), smooth, band)
     split = os.path.join(project, "shapefiles", "catchment", f"{name}_GRUs.shp")
     grus = gpd.read_file(split).to_crs(4326) if os.path.exists(split) else gpd.GeoDataFrame({"GRU_ID": [1], "to_GRU": [0]}, geometry=[basin.union_all()], crs=4326)
     rows, cells = [], []
+    nclass = max(len(edges) + 1, 3 + len([e for e in edges if c.get("hru_valley") and e > c["hru_valley"]["alpine"]]))
     for gru in grus.itertuples():
         in_gru = geometry_mask([gru.geometry], transform=transform, invert=True, out_shape=dem.shape) & (band > 0)
         bands = band.copy()
+        if c.get("hru_valley") and int(gru.GRU_ID) not in keep_bands:
+            bands = valley.copy()
         if c.get("hru_min_km2"):  # a band smaller than this in the GRU joins its larger neighbouring band
             lat = transform.f + transform.e * (np.arange(dem.shape[0]) + 0.5)
             cell = abs(transform.a * transform.e) * 111320.0 * 110574.0 * np.cos(np.radians(lat))[:, None] / 1e6 * np.ones(dem.shape)
-            size = {k: cell[in_gru & (band == k)].sum() for k in range(1, len(edges) + 2)}
+            size = {k: cell[in_gru & (bands == k)].sum() for k in range(1, nclass + 1)}
             for k, s in size.items():
                 if 0 < s < c["hru_min_km2"]:
-                    bands[in_gru & (band == k)] = max((n for n in (k - 1, k + 1) if n in size), key=lambda n: size[n])
-        for k in range(1, len(edges) + 2):
+                    bands[in_gru & (bands == k)] = max((n for n in (k - 1, k + 1) if n in size), key=lambda n: size[n])
+        for k in range(1, nclass + 1):
             sel = in_gru & (bands == k)
             polys = [shape(g) for g, v in shapes(bands, mask=sel, transform=transform) if v == k]
             if polys:
-                rows.append({"GRU_ID": int(gru.GRU_ID), "HRU_ID": len(rows) + 1, "elevClass": k, "geometry": unary_union(polys)})
+                cls = k + 10 if c.get("hru_valley") and int(gru.GRU_ID) in keep_bands else k
+                rows.append({"GRU_ID": int(gru.GRU_ID), "HRU_ID": len(rows) + 1, "elevClass": cls, "geometry": unary_union(polys)})
                 cells.append(sel)
     hrus = gpd.GeoDataFrame(rows, crs=4326)
     utm = hrus.to_crs(c["utm_crs"])
