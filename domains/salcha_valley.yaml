@@ -2,7 +2,7 @@
 # Salcha River nr Salchaket, Alaska: USGS 15484000, no glacier, no main-stem lake, discontinuous permafrost; built without SYMFLUENCE (upland:)
 # The first river for mechanical breakup: frequent ice runs on a lake-free channel. General setup forcing, as Slate Creek.
 project_dir: data/domain_SalchaValley
-domain: Salcha                                 # file names as salcha.yaml's; forcing/ is a link to its folder
+domain: Salcha                                 # file names as salcha.yaml's; its raw ERA5 folders under forcing/ link to salcha.yaml's
 bounding_box: 65.14/-147.01/64.28/-143.85       # lat_max/lon_min/lat_min/lon_max, WBD HUC8 19080305 plus a margin
 pour_point: 64.471528/-146.928056               # lat/lon of the gauge
 utm_crs: EPSG:32606                             # UTM 6N

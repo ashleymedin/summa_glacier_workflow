@@ -226,6 +226,11 @@ CASES = {  # domain, observation files and gauge of each run
               "temp": "USGS_15564879_daily_temperature.nc", "grace": "slatecreek_grace_tws.nc",
               "snotel": ("snotel_958_swe.nc", 7), "modis_sca": "slatecreek_modis_sca.nc",
               "sweml": "slatecreek_sweml_swe.nc"},
+    "salcha": {"obs": "data/domain_SalchaValley/observations/calibration", "flow": "USGS_15484000_daily_flow.nc",
+               "temp": "USGS_15484000_daily_temperature.nc", "grace": "salcha_grace_tws.nc", "sweml": "salcha_sweml_swe.nc"},
+    "matanuska": {"obs": "data/domain_MatanuskaValley/observations/calibration", "flow": "USGS_15284000_daily_flow.nc",
+                  "temp": "USGS_15284000_daily_temperature.nc", "grace": "matanuska_grace_tws.nc",
+                  "sweml": "matanuska_sweml_swe.nc", "wgms_amce": "matanuska_wgms_amce.nc"},
 }
 
 

@@ -899,3 +899,100 @@ slate_general_stream_valley:  # slate_general_stream on valley floor, upland and
 
 # Slate's round-16 setups (discharge + snow, no water temperature): slate_added_stream and slate_general_stream without
 # the stream HRUs and reaches, discharge the sum of the GRUs' routed runoff, no bedrock, as the glacier basins' parent cases
+
+# Breakup basins (Dynamic breakup plan), on valley floor, upland and alpine HRUs cut by elevation bands: the general setup, raw NCAR ERA5
+# with CHELSA (NCAR ends Jul 2026). Each gets the round-16 pair: no-stream (discharge NSE + snow or mass) and stream (+ temperature).
+salcha_general_valley:  # Salcha River nr Salchaket (15484000), 10 GRUs, no glacier
+  domain: salcha_valley
+  dest: runs/salcha_general_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  upland_precip: shared
+  decisions: {deepTherml: none, thCondSnow: strm1997}
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, sweml_swe]
+  discharge_metric: nse
+  flow_low: {file: USGS_15484000_daily_flow_autumn.nc, fraction: 0.5}
+  upland_soil: {class: silt loam, sand: 0.37}   # SoilGrids 2.0 (scratch/2026-12-21/breakup_cases/soilgrids_texture.py)
+  permafrost: cci
+  organic: 0.3                                  # SoilGrids mat 0.30 m on most HRUs (acquire_soil_organic.py)
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+
+salcha_general_stream_valley:  # salcha_general_valley with a reach per GRU; breakup (streamBreakupRatio) stays off until the discharge search
+  domain: salcha_valley
+  dest: runs/salcha_general_stream_valley
+  parent: salcha_general_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  stream: grus
+  stream_shade: maps
+  width_exp: 0.12                               # at-a-station b of the gauge's open-water measurements since 2000, 0.12 +- 0.03 (scratch/2026-12-21/breakup_cases/fit_b.py)
+  ref_runoff: 9.032e-09                         # the gauge's mean flow, 51.5 m3 s-1 over its 5,698 km2, WY2005-26
+  gauge_reach: 10                               # Outlet Salcha River
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: strm1997}
+  calibrate: [2005-10-01, 2022-09-30]           # the water temperature starts 2015; discharge stays WY2006-15 (cal_obs)
+  evaluate: [2015-10-01, 2026-07-31]
+  cal_obs: {flow: USGS_15484000_daily_flow_cal.nc}
+  eval_obs: {flow: USGS_15484000_daily_flow_eval.nc, temp: USGS_15484000_daily_temperature_eval.nc}
+  targets: [discharge, sweml_swe, stream_temperature]
+  discharge_metric: nse
+  flow_low: {file: USGS_15484000_daily_flow_autumn.nc, fraction: 0.5}
+  permafrost: cci
+  organic: 0.3
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+
+matanuska_general_valley:  # Matanuska River at Palmer (15284000), 7 GRUs, Matanuska Glacier (G2) and its neighbours
+  domain: matanuska_valley
+  dest: runs/matanuska_general_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  upland_precip: shared
+  decisions: {thCondSnow: strm1997}
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  cal_obs: {wgms_amce: matanuska_wgms_amce_cal.nc}   # WGMS annual mass change of Matanuska Glacier, WY2006-14 (obs_windows.py)
+  eval_obs: {wgms_amce: matanuska_wgms_amce_eval.nc}
+  targets: [discharge, wgms_amce]
+  discharge_metric: nse
+  flow_low: {file: USGS_15284000_daily_flow_autumn.nc, fraction: 0.5}
+  glacier_k: length
+  balance_gru: 2                                # Matanuska Glacier, whose WGMS series is scored
+  upland_soil: {class: silt loam, sand: 0.40}   # SoilGrids 2.0 (scratch/2026-12-21/breakup_cases/soilgrids_texture.py)
+  permafrost: cci
+
+matanuska_general_stream_valley:  # matanuska_general_valley with a reach per GRU; breakup stays off until the discharge search
+  domain: matanuska_valley
+  dest: runs/matanuska_general_stream_valley
+  parent: matanuska_general_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  stream: grus
+  grow: true
+  stream_shade: maps
+  width_exp: 0.30                               # at-a-station b of the gauge's open-water measurements since 2000, 0.30 +- 0.04 (fit_b.py)
+  ref_runoff: 2.238e-08                         # the gauge's mean flow, 120 m3 s-1 over its 5,361 km2, WY2005-26
+  gauge_reach: 7                                # Lower Matanuska River
+  glacier_k: length
+  balance_gru: 2
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore, thCondSnow: strm1997}
+  calibrate: [2005-10-01, 2022-09-30]           # the water temperature starts 2015; discharge stays WY2006-15 (cal_obs)
+  evaluate: [2015-10-01, 2026-07-31]
+  cal_obs: {flow: USGS_15284000_daily_flow_cal.nc, wgms_amce: matanuska_wgms_amce_cal.nc}
+  eval_obs: {flow: USGS_15284000_daily_flow_eval.nc, temp: USGS_15284000_daily_temperature_eval.nc, wgms_amce: matanuska_wgms_amce_eval.nc}
+  targets: [discharge, wgms_amce, stream_temperature]
+  discharge_metric: nse
+  flow_low: {file: USGS_15284000_daily_flow_autumn.nc, fraction: 0.5}
+  permafrost: cci
