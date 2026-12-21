@@ -252,6 +252,8 @@ def before_after(out, names):
                                 bbox=tuple(Transformer.from_crs(code, 4326, always_xy=True).transform(cx - half, cy - half))
                                 + tuple(Transformer.from_crs(code, 4326, always_xy=True).transform(cx + half, cy + half)))
             edge = rgi[rgi.RGIId == RGI_EDGE[domain]].to_crs(code).geometry.iloc[0].intersection(frame).boundary
+            from add_stream_grus import gru_line  # the glacier GRU's model reach, from its front, dashed
+            model = [gpd.GeoSeries([gru_line(c, k)], crs=c["utm_crs"]).to_crs(code).iloc[0] for k, g in enumerate(c["grus"], start=1) if g.get("reach")]
         else:
             lines = [gpd.read_file(nhd, layer="reach_mapped").to_crs(code).geometry.iloc[0]]
             f = gpd.read_file(nhd, layer="terminus").to_crs(code).geometry.iloc[0]
@@ -271,6 +273,8 @@ def before_after(out, names):
             if domain in RGI_EDGE:
                 for q in getattr(edge, "geoms", [edge]):
                     ax.plot(*local(q), color="yellow", lw=1.4, ls="--", zorder=5)
+                for q in model:
+                    ax.plot(*local(q), color=NAVY, lw=2.4, ls=(0, (2.2, 0.9)), zorder=5, path_effects=LIGHT)
             for tx, ty in fronts:
                 if ext[0] < tx < ext[1] and ext[2] < ty < ext[3]:
                     ax.plot(tx, ty, marker="o", ms=8, mfc="none", mec="yellow", mew=2, ls="none", zorder=6)
@@ -294,7 +298,8 @@ def before_after(out, names):
     handles = [plt.Line2D([], [], color=NAVY, lw=2.2, label="NHD stream"), plt.Line2D([], [], marker="^", ls="none", mfc="red", mec="white", ms=9, label="gauge"),
                plt.Line2D([], [], marker="o", ls="none", mfc="none", mec="yellow", mew=2, ms=8, label="recent ice front (ArcticDEM)")]
     if any(s[0] in RGI_EDGE for s in sites):
-        handles = handles[:1] + [plt.Line2D([], [], color="yellow", lw=1.4, ls="--", label="glacier outline (RGI 6.0, 2000s)")]
+        handles = handles[:1] + [plt.Line2D([], [], color=NAVY, lw=2.4, ls=(0, (2.2, 0.9)), label="model reach from the front (not on NHD)"),
+                                 plt.Line2D([], [], color="yellow", lw=1.4, ls="--", label="glacier outline (RGI 6.0, 2000s)")]
     fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.5, -0.005))
     fig.tight_layout(rect=(0, 0.025, 1, 1))
     fig.savefig(out, dpi=200, pad_inches=0.05)

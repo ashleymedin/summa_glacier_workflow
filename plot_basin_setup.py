@@ -289,7 +289,11 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
                 for part in getattr(geom, "geoms", [geom]):
                     if part.length > 0:
                         ax.plot(*chaikin(part).xy, color=NAVY, zorder=15, **kw)
-            mid = line.interpolate(0.35, normalized=True)
+            mid = reach_label_point(line, glc | ext, tr)
+            if line.length < 0.08 * (right - left):  # a short reach: its label beside it, so the line shows
+                c0 = line.centroid
+                mid = Point(c0.x - 0.04 * (right - left), c0.y + 0.03 * (top - bottom))
+                ax.plot([mid.x, c0.x], [mid.y, c0.y], color=NAVY, lw=0.6, zorder=16)
             r_label(ax, mid.x, mid.y, k)
     if a.network and c.get("stream_network"):
         import json
