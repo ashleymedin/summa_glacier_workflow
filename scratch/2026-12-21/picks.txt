@@ -1,0 +1,20 @@
+gulkana_general           calibration_r16n= 18 sample   468 cal_discharge=0.875 cal_wgms_amce=700.593 eval_discharge=0.713 eval_wgms_amce=316.935
+gulkana_general           calibration_r16_s43n= 33 sample   376 cal_discharge=0.873 cal_wgms_amce=699.456 eval_discharge=0.750 eval_wgms_amce=324.509
+lemon_general_grus        t16_base    n= 63 sample   138 cal_discharge=0.630 cal_wgms_amce=338.532 cal_wgms_amce_01506=370.178 cal_wgms_amce_01105=1146.345 eval_discharge=0.576 eval_wgms_amce=591.257 eval_wgms_amce_01506=290.079 eval_wgms_amce_01105=1305.191
+lemon_general_grus        t16_tcr     n= 80 sample   113 cal_discharge=0.694 cal_wgms_amce=352.550 cal_wgms_amce_01506=835.049 cal_wgms_amce_01105=799.583 eval_discharge=0.639 eval_wgms_amce=263.534 eval_wgms_amce_01506=750.589 eval_wgms_amce_01105=1008.247
+lemon_grus_snow           t16_base    n= 51 sample   138 cal_discharge=0.793 cal_wgms_amce_01506=1176.946 cal_wgms_amce_01105=1537.258 cal_mass_balance=321.077 eval_discharge=0.775 eval_mass_balance=477.968
+lemon_grus_snow           t16_tcr     n= 84 sample   136 cal_discharge=0.678 cal_wgms_amce_01506=303.049 cal_wgms_amce_01105=1314.232 cal_mass_balance=387.394 eval_discharge=0.649 eval_mass_balance=605.663
+slate_added               r16         n= 28 sample   423 cal_discharge=0.229 cal_snotel_swe=0.824 eval_discharge=0.201 eval_snotel_swe=0.916
+slate_added               r16_s43     n= 17 sample   429 cal_discharge=0.439 cal_snotel_swe=0.644 eval_discharge=0.460 eval_snotel_swe=0.804
+slate_added_stream        t16_base    n= 19 sample   154 cal_discharge=0.201 cal_snotel_swe=0.886 eval_discharge=0.151 eval_snotel_swe=0.809
+slate_added_stream        t16_corr    n=  7 sample   156 cal_discharge=0.327 cal_snotel_swe=0.974 eval_discharge=0.257 eval_snotel_swe=0.972
+slate_added_stream        t16_route   n= 25 sample   159 cal_discharge=0.210 cal_snotel_swe=0.390 eval_discharge=0.157 eval_snotel_swe=0.563
+slate_general             r16         n= 23 sample   437 cal_discharge=0.288 cal_sweml_swe=0.907 eval_discharge=0.301 eval_sweml_swe=0.953
+slate_general             r16_s43     n=  9 sample   436 cal_discharge=0.518 cal_sweml_swe=0.894 eval_discharge=0.344 eval_sweml_swe=0.954
+slate_general_stream      t16_base    n= 24 sample   122 cal_discharge=0.042 cal_sweml_swe=0.628 eval_discharge=-0.043 eval_sweml_swe=0.833
+slate_general_stream      t16_both    n= 12 sample   155 cal_discharge=0.151 cal_sweml_swe=0.910 eval_discharge=0.128 eval_sweml_swe=0.952
+slate_general_stream      t16_corr    n= 13 sample   152 cal_discharge=0.292 cal_sweml_swe=0.897 eval_discharge=0.185 eval_sweml_swe=0.948
+slate_general_stream      t16_route   n= 28 sample   128 cal_discharge=0.112 cal_sweml_swe=0.410 eval_discharge=-0.072 eval_sweml_swe=0.636
+wolverine_general         calibration_r16_s43n= 11 sample   426 cal_discharge=0.810 cal_wgms_amce=356.423 eval_discharge=0.771 eval_wgms_amce=441.176
+wolverine_stream_delta    onestage    n= 86 sample  1030 cal_discharge=0.816 cal_stream_temperature=0.457 cal_mass_balance=454.345 eval_discharge=0.772 eval_stream_temperature=0.579 eval_mass_balance=389.587
+wolverine_stream_delta    onestage_s43n= 58 sample  1048 cal_discharge=0.828 cal_stream_temperature=0.467 cal_mass_balance=454.472 eval_discharge=0.811 eval_stream_temperature=0.569 eval_mass_balance=378.514
