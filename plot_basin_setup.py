@@ -570,9 +570,9 @@ def main():
         handles.append(Line2D([], [], marker="D", ls="none", mfc=SKY, mec="black", ms=6, label="on-ice weather station"))
     if a.reaches:
         started = any(len(w.split(":")) > 3 for w in a.wetlands)
-        handles.append(Line2D([], [], color=NAVY, lw=2.8, label="stream reach (R) of each GRU" if grus and not any(not c.get("grus") for c in confs)
+        handles.append(Line2D([], [], color=NAVY, lw=a.reach_lw, label="stream reach (R) of each GRU" if grus and not any(not c.get("grus") for c in confs)
                               else ("reach at the start" if started else "stream, ice front to gauge") + (", or reach (R) of each GRU" if grus else "")))
-        handles[-1].set_label(handles[-1].get_label() + " (dashed: not on NHD)")
+        handles.append(Line2D([], [], color=NAVY, lw=a.reach_lw, ls=(0, (2.2, 0.9)), dash_capstyle="butt", label="reach not on NHD"))
     if a.network:
         handles += [Line2D([], [], marker="o", ls="none", mfc="white", mec="#08306b", ms=9, label="network reach (R)"),
                     Line2D([], [], marker="*", ls="none", mfc="#b2df8a", mec="black", ms=11, label="tributary GRU (G)")]

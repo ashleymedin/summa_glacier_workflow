@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Give each GRU of a domain split by split_grus.py a stream HRU and its own reach of a mizuRoute network.
 
-Each GRU's reach is its YAML `grus:` entry's NHD `stream` inside the GRU: length (m), slope (the fall over the length, on the
+Each GRU's reach is its YAML `grus:` entry's NHD `stream` inside the GRU, or, when the GRU holds a glacier of ice_reach_km2 (10) or
+more that the stream misses, the 3DHP path from the largest one's front down to the GRU's outlet: length (m), slope (the fall over the length, on the
 geographic surface DEM), mean elevation and mid-point; its width is wscale x sqrt(upstream area), as mizuRoute makes it, and it
 drains to the reach of the GRU named by the entry's `to` (0: the outlet). The stream HRU of a GRU takes its lowest land HRU's
 parameters, soil and forcing (add_stream_hru.py --gru, once per GRU, in turn). Writes <output>/summa_inputs/{attributes,
@@ -25,11 +26,12 @@ import numpy as np
 import rasterio
 from netCDF4 import Dataset
 from shapely.geometry import LineString, Point, Polygon
-from shapely.ops import linemerge, unary_union
+from shapely.ops import linemerge, substring, unary_union
 
 from domain_config import load_config
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ICE_REACH_KM2 = 10.0  # a GRU holding a glacier this large starts its reach at its front (YAML ice_reach_km2)
 
 
 def trace(c, r):
@@ -78,6 +80,9 @@ def gru_line(c, k):
     flow = gpd.read_file(os.path.join(project, "shapefiles", "nhd.gpkg"), layer="flowlines").to_crs(crs)
     line = unary_union(flow[flow.gnis_name == c["grus"][k - 1]["stream"]].geometry).intersection(gru)
     line = linemerge(line) if line.geom_type == "MultiLineString" else line
+    big = largest_glacier(c, gru)
+    if big is not None and big.area >= c.get("ice_reach_km2", ICE_REACH_KM2) * 1e6 and line.distance(big) > 50.0:
+        return from_front(c, k, big)
     if c["grus"][k - 1].get("from_ice") and line.geom_type == "LineString":
         line = up_to_ice(c, line, gru)
     return line
@@ -92,6 +97,56 @@ def start_ice(c):
         ice = ((t >= 2) & (t <= 4)).astype(np.uint8)
         polys = [shape(g) for g, v in shapes(ice, mask=ice.astype(bool), transform=r.transform) if v == 1]
         return gpd.GeoSeries(polys, crs=r.crs).to_crs(c["utm_crs"]).union_all()
+
+
+def largest_glacier(c, gru):
+    """The largest glacier at the start inside the GRU (polygon, domain UTM), or None."""
+    ice = start_ice(c).intersection(gru)
+    if ice.is_empty:
+        return None
+    return max((q for q in getattr(ice, "geoms", [ice]) if q.geom_type == "Polygon"), key=lambda q: q.area, default=None)
+
+
+def glacier_front(c, glacier, n=400):
+    """The lowest point of a glacier's outline on the domain's geographic surface DEM."""
+    with rasterio.open(os.path.join(c["project_dir"], "attributes", "elevation", "dem", f"domain_{c['domain']}_elv.tif")) as dem:
+        pts = [glacier.exterior.interpolate(f, normalized=True) for f in np.linspace(0, 1, n, endpoint=False)]
+        ll = gpd.GeoSeries(pts, crs=c["utm_crs"]).to_crs(dem.crs)
+        z = np.array([v[0] for v in dem.sample([(q.x, q.y) for q in ll])], float)
+    z[(z <= 0) | ~np.isfinite(z)] = np.inf
+    return pts[int(np.argmin(z))]
+
+
+def from_front(c, k, glacier, step_max=2000, reach_m=1500.0):
+    """GRU k's reach from the glacier's front down the 3DHP lines (each line's dnhydrosequence) to the GRU's outlet: where the path
+    enters the GRU of `to`, or for the last GRU the gauge; straight from the front to the nearest line when it starts off it."""
+    crs = c["utm_crs"]
+    fl = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "3dhp.gpkg"), layer="flowlines").to_crs(crs)
+    grus = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "catchment", f"{c['domain']}_GRUs.shp")).to_crs(crs).set_index("GRU_ID")
+    to = int(c["grus"][k - 1].get("to", 0))
+    lat, lon = (float(v) for v in c["pour_point"].split("/"))
+    gauge = gpd.GeoSeries([Point(lon, lat)], crs=4326).to_crs(crs).iloc[0]
+    front = glacier_front(c, glacier)
+    near = fl[fl.distance(front) < reach_m]
+    if near.empty:
+        raise SystemExit(f"GRU {k}: no 3DHP line within {reach_m:.0f} m of its glacier's front")
+    cur = near.loc[near.distance(front).idxmin()]
+    seg = linemerge(cur.geometry) if cur.geometry.geom_type == "MultiLineString" else cur.geometry
+    coords = [front.coords[0]] + [q[:2] for q in seg.coords if seg.project(Point(q)) > seg.project(front)]
+    for _ in range(step_max):
+        path = LineString(coords)
+        if to and path.intersects(grus.loc[to].geometry.buffer(-1.0)):
+            hit = path.intersection(grus.loc[to].geometry.buffer(-1.0))
+            return substring(path, 0.0, min(path.project(q) for q in [Point(xy) for g in getattr(hit, "geoms", [hit]) for xy in g.coords]))
+        if not to and path.distance(gauge) < 50.0:
+            return substring(path, 0.0, path.project(gauge))
+        dn = fl[fl.hydrosequence == cur.dnhydrosequence]
+        if dn.empty:
+            raise SystemExit(f"GRU {k}: the 3DHP lines end before its outlet")
+        cur = dn.iloc[0]
+        seg = linemerge(cur.geometry) if cur.geometry.geom_type == "MultiLineString" else cur.geometry
+        coords += [q[:2] for q in seg.coords][1:]
+    raise SystemExit(f"GRU {k}: no outlet within {step_max} 3DHP lines")
 
 
 def up_to_ice(c, line, gru, step_max=200):
