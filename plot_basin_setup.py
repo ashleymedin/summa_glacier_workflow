@@ -266,13 +266,14 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
         yaml_lakes(c).plot(ax=ax, color="#a6cee3", edgecolor=BLUE, linewidth=0.6, zorder=9)
     if a.reaches and c.get("grus"):  # the reach of each GRU (add_stream_grus.py), labelled by id; dotted off the NHD lines
         from add_stream_grus import reach_parts
-        fracs = gru_reach_start(a.reach_run) if a.reach_run and setup == "added" else {}
+        run_ = a.reach_run if setup == "added" else a.reach_run_general
+        fracs = gru_reach_start(run_) if run_ else {}
         for k in range(1, len(c["grus"]) + 1):
             line, on, off = reach_parts(c, k)
-            if line.geom_type == "MultiLineString":
             if line.is_empty:  # a GRU with no NHD stream of its name
                 print(f"GRU {k}: no reach line")
                 continue
+            if line.geom_type == "MultiLineString":
                 from shapely.ops import linemerge
                 line = linemerge(line)
             if k in fracs:  # the stretch open at the run's start, up from the GRU's outlet at the line's end; the fraction is of the path up the bed
@@ -285,7 +286,7 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
             if open_ < line.length and line.geom_type == "LineString":
                 keep = substring(line, line.length - open_, line.length).buffer(1.0)
                 on, off = on.intersection(keep), off.intersection(keep)
-            for geom, kw in ((on, dict(lw=2.8)), (off, dict(lw=2.8, ls=(0, (2.2, 0.9))))):
+            for geom, kw in ((on, dict(lw=a.reach_lw)), (off, dict(lw=a.reach_lw, ls=(0, (2.2, 0.9))))):
                 for part in getattr(geom, "geoms", [geom]):
                     if part.length > 0:
                         ax.plot(*chaikin(part).xy, color=NAVY, zorder=15, **kw)
@@ -306,7 +307,7 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
             px, py = gpd.GeoSeries([Point(g["longitude"], g["latitude"])], crs=4326).to_crs(crs).iloc[0].coords[0]
             ax.plot(px, py, marker="*", ms=11, mfc="#b2df8a", mec="black", mew=0.8, ls="none", zorder=17)
             ax.annotate(f"G{g['id']}", (px, py), xytext=(6, 4), textcoords="offset points", fontsize=6, zorder=18)
-    if a.reaches and a.start_lakes and setup == "added":
+    if a.reaches and a.start_lakes and (setup == "added" or a.reach_run_general):
         draw_start_lakes(ax, c, a.start_lakes)
     if a.streams:
         nhd = os.path.join(project, "shapefiles", "nhd.gpkg")
@@ -358,7 +359,7 @@ def draw_start_lakes(ax, c, case):
     import yaml
     from plot_lake_end import LAKE, LAKE_LINE, water_shape
     spec = yaml.safe_load(open(os.path.join(HERE, "cases.yaml")))[case]
-    shp = water_shape(os.path.join(HERE, spec["lake_scene"]), c["utm_crs"])
+    shp = water_shape(os.path.join(HERE, spec["lake_scene"]), c["utm_crs"])  # a general setup draws the added-data case's scene, the same imagery
     if shp is not None:
         gpd.GeoSeries([shp]).plot(ax=ax, color=LAKE, edgecolor=LAKE_LINE, linewidth=OUTLINE_LW, alpha=0.85, zorder=9)
 
@@ -367,6 +368,17 @@ def r_label(ax, x, y, k):
     """Reach k's label on a see-through disc, so what is under it shows."""
     ax.plot(x, y, marker="o", ms=13, mfc=(1, 1, 1, 0.45), mec="none", ls="none", zorder=17)
     ax.annotate(f"R{k}", (x, y), ha="center", va="center", fontsize=7, weight="bold", color=NAVY, zorder=18, path_effects=HALO)
+
+
+def reach_label_point(line, ice, tr, margin=150.0):
+    """The point of a reach nearest 35% along it that is at least margin m from the ice and its room, else the farthest from it."""
+    from scipy.ndimage import binary_dilation
+    near = binary_dilation(ice, iterations=max(1, int(margin / abs(tr.a))))
+    fr = sorted(np.linspace(0.05, 0.95, 37), key=lambda f: abs(f - 0.35))
+    pts = [line.interpolate(f, normalized=True) for f in fr]
+    inside = lambda p: 0 <= int((p.y - tr.f) / tr.e) < near.shape[0] and 0 <= int((p.x - tr.c) / tr.a) < near.shape[1]
+    clear = [p for p in pts if inside(p) and not near[int((p.y - tr.f) / tr.e), int((p.x - tr.c) / tr.a)]]
+    return clear[0] if clear else pts[0]
 
 
 def gru_label_point(gru, avoid, step=50.0, ok=lambda pt: True):
@@ -475,11 +487,13 @@ def main():
     p.add_argument("--streams", action="store_true", help="the NHD streams and lakes, and the terminus-to-gauge windows of the YAML")
     p.add_argument("--wetlands", nargs="+", default=[], metavar="BASIN:SETUP:CASE[:RUN]",
                    help="each stream case's wetlands at the start: with RUN (a rerun's folder) its reach and fan at the run's start, else its lake's basin mask or its fan")
+    p.add_argument("--reach-run-general", default=None, metavar="RUN", help="the general setup's stream case run, for its reaches' start (and, with --start-lakes, its lakes)")
     p.add_argument("--reach-run", default=None, metavar="RUN",
                    help="a split stream case's rerun folder: each GRU's reach on the added-data panel as open at the run's start")
     p.add_argument("--no-nhd", action="store_true", help="with --streams: leave out the NHD streams and lakes, so only what the model has is drawn")
     p.add_argument("--image-box", action="store_true", help="with --streams: plot_proglacial.py's image area (yellow) in place of the terminus-to-gauge windows")
     p.add_argument("--start-lakes", metavar="CASE", help="with --reaches: a split stream case's lakes open at the start (cases.yaml wetland with an area), on the added-data panel")
+    p.add_argument("--reach-lw", type=float, default=2.8, help="with --reaches: the GRU reaches' line width")
     p.add_argument("--split", action="store_true", help="the setups in their GRUs (<basin>_grus.yaml, <basin>_general_grus.yaml) where there are")
     a = p.parse_args()
     fig, axes = plt.subplots(len(a.basins), len(a.setups), figsize=(max(4.6 * len(a.setups), 6.6), 5.6 * len(a.basins)), squeeze=False)
