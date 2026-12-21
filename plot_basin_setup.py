@@ -286,9 +286,16 @@ def panel(ax, config, a, setup, keep_out, letter, front_project=None, front_reac
             if open_ < line.length and line.geom_type == "LineString":
                 keep = substring(line, line.length - open_, line.length).buffer(1.0)
                 on, off = on.intersection(keep), off.intersection(keep)
-            for geom, kw in ((on, dict(lw=a.reach_lw)), (off, dict(lw=a.reach_lw, ls=(0, (2.2, 0.9))))):
+            from shapely.ops import linemerge
+            if off.geom_type == "MultiLineString":
+                off = linemerge(off)
+            fine = off.length < 0.08 * (right - left)  # a short off-NHD stretch: a finer dash, so it reads as dashed at the basin's scale
+            dash = (0, (1.0, 0.7)) if fine else (0, (2.2, 0.9))
+            for geom, kw in ((on, dict(lw=a.reach_lw)), (off, dict(lw=a.reach_lw, ls=dash, dash_capstyle="butt"))):
                 for part in getattr(geom, "geoms", [geom]):
                     if part.length > 0:
+                        if geom is off:
+                            ax.plot(*chaikin(part).xy, color="white", zorder=14.9, lw=a.reach_lw + 1.0)
                         ax.plot(*chaikin(part).xy, color=NAVY, zorder=15, **kw)
             mid = reach_label_point(line, glc | ext, tr)
             if line.length < 0.08 * (right - left):  # a short reach: its label beside it, so the line shows
