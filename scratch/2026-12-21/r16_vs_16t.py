@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """LaTeX tabular of round 16 against round 16t for each basin's setup: the balanced trial of each (16t: merged front of its two seeds), parameters and scores.
-A 16t value is blue (\\moved) when it sits more than 5% of its search range from round 16's (log for ranges of a decade or more), red (\\atlim) within 2% of a limit.
+A 16t value is blue (\\moved) when it sits more than 10% of its search range from round 16's (log for ranges of a decade or more), red (\\atlim) within 2% of a limit.
 
     r16_vs_16t.py > tab_r16_vs_16t.tex
 """
@@ -34,7 +34,11 @@ def params(case, name, s):
                 continue
             x, lo, hi = float(np.ravel(v[i])[0]), v.lower_bound, v.upper_bound
             f = np.log10 if v.transformation == "log" or (lo > 0 and hi >= 10 * lo) else (lambda y: y)
-            out[v.name] = (x, (f(x) - f(lo)) / (f(hi) - f(lo)))
+            if v.name == "frac_sand@glacDbr":  # compared as the conductivity it sets
+                lam = lambda y: (8.80 * y + 0.292) / (y + 0.1)  # noqa: E731
+                out[v.name] = (x, (lam(x) - lam(lo)) / (lam(hi) - lam(lo)))
+            else:
+                out[v.name] = (x, (f(x) - f(lo)) / (f(hi) - f(lo)))
         return out
 
 
@@ -56,7 +60,7 @@ def cell(name, p, base=None):
     t = fmt(name, x)
     if min(pos, 1 - pos) < 0.02:
         t = rf"\atlim{{{t}}}"
-    if base is not None and name in base and abs(pos - base[name][1]) > 0.05:
+    if base is not None and name in base and abs(pos - base[name][1]) > 0.10:
         t = rf"\moved{{{t}}}"
     return t
 
