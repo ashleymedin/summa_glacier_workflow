@@ -33,7 +33,7 @@ grus:                                           # one GRU per HUC10 (split_grus.
   - {name: Matanuska Glacier, huc12: "1902040202", to: 3, reach: {points: [[-147.7497, 61.7864], [-147.76286, 61.78184], [-147.78681, 61.78267], [-147.80596, 61.78867], [-147.80421, 61.79529]], to: [-147.80421, 61.79529]}}   # from the 2000s RGI front west across the braided outwash (Sentinel-2 2026-08-01) to the NHD Matanuska River; no bed stem: the bed DEM does not drain the tongue to its front
   - {name: Upper Matanuska River, huc12: "1902040203", stream: Matanuska River, to: 4}
   - {name: Middle Matanuska River, huc12: "1902040204", stream: Matanuska River, to: 7}
-  - {name: Chickaloon River, huc12: "1902040205", stream: Chickaloon River, to: 7}
+  - {name: Chickaloon River, huc12: "1902040205", stream: Chickaloon River, to: 7, from_ice: true}   # on up the 3DHP main path to Chickaloon's glaciers
   - {name: Kings River, huc12: "1902040206", stream: Kings River, to: 7}
   - {name: Lower Matanuska River, huc12: "1902040207", stream: Matanuska River}
 

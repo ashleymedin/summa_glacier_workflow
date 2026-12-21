@@ -77,7 +77,59 @@ def gru_line(c, k):
     gru = gpd.read_file(os.path.join(project, "shapefiles", "catchment", f"{name}_GRUs.shp")).to_crs(crs).set_index("GRU_ID").loc[k].geometry
     flow = gpd.read_file(os.path.join(project, "shapefiles", "nhd.gpkg"), layer="flowlines").to_crs(crs)
     line = unary_union(flow[flow.gnis_name == c["grus"][k - 1]["stream"]].geometry).intersection(gru)
-    return linemerge(line) if line.geom_type == "MultiLineString" else line
+    line = linemerge(line) if line.geom_type == "MultiLineString" else line
+    if c["grus"][k - 1].get("from_ice") and line.geom_type == "LineString":
+        line = up_to_ice(c, line, gru)
+    return line
+
+
+def start_ice(c):
+    """The glaciers at the start (domain types 2-4 of the domain's raster) as polygons in the domain's UTM."""
+    from rasterio.features import shapes
+    from shapely.geometry import shape
+    with rasterio.open(os.path.join(c["project_dir"], "attributes", "glaciers", f"domain_{c['domain']}_domain_type.tif")) as r:
+        t = r.read(1)
+        ice = ((t >= 2) & (t <= 4)).astype(np.uint8)
+        polys = [shape(g) for g, v in shapes(ice, mask=ice.astype(bool), transform=r.transform) if v == 1]
+        return gpd.GeoSeries(polys, crs=r.crs).to_crs(c["utm_crs"]).union_all()
+
+
+def up_to_ice(c, line, gru, step_max=200):
+    """A GRU's reach extended from its head up the 3DHP main path (each line's uphydrosequence) to the starting ice, inside the GRU;
+    where the lines stop short, straight on to the nearest ice. Needs shapefiles/3dhp.gpkg (acquire_nhd.py --source 3dhp)."""
+    from shapely.ops import nearest_points
+    ice = start_ice(c).intersection(gru)
+    if ice.is_empty or line.intersects(ice):
+        return line
+    fl = gpd.read_file(os.path.join(c["project_dir"], "shapefiles", "3dhp.gpkg"), layer="flowlines").to_crs(c["utm_crs"])
+    head = Point(line.coords[0])
+    touching = fl[fl.distance(head) < 5]
+    cur = touching.loc[touching.arbolatesum.idxmax()] if len(touching) else None
+    above = []  # coordinates from the new head down to the old one
+    for _ in range(step_max):
+        if cur is None:
+            break
+        up = fl[fl.hydrosequence == cur.uphydrosequence]
+        if up.empty:
+            break
+        seg = up.iloc[0].geometry
+        seg = seg if seg.geom_type == "LineString" else linemerge(seg)
+        if not seg.intersects(gru):
+            break
+        if seg.intersects(ice):  # from its downstream end up to where it meets the ice
+            hit = seg.intersection(ice)
+            d = max(seg.project(q) for q in (getattr(hit, "geoms", [hit])) for q in [q.representative_point()])
+            pts = [p for p in seg.coords if seg.project(Point(p)) >= d]
+            above = pts + above
+            break
+        above = list(seg.coords) + above
+        cur = up.iloc[0]
+    new = LineString(above + list(line.coords)) if len(above) > 1 else line
+    top = Point(new.coords[0])
+    if not new.intersects(ice):  # the lines stop short of the ice: straight on to it
+        a, _ = nearest_points(ice, top)
+        new = LineString([a.coords[0]] + list(new.coords))
+    return new
 
 
 def bed_layer(k):
