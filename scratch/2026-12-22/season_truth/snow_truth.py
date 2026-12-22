@@ -7,11 +7,11 @@ pd.set_option("display.width", 230); pd.set_option("display.max_columns", 40)
 dom, run = sys.argv[1], sys.argv[2]; R = f"data/domain_{dom}/"; nm = dom.split("_")[0]; S = np.load(R + "observations/imagery/s2_stack.npz"); X = S["x"]; D = pd.to_datetime(S["date"]).normalize(); E = int(S["epsg"]); c0 = int(S["cell"]) if "cell" in S else 20; T = from_origin(*S["origin"], c0, c0); sh = X.shape[2:]
 def warp(f, how=Resampling.nearest):
     with rasterio.open(f) as r: o = np.full(sh, -9999.0); reproject(r.read(1).astype(float), o, src_transform=r.transform, src_crs=r.crs, src_nodata=r.nodata, dst_transform=T, dst_crs=f"EPSG:{E}", dst_nodata=-9999.0, resampling=how); return o
-ty = warp(R + f"attributes/glaciers/domain_{nm}_domain_type.tif"); hs = gpd.read_file(R + f"shapefiles/catchment/{nm}_HRUs_elevation.shp").to_crs(E); hid = rasterize(zip(hs.geometry, hs.HRU_ID.astype(int)), sh, transform=T, fill=0)
+p = R + f"attributes/glaciers/domain_{nm}_domain_type.tif"; ty = warp(p) if glob.glob(p) else np.ones(sh); hs = gpd.read_file(R + f"shapefiles/catchment/{nm}_HRUs_elevation.shp").to_crs(E); hid = rasterize(zip(hs.geometry, hs.HRU_ID.astype(int)), sh, transform=T, fill=0)
 g = lambda b: X[:, b].astype("float32"); G, RR, N, W, C = g(0), g(1), g(2), g(3), X[:, 4]
 ndsi = (G - W) / np.maximum(G + W, 1); snow = (ndsi > .4) & (N > 1100); cloud = np.isin(C, (3, 8, 9, 10)) & ~(snow & (W < 1500)); ok = (G > 1) & (C > 0) & ~cloud & ~((G < 350) & (N < 700))  # deep shade cannot be told
 up = (ty == 1) & (hid > 0); water = gpd.read_file(R + "shapefiles/nhd.gpkg", layer="flowlines").to_crs(E); water = water[water.ftype == 460]
-main = gpd.read_file(R + "shapefiles/nhd.gpkg", layer="reach").to_crs(E).buffer(40).union_all(); Z = {f"band {h}": up & (hid == h) for h in sorted(set(hid[up]))}
+import pyogrio; main = gpd.read_file(R + "shapefiles/nhd.gpkg", layer="reach").to_crs(E).buffer(40).union_all() if "reach" in pyogrio.list_layers(R + "shapefiles/nhd.gpkg")[:, 0] else gpd.GeoSeries([]).union_all(); Z = {f"band {h}": up & (hid == h) for h in sorted(set(hid[up]))}
 ch = water.geometry.difference(main); Z["side channels"] = up & (rasterize([(q.buffer(12), 1) for q in ch if not q.is_empty], sh, transform=T, fill=0, all_touched=True) == 1); Z["all upland"] = up
 print("areas km2", {k: round(m.sum() * c0 ** 2 / 1e6, 2) for k, m in Z.items()}); F = {}
 for k, m in Z.items():
