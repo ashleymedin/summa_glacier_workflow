@@ -22,10 +22,26 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 
   Do not pick a ratio from this: winter flow is 0.1-1 m3/s against 6-8 observed, and in 2006 ratios 1 and 1.5 had no ice run.
 
-## Added later, 23 Dec
-- multi-calib 2c29b164 (its 21 Dec kirchhoff commits and the surrogate screening reverts) is merged into `dynamic-breakup`, 9c1cde1b, pushed. It compiles; no run made with it.
-  The laptop's `summa_breakup/bin` and Anvil's `~/models/summa_breakup` are still f3c4fac0. Leave Anvil's alone until job 22906662 has finished.
-- Job 22906662: Slurm now estimates a start on 25 Dec 20:51 (Anvil time).
+## Branches, 23 Dec 08:30
+| Branch | Commit | State |
+|---|---|---|
+| multi-calib | 84cede3f | pushed; upland-height and `streamSnowWidth` merged by the other session |
+| dynamic-breakup | 9e42daf1 | multi-calib 84cede3f merged in. **Do not merge it into multi-calib yet** (user, 23 Dec) |
+| develop | 0e6f480b | has the two upland-height commits; `streamSnowWidth` left out, it is stream code |
+
+- Tests on dynamic-breakup: bundled stream temperature, gulkana_wolverine calibration (8 trials), Salcha at ratio 0.5 to June 2005. On develop: bundled mizuRoute, gulkana_wolverine. All pass.
+- The merge conflicted on two new parameters added in the same place: `streamIceJamConc` is 227 and `streamSnowWidth` 228 in `iLookPARAM`.
+- The laptop's `summa_breakup/bin` and Anvil's `~/models/summa_breakup` are still f3c4fac0. Rebuild the laptop's before the next breakup run; leave Anvil's alone until job 22906662 has finished.
+
+## Land aspect now counts at Salcha, Matanuska and Slate (92c0abd7)
+- The start file's own upland aspect is now kept. Before, land took the HRU attributes' aspect, which none of our files has, so its sunlight was that of flat ground.
+- Salcha, Matanuska and Slate start files hold land aspects, so their land now gets sunlight by slope and aspect. Wolverine, Gulkana and Lemon hold none and stay flat.
+- Salcha, default parameters, WY2005: peak basin snow 66.2 -> 66.9 mm, 20 May 2.9 -> 4.5 mm. Single reaches differ by up to 6 K on some days. Putting the old aspect back removes the difference.
+- The Salcha search on Anvil runs the older build, flat land. Rerun its picks on the new build before using them for breakup; the same goes for Slate's valley searches.
+- **Ask the user:** slope and aspect sunlight on land in every basin, or in none? Now it depends on which start files hold an aspect.
+
+## Also, 23 Dec
+- Job 22906662 is still pending; Slurm's estimate moves (25 Dec 20:51, later 22 Dec 23:04, Anvil time).
 - The CDS pressure-level jobs for Salcha and Matanuska are stopped; Lemon's and Slate's CDS jobs still run.
 - The Matanuska glacier cutoff may change: table of cutoffs and how to change it are in the plan doc, Basin setup.
 
@@ -39,7 +55,7 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 ## Next
 1. `ssh anv squeue -j 22906662`. When done, copy `r16` and `r16_s43` back beside the case.
 2. Check winter flow against 6-8 m3/s, and ground temperature at 3 m over the run. If either is off, fix that before breakup.
-3. Put the picked parameters in `salcha_general_stream_valley` and rerun `breakup_test.py` over all years, against the 22 observed breakup dates:
+3. Rebuild `summa_breakup`, settle the land aspect question, then put the picked parameters in `salcha_general_stream_valley` and rerun `breakup_test.py` over all years, against the 22 observed breakup dates:
    `SUMMA_DIR=../summa_breakup scratch/2026-12-22/breakup_test.py salcha_general_stream_valley START END off 0 0.5 1 1.5`
 4. Compare the Slate valley searches with round 16's bands. They use older builds, so the comparison with Salcha is not exact.
-5. Merging `dynamic-breakup` into multi-calib needs the user's OK.
+5. Merging `dynamic-breakup` into multi-calib: not yet (user, 23 Dec); ask again after the Salcha breakup results.
