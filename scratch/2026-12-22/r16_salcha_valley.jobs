@@ -1,3 +1,3 @@
-# Round 16 settings on Salcha's valley floor / upland / alpine HRUs, no stream, from the permafrost-map cold state (30 spin-up cycles thaw it to 4-9 C at 3 m): DISCHARGE_METRIC=nse sbatch -J r16-salcha-valley --partition=shared --ntasks=66 --time=12:00:00 batch.slurm r16_salcha_valley.jobs 33
+# Round 16 settings on Salcha's valley floor / upland / alpine HRUs, no stream, from the permafrost-map cold state (30 spin-up cycles thaw it to 4-9 C at 3 m): DISCHARGE_METRIC=nse sbatch -J r16-salcha-valley --partition=wide --ntasks=128 --time=10:00:00 batch.slurm r16_salcha_valley.jobs 64
 summa_breakup corr salcha_general_valley r16     --targets discharge sweml_swe --population 32 --generations 15 --seed 42
 summa_breakup corr salcha_general_valley r16_s43 --targets discharge sweml_swe --population 32 --generations 15 --seed 43
