@@ -38,7 +38,10 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - Salcha, Matanuska and Slate start files hold land aspects, so their land now gets sunlight by slope and aspect. Wolverine, Gulkana and Lemon hold none and stay flat.
 - Salcha, default parameters, WY2005: peak basin snow 66.2 -> 66.9 mm, 20 May 2.9 -> 4.5 mm. Single reaches differ by up to 6 K on some days. Putting the old aspect back removes the difference.
 - The Salcha search on Anvil runs the older build, flat land. Rerun its picks on the new build before using them for breakup; the same goes for Slate's valley searches.
-- **Ask the user:** slope and aspect sunlight on land in every basin, or in none? Now it depends on which start files hold an aspect.
+- **User, 23 Dec: use slope and aspect in every basin. On hold, because SUMMA does not scale sunlight by slope.** `clrsky_rad` returns the slope's sunlight factor `hri` and `derivforce.f90` never uses it. Aspect only changes the zenith cosine, and `vegSWavRad.f90` drops all sunlight, diffuse too, in steps where that cosine is 0.
+  So "sunlight by slope and aspect" above means only a loss on every slope and no gain on south slopes. Ice domains hold an aspect in every glacier basin, so they already have this.
+  `aspect/sun.py`, results in `aspect/sun.txt`, gives WY2016 sunlight against flat ground, as now and with the direct beam scaled by `hri` (an estimate, not a SUMMA run).
+- **Ask the user:** scale the direct beam by `hri` in SUMMA first, then rebuild start files and calibrate? No start file has been changed.
 
 ## Also, 23 Dec
 - Job 22906662 is still pending; Slurm's estimate moves (25 Dec 20:51, later 22 Dec 23:04, Anvil time).
