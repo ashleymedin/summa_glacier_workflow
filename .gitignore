@@ -82,3 +82,5 @@ runs/lemon_stream_grus/calibration_pm_s43
 scratch/**/inputs/
 scratch/**/ready
 scratch/**/*.bak
+# Sentinel-2 stacks, rebuilt by scratch/2026-12-22/season_truth/fetch_s2.py
+data/*/observations/imagery/s2_stack.npz

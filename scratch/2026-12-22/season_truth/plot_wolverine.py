@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Wolverine's ice front, trend and season against the images: (a) late-summer ice edges on Esri World Imagery, (b) the front's distance above the gauge, imaged and modelled, (c) July-September water temperature by year, (d) its mean bias by month, (e) snow over the side channels: plot_wolverine.py <combine.csv's folder> <out.pdf>."""
+import contextlib, io, runpy, sys
+import numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+from scipy import ndimage; D, out = sys.argv[1:3]; me = __file__; sys.argv = ["front.py", "data/domain_Wolverine/observations/imagery/s2_stack.npz"]
+with contextlib.redirect_stdout(io.StringIO()): G = runpy.run_path(me.replace("plot_wolverine", "front"))
+sys.path.insert(0, "."); import plot_proglacial as pp
+C = {"gauge": "#0b0b0b", "now": "#eb6834", "fix": "#2a78d6"}; plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#898781", "axes.grid": False})
+f = plt.figure(figsize=(12, 9.2)); g = f.add_gridspec(4, 2, width_ratios=[1.15, 1], hspace=.55, wspace=.16); ax = f.add_subplot(g[:, 0])
+P = G["P"]; s = G["s"]; m = (s < 2700) & (s > -1); h = 1150; cx, cy = P[0, 0] - h + 130, P[0, 1] + h - 130
+im = pp.esri(cx, cy, h, 32606); ax.imshow(im, extent=(cx - h, cx + h, cy - h, cy + h)); S, X, dd = G["S"], G["X"], G["D"]; x0, y1 = S["origin"]; Q = G["Q"]; med = Q.groupby(Q.date.dt.year).front.median(); ramp = {2018: "#cde2fb", 2020: "#6da7ec", 2023: "#2a78d6", 2026: "#0d366b"}
+for y, c in ramp.items():
+    q = Q[Q.date.dt.year == y]; k = (q.front - med[y]).abs().idxmin(); x = X[np.where(dd == q.date[k])[0][0]]; ice = ((x[0] - x[3]) / np.maximum(x[0] + x[3], 1) > .4) & (x[2] > 1200); l, _ = ndimage.label(ice, np.ones((3, 3))); ice = l == 1 + np.argmax(np.bincount(l.ravel())[1:])
+    ex = (x0 + 10 + 20 * np.arange(ice.shape[1]), y1 - 10 - 20 * np.arange(ice.shape[0])); z = ndimage.gaussian_filter(ice.astype(float), .7); ax.contour(*ex, z, [.5], colors="w", linewidths=3.2); ax.contour(*ex, z, [.5], colors=c, linewidths=1.9); ax.plot([], [], color=c, lw=2.5, label=f"{q.date[k]:%-d %b %Y}"); print(y, q.date[k])
+import geopandas as gpd; u = gpd.read_file("data/domain_Wolverine/shapefiles/pour_point/Wolverine_pourPoint.shp").to_crs(32606).geometry[0]; ax.plot(P[0, 0], P[0, 1], "o", ms=9, mfc="#e34948", mec="w"); ax.annotate("gauge", P[0], xytext=(-44, 8), textcoords="offset points", color="w", weight="bold")
+ax.plot([cx - h + 60, cx - h + 560], [cy - h + 60] * 2, "w", lw=4); ax.annotate("500 m", (cx - h + 60, cy - h + 85), color="w", weight="bold"); ax.set(xlim=(cx - h, cx + h), ylim=(cy - h, cy + h), xticks=[], yticks=[]); [v.set_visible(False) for v in ax.spines.values()]; ax.legend(title="ice edge", loc="upper right", framealpha=.95); ax.set_title("(a) Wolverine's ice edge", loc="left", fontsize=10)
+a = f.add_subplot(g[0, 1]); M = pd.DataFrame(G["M"], index=["f", "b"]).T.loc[2010:]; a.step(M.index, M.f, where="mid", color=C["now"], lw=2, label="model (16t pick)"); a.plot(med.index, med, "o-", color=C["fix"], ms=7, lw=2, label="Sentinel-2"); a.plot([2010], [787], "o", mfc="w", mec=C["fix"], ms=7, label="Landsat"); a.set(ylabel="m above gauge", ylim=(600, 2400)); a.legend(frameon=False, fontsize=8, loc="upper left"); a.set_title("(b) Ice front along the stream's path", loc="left", fontsize=10)
+B = pd.read_csv(D + "/combine.csv", index_col=0, parse_dates=True); inc = (B.trib - B.base) * (1 - B.snow); L = [("gauge", B.obs, C["gauge"]), ("model (16t pick)", B.base, C["now"]), ("with the changes", B["w+real front"] + inc, C["fix"])]
+a = f.add_subplot(g[1, 1])
+for n_, v, c in L: y = v[B.index.month.isin([7, 8, 9])]; y = y.groupby(y.index.year).mean(); y = y.reindex(range(2016, 2027)); a.plot(y.index, y, "o-", color=c, lw=2, ms=5, label=n_)
+a.set(ylabel="°C", ylim=(.8, 2.1)); a.legend(frameon=False, fontsize=8, ncol=3, loc="upper left"); a.set_title("(c) Water temperature at the gauge, July–September", loc="left", fontsize=10)
+a = f.add_subplot(g[2, 1]); a.axhline(0, color="#898781", lw=.8)
+for n_, v, c in L[1:]: e = (v - B.obs).groupby(B.index.month).mean(); a.plot(e.index, e, "o-", color=c, lw=2, ms=6, label=n_)
+a.set(ylabel="K", xticks=range(5, 11), xticklabels=["May", "Jun", "Jul", "Aug", "Sep", "Oct"], ylim=(-.45, .45)); a.legend(frameon=False, fontsize=8, ncol=2, loc="upper center"); a.set_title("(d) Mean bias, model minus gauge, 2016–2026", loc="left", fontsize=10)
+a = f.add_subplot(g[3, 1]); F = pd.read_csv("data/domain_Wolverine/observations/imagery/s2_snow_fraction.csv", index_col=0, parse_dates=True)["side channels"].dropna(); q = F[F.index.month.isin(range(4, 11))]; a.plot(q.index.dayofyear, q, "o", ms=3, color=C["fix"], alpha=.45, mec="none"); w = q.groupby(q.index.dayofyear // 10 * 10 + 5).median(); a.plot(w.index, w, color=C["gauge"], lw=2)
+t = pd.date_range("2021-04-01", "2021-10-01", freq="MS"); a.set(ylabel="fraction", xticks=t.dayofyear, xticklabels=t.strftime("%b"), ylim=(-.03, 1.05)); a.set_title("(e) Snow over the side channels, every clear Sentinel-2 scene", loc="left", fontsize=10); f.savefig(out, dpi=200, bbox_inches="tight"); f.savefig(out.replace(".pdf", ".png"), dpi=80, bbox_inches="tight")
