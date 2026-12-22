@@ -1,0 +1,5 @@
+# One rule, one range: round 16 with rain and upland snowfall each searched within 0.8-1.25 of the setup's water-balance factor (scratch/2026-12-23/forcing/water_factor.py: Wolverine added 1.60, general 0.58; Gulkana added 1.45, general 2.35), on the land-height build. Seed 42, 32 x 15, as r16/run.sh.
+summa_bank - wolverine_added_10b range1 --targets discharge mass_balance --population 32 --generations 15 --seed 42 --bounds liquidPrecipMultip=1.28,2.0 frozenPrecipMultip@upland=1.28,2.0
+summa_bank - wolverine_general   range1 --targets discharge wgms_amce    --population 32 --generations 15 --seed 42 --bounds liquidPrecipMultip=0.464,0.725 frozenPrecipMultip@upland=0.464,0.725
+summa_bank - gulkana_added_10b   range1 --targets discharge mass_balance --population 32 --generations 15 --seed 42 --bounds liquidPrecipMultip=1.16,1.8125 frozenPrecipMultip@upland=1.16,1.8125
+summa_bank - gulkana_general     range1 --targets discharge wgms_amce    --population 32 --generations 15 --seed 42 --bounds liquidPrecipMultip=1.88,2.9375 frozenPrecipMultip@upland=1.88,2.9375
