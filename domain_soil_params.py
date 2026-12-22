@@ -42,7 +42,9 @@ ALL = {"frac_clay": 0.1}
 UPLAND_CLASS = {"sandy loam": {"theta_res": 0.065, "theta_sat": 0.41, "vGn_alpha": -7.5, "vGn_n": 1.89, "k_soil": 1.23e-5,
                                "critSoilWilting": 0.076, "critSoilTranspire": 0.087, "fieldCapacity": 0.098},
                 "loam": {"theta_res": 0.078, "theta_sat": 0.43, "vGn_alpha": -3.6, "vGn_n": 1.56, "k_soil": 2.89e-6,
-                         "critSoilWilting": 0.088, "critSoilTranspire": 0.127, "fieldCapacity": 0.165}}
+                         "critSoilWilting": 0.088, "critSoilTranspire": 0.127, "fieldCapacity": 0.165},
+                "silt loam": {"theta_res": 0.067, "theta_sat": 0.45, "vGn_alpha": -2.0, "vGn_n": 1.41, "k_soil": 1.25e-6,
+                              "critSoilWilting": 0.104, "critSoilTranspire": 0.171, "fieldCapacity": 0.239}}
 
 
 def defaults(path):
