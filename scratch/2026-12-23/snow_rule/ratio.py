@@ -2,7 +2,7 @@
 """One snow rule for every setup, tried on the reruns there are: how fast the snow left at each year's least grows on each upland band, against that band's snowfall, over the calibration years (WY2006-15) and the whole record: ratio.py"""
 import glob, re, sys
 import netCDF4 as n, numpy as np, pandas as pd
-P = sorted(glob.glob("runs/*/calibration_r16*_rerun/sample_*/output/*_day.nc") + glob.glob("runs/*/calibration_r15_noflow_rerun/sample_*/output/*_day.nc") + glob.glob("runs/*/onestage*_rerun/sample_*/output/*_day.nc")); seen = set()
+P = sorted(glob.glob("runs/*/calibration_r16*_rerun/sample_*/output/*_day.nc") + glob.glob("runs/*/calibration_r15_noflow_rerun/sample_*/output/*_day.nc") + glob.glob("runs/*/onestage*_rerun/sample_*/output/*_day.nc")); P = [f for f in P if not sys.argv[1:] or f.split("/output")[0].endswith(sys.argv[1])]; seen = set()
 for f in P:
     if "spinup" in f or "_cal/" in f: continue
     r = f[5:].split("/output")[0]; key = re.sub(r"_(aligned|heat|main|rough|width|ice|frozen|r16t)$", "", r)
