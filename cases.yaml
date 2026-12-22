@@ -558,6 +558,31 @@ wolverine_stream_delta:
   flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   stream_shade: maps                            # stream_shade.py: valley walls and bank vegetation, as every stream case
 
+# wolverine_stream_delta with its upland's water through a tributary reach under the upland's snow (3.6 km of side channels, as NHD maps them); built by scratch/2026-12-23/tributary/build.sh, not build_cases.py
+wolverine_delta_trib:
+  domain: wolverine
+  dest: runs/wolverine_delta_trib
+  parent: wolverine_added_10b                   # its parameters, plus the stream's own
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: station_corrected
+  stream: {length: 2100, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
+  ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
+  proglacial: true                              # the lake from proglacial_water.py: footprint 0.0435 km2, Huggel depth 9.2 m, Copernicus surface
+  wetland: {sed_conc: 7.5e-4, settle_vel: 1.0e-5, fetch: 200, flat_area: floor}   # sediment fitted at 2.25 m deep: refit at 9.2 m
+  delta: {area: 0, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
+          use_mask: 1, feeds_next: 1, flat_area: floor}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
+  permafrost: jorgenson                         # where from Jorgenson et al. (2008); temperatures and active layer from ESA CCI
+  calibrate: [2005-10-01, 2022-09-30]
+  evaluate: [2022-10-01, 2026-09-30]
+  targets: [discharge, mass_balance, stream_temperature]
+  flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
+  stream_shade: maps                            # stream_shade.py: valley walls and bank vegetation, as every stream case
+
 # test, built by scratch/2026-12-22/lake_width/build.py, not build_cases.py: wolverine_stream_delta with the reach 2.3 times as wide and the lake's depth -
 wolverine_stream_w:
   domain: wolverine
@@ -684,6 +709,33 @@ wolverine_general_stream:
   flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2, as wolverine_stream_delta
   stream_shade: maps
 
+# wolverine_general_stream with its upland's water through a tributary reach under the upland's snow (3.6 km of side channels, as NHD maps them); built by scratch/2026-12-23/tributary/build.sh, not build_cases.py
+wolverine_general_trib:
+  domain: wolverine_general
+  dest: runs/wolverine_general_trib
+  parent: wolverine_general
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: raw
+  copy_forcing: false
+  stream: {length: 2158, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  forefield: true
+  # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
+  ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
+  gauge: usgs:15236900                          # the calibration gauge: its channel measurements fit each reach's Manning n (reach_roughness.py)
+  proglacial: true                              # the same lake as the added-data case, by the same rule
+  wetland: {sed_conc: 1.13e-3, settle_vel: 1.0e-4, fetch: 200, flat_area: floor}   # sediment fitted at the Millan bed's depth: refit at 9.2 m
+  delta: {outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0, use_mask: 1, feeds_next: 1, flat_area: floor}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
+  permafrost: cci                               # where, temperatures and active layer from ESA CCI
+  calibrate: [2005-10-01, 2022-09-30]
+  evaluate: [2022-10-01, 2026-09-30]
+  targets: [discharge, wgms_amce, stream_temperature]
+  flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2, as wolverine_stream_delta
+  stream_shade: maps
+
 # test, built by scratch/2026-12-22/lake_width/build.py, not build_cases.py: wolverine_general_stream with the reach 2.3 times as wide and the lake's depth -
 wolverine_general_stream_w:
   domain: wolverine_general
@@ -719,6 +771,48 @@ lemon_stream_grus:
   first_month: 2004-10
   last_month: 2026-07
   forcing: station_corrected
+  rain_bounds: [0.2, 2.0]                       # as lemon_grus_snow: the station correction leaves Lemon's precipitation alone
+  copy_forcing: false
+  stream: grus
+  grow: true                                    # each GRU's reach grows and shrinks with its glacier on the whole path (reach_dist.py --grus)
+  gauge_reach: 3
+  balance_gru: 3
+  mb_file: lemoncreek_mass_balance_seasonal_2006.nc
+  wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), as lemon_grus_snow
+  cal_obs: {flow: USGS_15052000_daily_flow_cal.nc, wgms_01506: lemoncreek_wgms_amce_01506_cal.nc, wgms_01105: lemoncreek_wgms_amce_01105_cal.nc}
+  eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, mb: lemoncreek_mass_balance_seasonal_2006_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc, wgms_01506: lemoncreek_wgms_amce_01506_eval.nc, wgms_01105: lemoncreek_wgms_amce_01105_eval.nc}
+  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  width_exp: 0.27                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
+  ref_runoff: 1.692e-07                         # the gauge's mean flow, 5.39 m3 s-1, over its 31.9 km2
+  glacier_k: length
+  gru_snow: [1, 2]                              # as lemon_grus_snow
+  albedo_gru: [1, 2, 3]
+  proglacial: true                              # areas, depths and elevations from proglacial_water.py (largest late-summer water, Huggel depth, Copernicus)
+  wetland:                                      # Thomas Glacier's water through its three lakes in series, open from the start; fetch scaled with the root of the area; the beds' basins under Ptarmigan and Lemon Creek Glacier are not lakes (proglacial_water.py)
+    - {hru: 1, fetch: 420, feeds_next: 1, use_mask: 0}   # upper lake
+    - {hru: 1, fetch: 325, feeds_next: 1, use_mask: 0}   # Lake Thomas
+    - {hru: 1, fetch: 255, use_mask: 0}                  # lower lake
+    # no bed lakes (proglacial_water.py, 8 Dec): below Ptarmigan Glacier the ice has gone and the ground is dry, 20 m above Millan's bed
+    # (an artifact); at Lemon Creek Glacier's tongue the basin is still under ice (a candidate for projections, not the hindcast)
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
+  lake_scene: data/domain_LemonCreek/observations/lake_area/lemon_lakes_2026-09-12.tif   # the lakes' open water on Sentinel-2, 12 Sep 2026 (figures only)
+  permafrost: jorgenson                         # where from Jorgenson et al. (2008); temperatures and active layer from ESA CCI
+  calibrate: [2005-10-01, 2022-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, mass_balance, wgms_gru, stream_temperature]
+  flow_low: {file: USGS_15052000_daily_flow_autumn.nc, fraction: 0.5}   # stage 2: the lower half of 15 Sep - 30 Nov
+  stream_shade: maps
+
+# test, built by add_tributary.py: lemon_stream_grus with the water of Lemon Creek Glacier's upland through its mapped side streams (9.7 km, eight in parallel)
+lemon_stream_trib:
+  domain: lemon_creek_grus
+  dest: runs/lemon_stream_trib
+  parent: lemon_grus_snow                       # its parameters, plus the stream's own
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: station_corrected
+  rain_bounds: [0.2, 2.0]                       # as lemon_grus_snow: the station correction leaves Lemon's precipitation alone
   copy_forcing: false
   stream: grus
   grow: true                                    # each GRU's reach grows and shrinks with its glacier on the whole path (reach_dist.py --grus)
@@ -882,6 +976,41 @@ gulkana_general_stream:
 lemon_general_stream:
   domain: lemon_creek_general_grus
   dest: runs/lemon_general_stream
+  parent: lemon_general_grus
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  stream: grus
+  grow: true
+  gauge_reach: 3
+  balance_gru: 3
+  wgms_gru: {"01506": 1, "01105": 2}
+  cal_obs: {flow: USGS_15052000_daily_flow_cal.nc}
+  eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc}
+  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  width_exp: 0.27
+  ref_runoff: 1.692e-07
+  gauge: usgs:15052000                          # the calibration gauge: its channel measurements fit each reach's Manning n
+  glacier_k: length
+  proglacial: true
+  wetland:
+    - {hru: 1, fetch: 420, feeds_next: 1, use_mask: 0}   # upper lake
+    - {hru: 1, fetch: 325, feeds_next: 1, use_mask: 0}   # Lake Thomas
+    - {hru: 1, fetch: 255, use_mask: 0}                  # lower lake
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
+  permafrost: cci                               # where, temperatures and active layer from ESA CCI
+  calibrate: [2005-10-01, 2022-09-30]           # as lemon_stream_grus: the water temperature starts Nov 2017; discharge stays WY2006-15 (cal_obs)
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, wgms_amce, stream_temperature]
+  flow_low: {file: USGS_15052000_daily_flow_autumn.nc, fraction: 0.5}
+  stream_shade: maps
+
+# lemon_general_stream with its upland's water through a tributary reach under the upland's snow (9.7 km of side streams below Lemon Creek Glacier, eight in parallel); built by scratch/2026-12-23/tributary/build.sh, not build_cases.py
+lemon_general_trib:
+  domain: lemon_creek_general_grus
+  dest: runs/lemon_general_trib
   parent: lemon_general_grus
   template: tests/wolverine/summa_inputs
   first_month: 2004-10

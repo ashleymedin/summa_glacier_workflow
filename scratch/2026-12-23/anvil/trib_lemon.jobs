@@ -1,0 +1,3 @@
+# Round 16t again on Lemon's added-data case: 16 m channel, side streams under the upland's snow, rain multiplier up to 2 as lemon_grus_snow.
+summa_bank - lemon_stream_trib trib     --search stream --population 60 --generations 20 --seed 42 --obs mb=lemoncreek_mass_balance_seasonal_2006_cal.nc
+summa_bank - lemon_stream_trib trib_s43 --search stream --population 60 --generations 20 --seed 43 --obs mb=lemoncreek_mass_balance_seasonal_2006_cal.nc
