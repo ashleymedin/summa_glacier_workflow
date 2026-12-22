@@ -1,0 +1,3 @@
+# Gulkana added-data round 16t again with the same cap, on the build that reads the channel roughness; as onestage_gulkana.jobs otherwise.
+summa_bank - gulkana_stream snow     --search stream --population 60 --generations 20 --seed 42 --bounds frozenPrecipMultip@upland=0.2,1.5 --obs flow=USGS_15478040_daily_flow_to2015.nc mb=gulkana_mass_balance_seasonal_to2015.nc
+summa_bank - gulkana_stream snow_s43 --search stream --population 60 --generations 20 --seed 43 --bounds frozenPrecipMultip@upland=0.2,1.5 --obs flow=USGS_15478040_daily_flow_to2015.nc mb=gulkana_mass_balance_seasonal_to2015.nc

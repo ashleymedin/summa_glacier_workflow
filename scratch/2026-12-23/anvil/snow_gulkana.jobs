@@ -1,0 +1,3 @@
+# Gulkana added-data round 16 again with the upland snowfall multiplier capped at 1.5: above about 1.7 the top band grows snow every year (scratch/2026-12-23/snow_rule). As r16/run.sh otherwise (summa_r14).
+summa_r14 - gulkana_added_10b r16_snow     --targets discharge mass_balance --population 32 --generations 15 --seed 42 --bounds frozenPrecipMultip@upland=0.2,1.5
+summa_r14 - gulkana_added_10b r16_snow_s43 --targets discharge mass_balance --population 32 --generations 15 --seed 43 --bounds frozenPrecipMultip@upland=0.2,1.5
