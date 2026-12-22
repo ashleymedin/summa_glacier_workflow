@@ -542,7 +542,8 @@ wolverine_stream_delta:
   first_month: 2004-10
   last_month: 2026-09
   forcing: station_corrected
-  stream: {length: 2100, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  stream: {length: 2100, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
   proglacial: true                              # the lake from proglacial_water.py: footprint 0.0435 km2, Huggel depth 9.2 m, Copernicus surface
@@ -666,8 +667,9 @@ wolverine_general_stream:
   last_month: 2026-09
   forcing: raw
   copy_forcing: false
-  stream: {length: 2158, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  stream: {length: 2158, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   forefield: true
+  # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
   gauge: usgs:15236900                          # the calibration gauge: its channel measurements fit each reach's Manning n (reach_roughness.py)
@@ -726,7 +728,7 @@ lemon_stream_grus:
   wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), as lemon_grus_snow
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc, wgms_01506: lemoncreek_wgms_amce_01506_cal.nc, wgms_01105: lemoncreek_wgms_amce_01105_cal.nc}
   eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, mb: lemoncreek_mass_balance_seasonal_2006_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc, wgms_01506: lemoncreek_wgms_amce_01506_eval.nc, wgms_01105: lemoncreek_wgms_amce_01105_eval.nc}
-  wscale: 0.00221                               # 12.5 m wide at the gauge
+  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.27                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 1.692e-07                         # the gauge's mean flow, 5.39 m3 s-1, over its 31.9 km2
   glacier_k: length
@@ -893,7 +895,7 @@ lemon_general_stream:
   wgms_gru: {"01506": 1, "01105": 2}
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc}
   eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc}
-  wscale: 0.00221                               # 12.5 m wide at the gauge
+  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.27
   ref_runoff: 1.692e-07
   gauge: usgs:15052000                          # the calibration gauge: its channel measurements fit each reach's Manning n
