@@ -54,6 +54,7 @@ TRIES = 6                          # of a read from NCAR
 PARAMS = ["temperature", "geopotential", "specific_humidity"]
 ATTRS = {"airtemp": ("Temperature", "K"), "spechum": ("Specific humidity", "kg kg**-1"), "height": ("Geopotential height", "m")}
 NCAR = "https://thredds.rda.ucar.edu/thredds/dodsC/files/d633000/"
+AWS = "https://nsf-ncar-era5.s3.amazonaws.com/"  # the same files in the AWS open-data programme, no account and no connection limit
 NCAR_LEVELS = NCAR + "e5.oper.an.pl/{y:04d}{m:02d}/e5.oper.an.pl.128_{code}.ll025sc.{y:04d}{m:02d}{d:02d}00_{y:04d}{m:02d}{d:02d}23.nc"
 NCAR_SURFACE = NCAR + "e5.oper.invariant/197901/e5.oper.invariant.128_129_z.ll025sc.1979010100_1979010100.nc"
 NCAR_FIELDS = {"t": ("130_t", "T"), "z": ("129_z", "Z"), "q": ("133_q", "Q")}
@@ -124,6 +125,54 @@ def ncar_read(url, name, index, rows, cols, coord=None):
                 parts = [np.asarray(v[index + (slice(rows[0], rows[1] + 1), slice(a, b + 1))]) for a, b in cols]
                 return np.concatenate(parts, axis=-1), (np.asarray(f[coord][:]) if coord else None)
         except (OSError, RuntimeError):
+            if attempt == TRIES - 1:
+                raise
+            time.sleep(20 * (attempt + 1))
+
+
+def aws_read(url, name, index, rows, cols, coord=None, threads=16):
+    """ncar_read from the same file on AWS: only the HDF5 chunks holding the box are fetched, by byte range."""
+    import itertools
+    import zlib
+    from concurrent.futures import ThreadPoolExecutor
+    import fsspec
+    import h5py
+    import requests
+    for attempt in range(TRIES):
+        try:
+            with fsspec.filesystem("http").open(url, block_size=2 ** 18, cache_type="blockcache") as raw, h5py.File(raw) as f:
+                v = f[name]
+                if v.compression not in ("gzip", None):
+                    raise SystemExit(f"{url}: {v.compression} compression is not read")
+                lead = [np.arange(n)[i] for n, i in zip(v.shape, index)]
+                runs = [np.arange(a, b + 1) for a, b in cols]
+                want = lead + [np.arange(rows[0], rows[1] + 1), np.concatenate(runs)]
+                out = np.full([len(w) for w in want], np.nan, dtype=v.dtype)
+                jobs = []
+                for ck in itertools.product(*[np.unique(w // n) for w, n in zip(want, v.chunks)]):
+                    i = v.id.get_chunk_info_by_coord(tuple(int(k * n) for k, n in zip(ck, v.chunks)))
+                    jobs.append((ck, i.byte_offset, i.size, i.filter_mask))
+                shape, dtype, shuffled, zipped = v.chunks, v.dtype, v.shuffle, v.compression == "gzip"
+                c = np.asarray(f[coord][:]) if coord else None
+
+            def fetch(job):
+                ck, start, size, mask = job
+                if mask or not size:
+                    raise OSError(f"{url}: chunk {ck} is missing or skips a filter")
+                r = requests.get(url, headers={"Range": f"bytes={start}-{start + size - 1}"}, timeout=120)
+                if r.status_code != 206 or len(r.content) != size:
+                    raise OSError(f"{url}: HTTP {r.status_code}, {len(r.content)} of {size} bytes")
+                b = zlib.decompress(r.content) if zipped else r.content
+                if shuffled:
+                    b = np.frombuffer(b, np.uint8).reshape(dtype.itemsize, -1).T.tobytes()
+                block = np.frombuffer(b, dtype).reshape(shape)
+                on = [np.nonzero(w // n == k)[0] for w, n, k in zip(want, shape, ck)]
+                out[np.ix_(*on)] = block[np.ix_(*[w[o] - k * n for w, o, n, k in zip(want, on, shape, ck)])]
+
+            with ThreadPoolExecutor(threads) as pool:
+                list(pool.map(fetch, jobs))
+            return out, c
+        except (OSError, RuntimeError, zlib.error, requests.RequestException):
             if attempt == TRIES - 1:
                 raise
             time.sleep(20 * (attempt + 1))

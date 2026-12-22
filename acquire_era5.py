@@ -21,6 +21,10 @@ With --source ncar the month comes instead from NCAR's copy (Research Data Archi
 reads at once: no account and no queue, but it trails ERA5 by a few months and has no model level on this grid, so
 the wind is the 10 m wind and airtemp and spechum are the 2 m air's (remap_forcing.py takes those from raw_levels).
 
+With --source aws the same NCAR files are read from the AWS open-data bucket nsf-ncar-era5 by byte range, without NCAR's
+connection limit.  The fluxes are stored a globe at a time, about 2 GB a month whatever the box, so give the domains together.
+
+    ./acquire_era5.py 2004-10 2026-09 domains/salcha.yaml domains/matanuska.yaml --source aws --folder raw_data_ncar
     ./acquire_era5.py 2004-10 2026-09 domains/wolverine.yaml domains/gulkana.yaml
     ./acquire_era5.py 2004-10 2026-09 domains/lemon_creek.yaml --source ncar
 """
@@ -163,15 +167,16 @@ def store(job, files, workdir, areas):
 
 # ---- NCAR
 
-def ncar_urls(y, m):
+def ncar_urls(y, m, base=None):
     """{name: [(url, variable, last forecast only)]} of the files holding the month: the analyses, and the mean fluxes
     of the forecasts from 06 and 18 UTC, the previous month's last forecast reaching into this month's first hours."""
     from acquire_era5_levels import NCAR
+    base = base or NCAR
     last = calendar.monthrange(y, m)[1]
     py, pm = (y - 1, 12) if m == 1 else (y, m - 1)
     ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
-    sfc = lambda code: f"{NCAR}e5.oper.an.sfc/{y:04d}{m:02d}/e5.oper.an.sfc.{code}.ll025sc.{y:04d}{m:02d}0100_{y:04d}{m:02d}{last:02d}23.nc"
-    flux = lambda code, y_, m_, span: f"{NCAR}e5.oper.fc.sfc.meanflux/{y_:04d}{m_:02d}/e5.oper.fc.sfc.meanflux.{code}.ll025sc.{span}.nc"
+    sfc = lambda code: f"{base}e5.oper.an.sfc/{y:04d}{m:02d}/e5.oper.an.sfc.{code}.ll025sc.{y:04d}{m:02d}0100_{y:04d}{m:02d}{last:02d}23.nc"
+    flux = lambda code, y_, m_, span: f"{base}e5.oper.fc.sfc.meanflux/{y_:04d}{m_:02d}/e5.oper.fc.sfc.meanflux.{code}.ll025sc.{span}.nc"
     out = {k: [(sfc(code), name, False)] for k, (code, name) in NCAR_SFC.items()}
     for k, (code, name) in NCAR_FLUX.items():
         out[k] = [(flux(code, py, pm, f"{py:04d}{pm:02d}1606_{y:04d}{m:02d}0106"), name, True),
@@ -182,20 +187,25 @@ def ncar_urls(y, m):
 
 def ncar_field(task):
     """A file's field over the box: values (time, lat, lon) and their valid times (h since 1900)."""
-    from acquire_era5_levels import ncar_read
+    from acquire_era5_levels import AWS, aws_read, ncar_read
     url, name, tail, rows, cols = task
+    read = ncar_read
+    if url.startswith(AWS):
+        read = aws_read
     if name.startswith("VAR_") or name == "SP":
-        return ncar_read(url, name, (slice(None),), rows, cols, "time")
-    v, init = ncar_read(url, name, (slice(-1, None) if tail else slice(None), slice(None)), rows, cols, "forecast_initial_time")
+        return read(url, name, (slice(None),), rows, cols, "time")
+    v, init = read(url, name, (slice(-1, None) if tail else slice(None), slice(None)), rows, cols, "forecast_initial_time")
     hours = (init[-1:] if tail else init)[:, None] + np.arange(1, v.shape[1] + 1)[None, :]
     return v.reshape(-1, *v.shape[2:]), hours.ravel()
 
 
-def ncar_has(y, m):
-    """Whether NCAR holds the month's last fluxes."""
+def ncar_has(y, m, base=None):
+    """Whether NCAR (or its copy at base) holds the month's last fluxes."""
+    last = ncar_urls(y, m, base)["pptrate"][-1][0]
+    ask = urllib.request.Request(last, method="HEAD") if base else last + ".dds"
     for attempt in range(10):  # only a 404 means not there; a busy server is retried
         try:
-            urllib.request.urlopen(ncar_urls(y, m)["pptrate"][-1][0] + ".dds", timeout=120).close()
+            urllib.request.urlopen(ask, timeout=120).close()
             return True
         except urllib.error.HTTPError as e:
             if e.code == 404:
@@ -207,9 +217,9 @@ def ncar_has(y, m):
     raise SystemExit(f"NCAR unreachable for {y:04d}-{m:02d}: {err}")
 
 
-def ncar_month(y, m, rows, cols, pool):
+def ncar_month(y, m, rows, cols, pool, base=None):
     """The month as acquire_era5's fields (time, lat, lon) on NCAR's rows and runs of columns."""
-    urls = ncar_urls(y, m)
+    urls = ncar_urls(y, m, base)
     tasks = [(k, u + (rows, cols)) for k, us in urls.items() for u in us]
     got = list(pool.map(ncar_field, [t for _, t in tasks]))
     t = (np.datetime64(f"{y:04d}-{m:02d}-01T00") - np.datetime64(EPOCH)) // np.timedelta64(1, "h") + np.arange(24 * calendar.monthrange(y, m)[1])
@@ -229,7 +239,8 @@ def ncar_month(y, m, rows, cols, pool):
 
 
 def from_ncar(a, area, areas, files):
-    from acquire_era5_levels import GRID, box
+    from acquire_era5_levels import AWS, GRID, box
+    base = AWS if a.source == "aws" else None
     rows, cols = box(area)
     lat = 90.0 - GRID * np.arange(rows[0], rows[1] + 1)
     lon = (np.concatenate([GRID * np.arange(c0, c1 + 1) for c0, c1 in cols]) + 180.0) % 360.0 - 180.0
@@ -237,10 +248,10 @@ def from_ncar(a, area, areas, files):
         for y, m in months(a.first, a.last):
             if all(os.path.exists(files(d, y, m)) for d in areas):
                 continue
-            if not ncar_has(y, m):
+            if not ncar_has(y, m, base):
                 print(f"{y:04d}-{m:02d} is not at NCAR yet; --source cds has it", flush=True)
                 continue
-            f, t = ncar_month(y, m, rows, cols, pool)
+            f, t = ncar_month(y, m, rows, cols, pool, base)
             ds = xr.Dataset({k: (("time", "latitude", "longitude"), v) for k, v in f.items()},
                             coords={"time": np.datetime64(EPOCH) + t * np.timedelta64(1, "h"), "latitude": lat, "longitude": lon})
             for dom in areas:
@@ -259,20 +270,21 @@ def main():
     p.add_argument("--chunk", type=int, default=3, choices=(1, 2, 3), help="months per request")
     p.add_argument("--jobs", type=int, default=3, help="requests in the queue at once")
     p.add_argument("--out", help="directory for the monthly files (default forcing/raw_data; one domain only)")
-    p.add_argument("--source", choices=("cds", "ncar"), default="cds")
+    p.add_argument("--source", choices=("cds", "ncar", "aws"), default="cds")
+    p.add_argument("--folder", default="raw_data", help="folder of each domain's forcing/ for the monthly files, without --out")
     p.add_argument("--workers", type=int, default=4, help="reads from NCAR at once")
     a = p.parse_args()
     cs = [load_config(f) for f in a.config]
     if a.out and len(cs) > 1:
         raise SystemExit("--out takes one domain")
-    dirs = {c["domain"]: a.out or os.path.join(c["project_dir"], "forcing", "raw_data") for c in cs}
+    dirs = {c["domain"]: a.out or os.path.join(c["project_dir"], "forcing", a.folder) for c in cs}
     areas = {c["domain"]: grid_area(c["project_dir"], c["domain"], os.path.join(c["project_dir"], "forcing", "raw_data")) for c in cs}
     for d in dirs.values():
         os.makedirs(d, exist_ok=True)
     area = [max(x[0] for x in areas.values()), min(x[1] for x in areas.values()),
             min(x[2] for x in areas.values()), max(x[3] for x in areas.values())]
     files = lambda dom, y, m: os.path.join(dirs[dom], f"domain_{dom}_ERA5_merged_{y:04d}{m:02d}.nc")
-    if a.source == "ncar":
+    if a.source != "cds":
         return from_ncar(a, area, areas, files)
     import cdsapi
     from ecmwf.datastores import Client
