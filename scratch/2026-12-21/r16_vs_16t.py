@@ -33,6 +33,8 @@ def params(case, name, s):
             if getattr(v, "sampled", 0) != 1 or v.dimensions[:1] != ("sample",):
                 continue
             x, lo, hi = float(np.ravel(v[i])[0]), v.lower_bound, v.upper_bound
+            if hi <= lo:  # held fixed, not searched
+                continue
             f = np.log10 if v.transformation == "log" or (lo > 0 and hi >= 10 * lo) else (lambda y: y)
             if v.name == "frac_sand@glacDbr":  # compared as the conductivity it sets
                 lam = lambda y: (8.80 * y + 0.292) / (y + 0.1)  # noqa: E731
@@ -66,12 +68,15 @@ def cell(name, p, base=None):
 
 
 def score(case, name, s):
-    """Evaluation row of one trial: {column: value}."""
+    """Scores of one trial, {column: value}: its evaluation row, or the search's own calibration objectives until it is evaluated."""
     f = os.path.join(GL, "runs", case, name + "_evaluation", "evaluation.csv")
-    if not os.path.exists(f):
-        return {}
-    d = pd.read_csv(f); r = d[d["sample"] == s]
-    return {} if r.empty else r.iloc[0].to_dict()
+    if os.path.exists(f):
+        d = pd.read_csv(f); r = d[d["sample"] == s]
+        if not r.empty:
+            return r.iloc[0].to_dict()
+    with nc4.Dataset(sorted(glob.glob(os.path.join(GL, "runs", case, name, "output", "*_calibration.nc")))[0]) as d:
+        o = d["objective"]
+        return {"cal_" + t.strip(): float(x) for t, x in zip(o.target.split(","), o[s - 1])}
 
 
 cols = []
@@ -96,7 +101,7 @@ for v in pool:
 print(r"\midrule\multicolumn{%d}{@{}l}{\textbf{\textit{Scores, calibration / held out}}} \\*" % (1 + 2 * k))
 def two(d, k):
     a, b = d.get("cal_" + k, np.nan), d.get("eval_" + k, np.nan)
-    return "--" if np.isnan(a) else f"{a:.2f} / {b:.2f}"
+    return "--" if np.isnan(a) else f"{a:.2f} / " + ("--" if np.isnan(b) else f"{b:.2f}")
 for lab, key in [("discharge NSE", "discharge"), ("water temperature RMSE (K)", "stream_temperature"), ("seasonal balances, RMSE (mm)", "mass_balance"), ("annual balances, RMSE (mm)", "wgms_amce")]:
     print(lab + "".join(f" & {two(a[4], key)} & {two(b[4], key)}" for _, a, b in cols) + r" \\")
 print(r"\bottomrule\end{tabular}")
