@@ -49,7 +49,8 @@ def main():
         whole = (xy[d > a.start], d[d > a.start] - a.start)
     with nc4.Dataset(a.attributes, "a") as at:
         if "reachDist" not in at.variables:
-            at.createVariable("reachDist", "f8", at["bed_elev"].dimensions, fill_value=0.0)
+            at.createVariable("reachDist", "f8", at["bed_elev"].dimensions, fill_value=0.0, zlib=True, complevel=4,
+                              chunksizes=(*at["bed_elev"].shape[:2], 1, 1))
             at["reachDist"].long_name = "distance of a reach cell from the reach outlet, 0 off the reach"
             at["reachDist"].units = "m"
         out = np.zeros(at["bed_elev"].shape)

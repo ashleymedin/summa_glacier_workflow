@@ -15,6 +15,7 @@ the basin then holds every modelled glacier whole. Advance room not joined to it
 meets share one grid (under the id of the largest). --merge body also joins a glacier whose room reaches another glacier's body, as
 the Root glacier's would the Kennicott's; the YAML's merge_glaciers sets it, and the default (room) leaves the Wolverine and Gulkana setups as they are. Without it the glacier needs --gru-threshold of its cells inside the basin.
 
+The YAML's min_model_km2 leaves glaciers of a smaller RGI 6.0 area out of the model, their cells upland.
 The YAML's sliver_cells joins a glacier of fewer cells to the one it touches most, and its min_room gives each glacier at least that many
 cells of room (the lowest free ones touching it).
 
@@ -29,6 +30,7 @@ Extension, largest glacier first, by --method:
 """
 
 import argparse
+import glob
 import os
 import sys
 
@@ -254,6 +256,15 @@ def main():
         return np.sum(cells & catch) >= a.gru_threshold * np.sum(cells)
 
     glaciers = [g for g in np.unique(gid) if g != 0 and modelled(g)]
+    if c.get("min_model_km2") and glaciers:
+        rgi = gpd.read_file(glob.glob(os.path.join(c["data"]["rgi"], "*rgi60*", f"{c['rgi6_region'][:2]}_rgi60*.shp"))[0], ignore_geometry=True)
+        area = dict(zip(rgi["RGIId"].str[6:8].astype(int) * 100000 + rgi["RGIId"].str[9:].astype(int), rgi["Area"]))
+        small = [g for g in glaciers if area[int(g)] < c["min_model_km2"]]
+        print(f"min_model_km2 {c['min_model_km2']}: {len(small)} of {len(glaciers)} glaciers left out, {sum(area[int(g)] for g in small):.1f} of "
+              f"{sum(area[int(g)] for g in glaciers):.1f} km2")
+        gid[np.isin(gid, small)], dtype[np.isin(gid, small)] = 0, 1
+        possible[(catch == 1) & (gid == 0) & (dtype == 1)] = 1
+        glaciers = [g for g in glaciers if g not in small]
     for g in np.unique(gid[gid > 0]):
         if g not in glaciers:
             print(f"glacier {int(g)} not modelled: {np.sum((gid == g) & catch) / np.sum(gid == g):.0%} of its cells in the basin"

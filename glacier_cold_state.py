@@ -348,8 +348,10 @@ def build_layers(dom_type, debris_thick, upland_heights, upland_nsoil, upland_ns
 
 
 def write_var(ds, name, dims, dtype, values, fill="-999.0"):
-    """One variable of the output file, with the fill value the domain's other SUMMA files use."""
-    var = ds.createVariable(name, dtype, dims, fill_value=fill)
+    """One variable of the output file, with the fill value the domain's other SUMMA files use. A glacier-grid array is
+    compressed, one chunk a grid: each grid is padded to the largest glacier's and each GRU to the most glaciers."""
+    pack = dict(zlib=True, complevel=4, chunksizes=(*values.shape[:2], 1, 1)) if dims[:2] == ("ygrid", "xgrid") else {}
+    var = ds.createVariable(name, dtype, dims, fill_value=fill, **pack)
     var[:] = values
 
 

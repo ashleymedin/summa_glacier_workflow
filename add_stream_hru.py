@@ -44,7 +44,8 @@ def copy_with_hru(src, dst, fill_new, extra_dims=None):
             d.createDimension(name, None if dim.isunlimited() else size[name])
         for name, v in s.variables.items():
             fill = v.getncattr("_FillValue") if "_FillValue" in v.ncattrs() else None
-            o = d.createVariable(name, v.dtype, v.dimensions, zlib=True, complevel=4, fill_value=fill)
+            o = d.createVariable(name, v.dtype, v.dimensions, zlib=True, complevel=4, fill_value=fill,
+                                 chunksizes=(*v.shape[:2], 1, 1) if v.dimensions[:2] == ("ygrid", "xgrid") else None)
             o.setncatts({k: v.getncattr(k) for k in v.ncattrs() if k != "_FillValue"})
             old = np.ma.filled(v[:], fill if fill is not None else 0)
             if "hru" not in v.dimensions and not any(n in extra_dims for n in v.dimensions):

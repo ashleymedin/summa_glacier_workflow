@@ -42,7 +42,8 @@ def main():
         foot = wkt.loads(fp["wkt"])
     with nc4.Dataset(a.attributes, "a") as at:
         if "wetlandMask" not in at.variables:
-            at.createVariable("wetlandMask", "f8", at["bed_elev"].dimensions, fill_value=0.0)
+            at.createVariable("wetlandMask", "f8", at["bed_elev"].dimensions, fill_value=0.0, zlib=True, complevel=4,
+                              chunksizes=(*at["bed_elev"].shape[:2], 1, 1))
             at["wetlandMask"].long_name = "binary mask of cells a wetland can fill once free of ice"
         mask = np.zeros(at["bed_elev"].shape)
         for g in range(at.dimensions["grid"].size):

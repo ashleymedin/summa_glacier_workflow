@@ -339,7 +339,8 @@ def merge_netcdf(paths, out, concat, shift, keep=None):
             if keep is not None and name not in keep:
                 continue
             fill = getattr(v, "_FillValue", None)
-            var = d.createVariable(name, v.dtype, v.dimensions, fill_value=fill, zlib=v.dtype != str, complevel=4)
+            grid = [len(d.dimensions[x]) for x in v.dimensions[:2]] + [1, 1] if v.dimensions[:2] == ("ygrid", "xgrid") else None
+            var = d.createVariable(name, v.dtype, v.dimensions, fill_value=fill, zlib=v.dtype != str, complevel=4, chunksizes=grid)
             var.setncatts({k: v.getncattr(k) for k in v.ncattrs() if k != "_FillValue"})
             shape = tuple(len(d.dimensions[x]) for x in v.dimensions)
             if not shape:
@@ -709,12 +710,18 @@ def build(name, spec, cases_dir):
 
 def glacier_k_by_length(inputs, c):
     """glacStor_kIce, kSnow and kFirn of each GRU in trialParams.nc: basinParamInfo.txt's times the length (RGI Lmax) of the GRU's
-    longest glacier over main_glacier's, so a calibration searches one spatial multiplier of each."""
+    longest glacier over main_glacier's, so a calibration searches one spatial multiplier of each. A GRU's glaciers are its
+    `glaciers` in the YAML, or without them those on its grids (gridId of attributes.nc); one without glaciers keeps the ratio 1."""
     import geopandas as gpd
     path = glob.glob(os.path.join(HERE, c["data"]["rgi"], "*rgi60*", "*rgi60*.shp"))[0]
-    names = [g for e in c["grus"] for g in e["glaciers"]]
+    held = [e.get("glaciers") for e in c["grus"]]
+    if not any(held):  # gridId is the RGI 6.0 region and number
+        with nc4.Dataset(os.path.join(inputs, "attributes.nc")) as a:
+            on = {int(u): np.ma.filled(a["gridId"][:, k], 0).astype(int) for k, u in enumerate(a["gruId"][:])}
+        held = [[f"RGI60-{g // 100000:02d}.{g % 100000:05d}" for g in on[u + 1] if g > 0] for u in range(len(held))]
+    names = sorted({g for e in held for g in e or []} | {c["main_glacier"]})
     length = gpd.read_file(path, where=f"RGIId in ({', '.join(repr(n) for n in names)})", ignore_geometry=True).set_index("RGIId")["Lmax"]
-    ratio = np.array([max(length[g] for g in e["glaciers"]) for e in c["grus"]]) / length[c["main_glacier"]]
+    ratio = np.array([max(length[g] for g in e) / length[c["main_glacier"]] if e else 1.0 for e in held])
     with nc4.Dataset(os.path.join(inputs, "trialParams.nc"), "a") as t:
         ratio = ratio[np.asarray(t["gruId"][:], int) - 1]
         for line in open(os.path.join(inputs, "basinParamInfo.txt")):

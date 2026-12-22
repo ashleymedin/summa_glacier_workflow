@@ -10,6 +10,7 @@ utm_epsg: 32606
 rgi6_region: 01Alaska
 main_glacier: RGI60-01.10557                    # Matanuska Glacier (308 km2), for the glacier-wide factors
 min_glacier_size_km2: 1
+min_model_km2: 1                                # glaciers under 1 km2 (8% of the glacier area) are upland, so a GRU holds tens of grids fewer
 min_debris_thickness: 0.04
 
 upland:
