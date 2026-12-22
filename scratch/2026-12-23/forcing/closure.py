@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""What each pick's precipitation multipliers make up for: the rain and snow the forcing gives and the pick applies, over upland and glacier, against the gauge's runoff on its days with a record: closure.py"""
+import glob
+import netCDF4 as n, numpy as np, pandas as pd
+G = {"wolverine": ("Wolverine", "15236900"), "gulkana": ("Gulkana", "15478040"), "lemon": ("LemonCreek", "15052000"), "slate": ("SlateCreek", "15564879")}
+P = {"wolverine added": ("wolverine_stream_delta", "onestage_s43", 1048), "wolverine general": ("wolverine_general_stream", "onestage", 1023), "gulkana added": ("gulkana_stream", "onestage", 1101), "gulkana added, 1104": ("gulkana_stream", "onestage", 1104), "gulkana general": ("gulkana_general_stream", "onestage_s43", 1115), "lemon added": ("lemon_stream_grus", "onestage", 819), "lemon general": ("lemon_general_stream", "onestage", 625), "slate added": ("slate_added_stream", "onestage", 1125), "slate general": ("slate_general_stream", "onestage", 1137)}
+tm = lambda d: pd.to_datetime(n.num2date(d["time"][:], d["time"].units, only_use_cftime_datetimes=False)); R = {}
+for k, (c, r, s) in P.items():
+    f = [x for l in ("heat", "rule") for x in glob.glob(f"runs/{c}/{r}_rerun/sample_{s}_{l}/output/*_day.nc") if "spinup" not in x][0]; y = n.Dataset(f); t = tm(y); A = np.ma.filled(y["DOMarea_mean"][:].astype(float), 0); A = np.where((A > 0) & (A < 1e10), A, 0); S = A.sum((1, 2)); q = np.where(np.arange(A.shape[2]) == 0, 1, 0)
+    x = {v: np.where(A > 0, np.ma.filled(y[v + "_mean"][:].astype(float), 0), 0) * A for v in ("scalarRainfall", "scalarSnowfall")}; w = (t >= "2005-10") & (t < "2015-10"); an = lambda z: float((z.reshape(len(t), -1).sum(1) / S)[w].mean() * 86400 * 365.25)
+    d = n.Dataset(glob.glob(f"runs/{c}/{r}/output/*_calibration.nc")[0]); m = {v: float(d[v][s - 1]) for v in d.variables if "recipMult" in v}; up = m["frozenPrecipMultip@upland"]; rm = m["liquidPrecipMultip"]
+    ru, rg, su, sg = (an(z) for z in (x["scalarRainfall"][:, :, :1], x["scalarRainfall"][:, :, 1:], x["scalarSnowfall"][:, :, :1], x["scalarSnowfall"][:, :, 1:]))
+    ts = n.Dataset(f.replace("_day", "_timestep")); T = tm(ts); Q = np.ma.filled(ts["Q_reach"][:, :, 0].astype(float), np.nan); Q = pd.Series(Q[:, int(np.nanmean(Q, 0).argmax())], index=(T - pd.Timedelta("9h30min")).normalize()).groupby(level=0).mean()
+    dom, st = G[k.split()[0]]; o = n.Dataset(f"data/domain_{dom}/observations/calibration/USGS_{st}_daily_flow.nc"); O = pd.Series(np.ma.filled(o["q_obs"][:].astype(float), np.nan), index=(tm(o) - pd.Timedelta("9h30min")).normalize()); J = pd.concat([Q, O], axis=1, keys=["s", "o"]).dropna()["2005-10":"2015-09"]; g = J.groupby(J.index.month).sum()
+    R[k] = {"rain mult": rm, "upland snow mult": up, **{v.split("@")[1][:12] + " snow": m[v] for v in m if "@glacier" in v}, "rain before, mm": (ru + rg) / rm, "rain applied": ru + rg, "upland snow before": su / up, "upland snow applied": su, "glacier snow applied": sg, "flow sim/gauge": g.s.sum() / g.o.sum(), "May-Jul": g.s.loc[5:7].sum() / g.o.loc[5:7].sum(), "Aug-Oct": g.s.loc[8:10].sum() / g.o.loc[8:10].sum()}
+pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30); print(pd.DataFrame(R).round(2).to_string())
