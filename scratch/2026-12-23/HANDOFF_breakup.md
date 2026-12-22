@@ -22,6 +22,13 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 
   Do not pick a ratio from this: winter flow is 0.1-1 m3/s against 6-8 observed, and in 2006 ratios 1 and 1.5 had no ice run.
 
+## Added later, 23 Dec
+- multi-calib 2c29b164 (its 21 Dec kirchhoff commits and the surrogate screening reverts) is merged into `dynamic-breakup`, 9c1cde1b, pushed. It compiles; no run made with it.
+  The laptop's `summa_breakup/bin` and Anvil's `~/models/summa_breakup` are still f3c4fac0. Leave Anvil's alone until job 22906662 has finished.
+- Job 22906662: Slurm now estimates a start on 25 Dec 20:51 (Anvil time).
+- The CDS pressure-level jobs for Salcha and Matanuska are stopped; Lemon's and Slate's CDS jobs still run.
+- The Matanuska glacier cutoff may change: table of cutoffs and how to change it are in the plan doc, Basin setup.
+
 ## Watch out
 - **Do not run spinup.py on Salcha.** 30 cycles warm the ground at 3 m to 4-9 C; the permafrost map has about -3 to 0. The search starts from the mapped cold state.
   The cause is not found, and the long runs may thaw the permafrost too.
