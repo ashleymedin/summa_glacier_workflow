@@ -2,7 +2,7 @@
 """Give each GRU of a domain split by split_grus.py a stream HRU and its own reach of a mizuRoute network.
 
 Each GRU's reach is its YAML `grus:` entry's NHD `stream` inside the GRU, or, when the GRU holds a glacier of ice_reach_km2 (10) or
-more that the stream misses, the 3DHP path from the largest one's front down to the GRU's outlet: length (m), slope (the fall over the length, on the
+more that the stream misses and the stream does not come in from an upstream GRU, the 3DHP path from the largest one's front down to the GRU's outlet: length (m), slope (the fall over the length, on the
 geographic surface DEM), mean elevation and mid-point; its width is wscale x sqrt(upstream area), as mizuRoute makes it, and it
 drains to the reach of the GRU named by the entry's `to` (0: the outlet). The stream HRU of a GRU takes its lowest land HRU's
 parameters, soil and forcing (add_stream_hru.py --gru, once per GRU, in turn). Writes <output>/summa_inputs/{attributes,
@@ -80,9 +80,10 @@ def gru_line(c, k):
     flow = gpd.read_file(os.path.join(project, "shapefiles", "nhd.gpkg"), layer="flowlines").to_crs(crs)
     line = unary_union(flow[flow.gnis_name == c["grus"][k - 1]["stream"]].geometry).intersection(gru)
     line = linemerge(line) if line.geom_type == "MultiLineString" else line
-    big = largest_glacier(c, gru)
-    if big is not None and big.area >= c.get("ice_reach_km2", ICE_REACH_KM2) * 1e6 and line.distance(big) > 50.0:
-        return from_front(c, k, big)
+    if not passes_through(c, k):
+        big = largest_glacier(c, gru)
+        if big is not None and big.area >= c.get("ice_reach_km2", ICE_REACH_KM2) * 1e6 and line.distance(big) > 50.0:
+            return from_front(c, k, big)
     if c["grus"][k - 1].get("from_ice") and line.geom_type == "LineString":
         line = up_to_ice(c, line, gru)
     return line
@@ -97,6 +98,11 @@ def start_ice(c):
         ice = ((t >= 2) & (t <= 4)).astype(np.uint8)
         polys = [shape(g) for g, v in shapes(ice, mask=ice.astype(bool), transform=r.transform) if v == 1]
         return gpd.GeoSeries(polys, crs=r.crs).to_crs(c["utm_crs"]).union_all()
+
+
+def passes_through(c, k):
+    """Whether GRU k's named stream comes in from a GRU draining to it, so its reach carries the main stem."""
+    return any(int(g.get("to", 0)) == k and g.get("stream") == c["grus"][k - 1]["stream"] for g in c["grus"])
 
 
 def largest_glacier(c, gru):
@@ -192,8 +198,8 @@ def bed_layer(k):
 
 
 def write_bed_stems(c, stem_cells=3):
-    """nhd.gpkg layer reach_bed_gru<k> for each GRU with glaciers and reach points: the bed's main stem from the reach's top
-    (its first point, the start front) up to the glacier's head (nhd_reach.bed_stem), the part inside the GRU that joins the front."""
+    """nhd.gpkg layer reach_bed_gru<k> for each GRU with glaciers and reach points, or whose named stream gave way to its largest
+    glacier's front (gru_line): the bed's main stem from the reach's top (the start front) up to the glacier's head (nhd_reach.bed_stem), the part inside the GRU that joins the front."""
     import fiona
     from nhd_reach import bed_stem
     nhd, crs = os.path.join(c["project_dir"], "shapefiles", "nhd.gpkg"), c["utm_crs"]
@@ -201,9 +207,16 @@ def write_bed_stems(c, stem_cells=3):
     for k, g in enumerate(c["grus"], start=1):
         if bed_layer(k) in fiona.listlayers(nhd):
             fiona.remove(nhd, layer=bed_layer(k))
-        if not g.get("glaciers") or not g.get("reach"):
+        if g.get("glaciers") and g.get("reach"):
+            top = gpd.GeoSeries([Point(*g["reach"]["points"][0])], crs=4326).to_crs(crs).iloc[0]
+        elif not g.get("reach") and not passes_through(c, k):
+            line, big = gru_line(c, k), largest_glacier(c, grus.loc[k].geometry)
+            if big is None or big.area < c.get("ice_reach_km2", ICE_REACH_KM2) * 1e6 or line.geom_type != "LineString" \
+                    or Point(line.coords[0]).distance(big) > 50.0:
+                continue
+            top = Point(line.coords[0])
+        else:
             continue
-        top = gpd.GeoSeries([Point(*g["reach"]["points"][0])], crs=4326).to_crs(crs).iloc[0]
         stem = bed_stem(c, crs, top, stem_cells).intersection(grus.loc[k].geometry.buffer(1.0))
         if stem.geom_type == "MultiLineString":  # the piece that reaches the front
             stem = min(stem.geoms, key=lambda q: Point(q.coords[-1]).distance(top))
@@ -225,10 +238,9 @@ def bed_stem_of(c, k):
 
 def gru_path(c, k):
     """GRU k's whole path, its bed stem (when written) then its reach with the water bodies kept, from the head down."""
-    g = c["grus"][k - 1]
     line = gru_line({**c, "grus": [{**q, "reach": {**q["reach"], "lakes": True}} if q.get("reach") else q for q in c["grus"]]}, k)
     stem = bed_stem_of(c, k)
-    return line if stem is None or not g.get("reach") else LineString(list(stem.coords)[:-1] + list(line.coords))
+    return line if stem is None else LineString(list(stem.coords)[:-1] + list(line.coords))
 
 
 def reach_parts(c, k, tol=10.0):
