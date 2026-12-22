@@ -30,7 +30,7 @@ Rules and bounds must be identical for added-data and general setups and for eve
    - flow in both periods: `scratch/2026-12-23/forcing/score.py <run folder>`
    - melt dates: `scratch/2026-12-22/season_truth/snow_truth.py <domain> <run folder>`
    - snow growth: `scratch/2026-12-23/snow_rule/ratio.py <label suffix>`
-   - The test changes two things, the range and the land-height build. Compare against the round 16 picks rerun with label `height`, not only the original round.
+   - The test changes two things, the range and the land-height build. Compare against the earlier picks rerun with label `height`, not only the original round. Those come from wolverine_added_10b calibration_r16 (464), wolverine_general calibration_r15_noflow (392), gulkana_added_10b calibration_r16_s43 (261, 434) and gulkana_general calibration_r16 (461), so not all are round 16 seed 42.
 3. If one range holds, put the factor in the forcing step for all eight setups, leaving glacier stake snowfall unchanged; use one range; rebuild the cases; rerun 16 and 16t. If it does not, show the user where it fails before changing anything. Slate's search waits (see open questions).
 4. Then redo:
    - `glacier.tex`: numbers and figures, plus the factor, and the snow check if used
@@ -60,7 +60,7 @@ Water temperature RMSE, K, to September 2022 / after:
 | Wolverine added | 0.44 / 0.47 | 0.39 / 0.38 |
 | Wolverine general | 0.60 / 0.82 | 0.69 / 0.85 |
 | Lemon added | 1.01 / 0.86 | 0.95 / 0.80 (before the land-height fix) |
-| Lemon general | 0.95 / 0.78 | not reported |
+| Lemon general | 0.95 / 0.78 | 0.88 / 0.75 (before the land-height fix) |
 
 Gulkana has 0.1 km of mapped side channel, too little for a tributary. Slate already has a reach in each GRU.
 
