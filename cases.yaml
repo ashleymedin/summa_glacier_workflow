@@ -557,6 +557,54 @@ wolverine_stream_delta:
   flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
   stream_shade: maps                            # stream_shade.py: valley walls and bank vegetation, as every stream case
 
+# test of the summer cold bias, built by scratch/2026-12-22/trib/build.py, not build_cases.py: wolverine_stream_delta with its upland's water through a tributary reach, 3.6 km as NHD maps it
+wolverine_stream_trib:
+  domain: wolverine
+  dest: runs/wolverine_stream_trib
+  parent: wolverine_added_10b                   # its parameters, plus the stream's own
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: station_corrected
+  stream: {length: 2100, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
+  ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
+  proglacial: true                              # the lake from proglacial_water.py: footprint 0.0435 km2, Huggel depth 9.2 m, Copernicus surface
+  wetland: {sed_conc: 7.5e-4, settle_vel: 1.0e-5, fetch: 200, flat_area: floor}   # sediment fitted at 2.25 m deep: refit at 9.2 m
+  delta: {area: 0, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
+          use_mask: 1, feeds_next: 1, flat_area: floor}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
+  permafrost: jorgenson                         # where from Jorgenson et al. (2008); temperatures and active layer from ESA CCI
+  calibrate: [2005-10-01, 2022-09-30]
+  evaluate: [2022-10-01, 2026-09-30]
+  targets: [discharge, mass_balance, stream_temperature]
+  flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
+  stream_shade: maps                            # stream_shade.py: valley walls and bank vegetation, as every stream case
+
+# test of the summer cold bias, built by scratch/2026-12-22/trib/build.py, not build_cases.py: wolverine_stream_delta with as wolverine_stream_trib with the water surface of every DEM channel over 0.02 km2 (7.2 km)
+wolverine_stream_trib_dense:
+  domain: wolverine
+  dest: runs/wolverine_stream_trib_dense
+  parent: wolverine_added_10b                   # its parameters, plus the stream's own
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-09
+  forcing: station_corrected
+  stream: {length: 2100, slope: 0.03, width: 5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
+  ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
+  proglacial: true                              # the lake from proglacial_water.py: footprint 0.0435 km2, Huggel depth 9.2 m, Copernicus surface
+  wetland: {sed_conc: 7.5e-4, settle_vel: 1.0e-5, fetch: 200, flat_area: floor}   # sediment fitted at 2.25 m deep: refit at 9.2 m
+  delta: {area: 0, max_area: 12000, elevation: 430, outlet_depth: 0.1, shape: 1.0, sed_conc: 0.0, settle_vel: 1.0, fetch: 0,
+          use_mask: 1, feeds_next: 1, flat_area: floor}
+  decisions: {deepTherml: bedrockLyrs, gwTemp: aquiferTemp, hyporhTdyn: bedStore}
+  permafrost: jorgenson                         # where from Jorgenson et al. (2008); temperatures and active layer from ESA CCI
+  calibrate: [2005-10-01, 2022-09-30]
+  evaluate: [2022-10-01, 2026-09-30]
+  targets: [discharge, mass_balance, stream_temperature]
+  flow_low: {file: USGS_15236900_daily_flow_autumn.nc, fraction: 0.5}   # stage 2: the lower half of 15 Sep - 30 Nov, where excess groundwater shows
+  stream_shade: maps                            # stream_shade.py: valley walls and bank vegetation, as every stream case
+
 # the general setup's stream case: its own NHD path (2158 m) growing as its glacier leaves it, and the lake the Millan bed holds
 # below its sill on that path (bed_lake.py; carved with Copernicus GLO-30, as a 64 m grid does not resolve the gorge). Its sediment is
 # the global value, fitted to Wolverine's imagery lake areas at the bed's depth (scratch/2026-12-01/sed_fit: settling 1e-4 m/s, medium silt).
