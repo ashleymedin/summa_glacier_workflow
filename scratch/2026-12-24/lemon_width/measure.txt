@@ -1,0 +1,4 @@
+from 0 m: 177 of 177 sections, width median 11.0 m, middle half 9.1-14.6, mean 12.1
+from 1000 m: 222 of 246 sections, width median 9.7 m, middle half 6.4-15.9, mean 12.3
+from 2600 m: 118 of 172 sections, width median 7.2 m, middle half 4.7-10.5, mean 8.8
+all: median 10.0, mean 11.4 m; the model has 16 m

@@ -88,7 +88,7 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 
 ## Open questions
 
-- **Lemon** is 0.9 to 1.5 K cold in June and July, worst on dry days. Untested idea: the channel is wider than 16 m above the gauge; measure it on 1 m images.
+- **Lemon** is 0.9 to 1.5 K cold in June and July, worst on dry days. A wider channel is ruled out: 11 m in the lower 900 m, about 7 to 10 m above, on the 2017 image, against 16 m in the model (`scratch/2026-12-24/lemon_width/`).
 - **Slate**'s ground thaws and its aquifer drains all winter. Starting it frozen does not fix winter flow. Find the cause before a new search.
 - **Upper-band snow** still melts out late even with the factor.
 - **Wolverine**'s modelled front timing.
@@ -99,3 +99,11 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 - Never launch stage 2 or `--pin-trial`. Kill by PID only. Never push. No Claude attribution in commits.
 - Wolverine before Gulkana everywhere.
 - In `rerun_trials.py`, `--pin` is for searched parameters and `--set` for the rest. Local reruns use `SUMMA_DIR=.../summa`; examples are `forcing/factor_run.sh` and `tributary/run.sh`.
+
+## Upland snow at Gulkana's top band, 24 December (`scratch/2026-12-24/upland_snow/`)
+
+- Both setups multiply upland snowfall by about 2.7 (added 434: 2.67, general 461: 2.66). The added forcing is already raised by the gauges, so its top band gets 3,680 mm a year against general's 2,240 and the ice's 2,095. General piles up too, but less.
+- At the same snowfall (about 2,070 mm, WY2006-15) added gains 11% a year with slope sunlight (16% without). With general's wind it gains 2%; general's other weather adds nothing.
+- Do not copy general's wind: the 1,725 m station has only 1.06 of the 1,480 m wind, and no more in summer, so the added wind (3.6 m/s) holds as far up as there are data and general's (4.9) looks too strong.
+- Images show the top band half bare about 5 July (4 years). Pick 261, multiplier 1.07, melts out 12 days later than that; the middle band melts out 10 days too early. So the top band holds too much snow and the middle too little.
+- The top upland is 36 degrees steep and SUMMA has no snow sliding. Proposed, not approved: the common precipitation factor in the forcing, and sliding of snow from steep upland to the ice and land below, in every basin, water conserved.

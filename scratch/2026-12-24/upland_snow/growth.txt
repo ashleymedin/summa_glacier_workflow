@@ -1,0 +1,5 @@
+sample_434_factor2           snowfall 2067 mm/yr, growth 16%, least snow by year [537, 548, 773, 1460, 1420, 1623, 2146, 2372, 3196, 3421]
+sample_434_up_base           snowfall 2072 mm/yr, growth 11%, least snow by year [430, 287, 513, 1001, 838, 998, 1456, 1410, 2224, 2294]
+sample_434_up_wind           snowfall 2070 mm/yr, growth 2%, least snow by year [4, 0, 204, 0, 0, 0, 384, 0, 824, 0]
+sample_434_up_met            snowfall 2080 mm/yr, growth 2%, least snow by year [76, 0, 215, 10, 0, 0, 456, 0, 829, 62]
+sample_461_factor2           snowfall 2011 mm/yr, growth 4%, least snow by year [211, 0, 178, 584, 321, 405, 756, 169, 818, 834]
