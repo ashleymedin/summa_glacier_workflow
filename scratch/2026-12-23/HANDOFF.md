@@ -7,7 +7,7 @@ Plan: Claude Doc project `91bb44e7-a1b3-420f-bdef-b786d0ff43f8`, section "One se
 
 1. Fix the upland's land height. **Done**, merged into multi-calib and develop.
 2. **Decided 24 Dec: the water-balance factor is not used**, in the forcing or the ranges. The range test was cancelled.
-3. Ranges as before: upland snow 0.2-3.0 everywhere; rain 0.2-2.0 on every general setup and 0.8-1.25 on every added-data setup, now Lemon and Slate too (`cases.yaml`).
+3. Ranges: general setups, upland snow 0.2-3.0 and rain 0.2-2.0. Added-data setups, Lemon and Slate too, 0.8-1.25 for both rain and upland snow (upland snow added 24 Dec; `search_for` in `runs/calibrate.py`, `precip_bounds` in `cases.yaml`). Not on `salcha_added_valley`, whose forcing is raw ERA5. Anvil's copy has neither until it is synced.
 4. If an added-data forcing needs more rain, fix that forcing before running it, from data other than the gauge's flow.
 5. Then rerun 16 and 16t for all setups. **24 Dec: the user does not want the snow-growth pick rule; the forcing should be right instead.** Do not add it. Gulkana's top band still gains snow, so that is a forcing problem to solve.
 6. Every new calibration uses a build with SUMMA entry -112 (sunlight on slopes) and the start files corrected 24 Dec (see HANDOFF_breakup.md). The `height2` reruns have neither.
@@ -108,4 +108,4 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 - Do not copy general's wind: the 1,725 m station has only 1.06 of the 1,480 m wind, and no more in summer, so the added wind (3.6 m/s) holds as far up as there are data and general's (4.9) looks too strong.
 - Images show the top band half bare about 5 July (4 years). Pick 261, multiplier 1.07, melts out 12 days later than that; the middle band melts out 10 days too early. So the top band holds too much snow and the middle too little.
 - User, 24 Dec: no water-balance factor, no snow sliding (too complicated), no image searches for channel widths (perhaps in added data later). Widths stay at the USGS gauge measurements, Wolverine 11.5 m and Lemon 16 m.
-- Asked, not answered: give the added-data setups the rain's 0.8-1.25 range for upland snow too, since their forcing is already matched to gauges; Wolverine's picks (1.71, 1.64) would then need its forcing fixed.
+- Decided 24 Dec: upland snow 0.8-1.25 on the added-data setups, as rain. Picks outside it: Gulkana 434 (2.67), Wolverine's (1.71, 1.64).

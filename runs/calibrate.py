@@ -80,7 +80,7 @@ SEARCHES = {
                           "frac_sand@glacDbr": (0.0, 0.9),
                           "albedoDecayRate": (0.2e6, 5.0e6),    # s; summer snow at Gulkana Site B decays in 2-6 days (Wilson et al. 2026)
                           "frozenPrecipMultip": (0.2, 3.0),
-                          "frozenPrecipMultip@upland": (0.2, 3.0),       # ERA5 with CHELSA is 0.6 of the gauges at Gulkana, up to twice them at Wolverine
+                          "frozenPrecipMultip@upland": (0.2, 3.0),       # added-data setups: search_for; ERA5 with CHELSA is 0.6 of the gauges at Gulkana, up to twice them at Wolverine
                           "frozenPrecipMultip@glacier": (0.2, 3.0)}},  # with blown and avalanched snow, Kneib et al. (2025)
 }
 SEARCHES["domain_soil"] = dict(SEARCHES["domain"], soil=True)  # the upland soil searched even on a case with a SoilGrids class
@@ -158,12 +158,14 @@ def search_for(case, name):
         search["params"] = [q for q in search["params"] if q not in STATION_FIXED]
     else:
         search["multipliers"] = [q for q in RAW_MULTIPLIERS if q in search["params"]]
+    added = case_spec(case).get("precip_bounds", (0.8, 1.25) if case_spec(case).get("forcing") == "station_corrected" else None)
+    rain = tuple(added or (0.2, 2.0))
+    if added:  # an added-data setup: the upland's snowfall in the rain's range
+        search["bounds"] = dict(search["bounds"], **{"frozenPrecipMultip@upland": tuple(added)})
     if case_spec(case).get("upland_precip") == "split":  # the upland's rain (liquidPrecipMultip) and snowfall multipliers apart
-        rain = tuple(case_spec(case).get("rain_bounds", (0.8, 1.25) if case_spec(case).get("forcing") == "station_corrected" else (0.2, 2.0)))
         search["params"] = [p for q in search["params"] for p in ([q, "liquidPrecipMultip@upland"] if q == "frozenPrecipMultip@upland" else [q])]
         search["bounds"] = dict(search["bounds"], **{"liquidPrecipMultip@upland": rain})
     if case_spec(case).get("upland_precip") == "shared":  # one rain multiplier (liquidPrecipMultip) for the upland and the glacier, the upland's snowfall apart
-        rain = tuple(case_spec(case).get("rain_bounds", (0.8, 1.25) if case_spec(case).get("forcing") == "station_corrected" else (0.2, 2.0)))
         search["params"] = [p for q in search["params"] for p in ([q, "liquidPrecipMultip"] if q == "frozenPrecipMultip@upland" else [q])]
         search["bounds"] = dict(search["bounds"], **{"liquidPrecipMultip": rain})
     if case_spec(case).get("upland_precip") == "total":  # the upland's rain and snow under one multiplier, in place of its snowfall's

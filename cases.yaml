@@ -1054,7 +1054,7 @@ slate_added_stream:
   forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
   copy_forcing: false
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
-  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
+  precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   stream: grus
   stream_shade: maps
   width_exp: 0.32
@@ -1082,7 +1082,7 @@ slate_added_stream_valley:  # slate_added_stream on valley floor, upland and alp
   forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
   copy_forcing: false
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
-  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
+  precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   stream: grus
   stream_shade: maps
   width_exp: 0.32
@@ -1135,7 +1135,7 @@ slate_added:
   forcing: wet_days_bettles
   copy_forcing: false
   upland_precip: shared
-  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
+  precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   decisions: {deepTherml: none, thCondSnow: smnv2000}
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
@@ -1175,7 +1175,7 @@ slate_added_valley:  # slate_added on valley floor, upland and alpine HRUs (doma
   forcing: wet_days_bettles
   copy_forcing: false
   upland_precip: shared
-  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
+  precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   decisions: {deepTherml: none, thCondSnow: smnv2000}
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
