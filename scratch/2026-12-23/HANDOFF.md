@@ -122,3 +122,20 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 
 - The volume closes partly in the wrong season (`monthly.py`), model over gauge WY06-15, control -> PRISM: July 0.69 -> 0.83, August 0.66 -> 0.73, September 0.71 -> 0.97, October 1.32 -> 1.90, November 1.78 -> 2.35, December 2.50 -> 2.99. Lemon lacks water in July and August and already has too much from October to March.
 - Snow stays on the upper bands 7-9 days past the images instead of leaving 4-8 days early; lower bands improve but still melt out 18-22 days early. No band piles up snow.
+
+## Lemon's missing July and August water, 24 December (`scratch/2026-12-24/lemon_summer/`)
+
+- The gap is rain, not melt. WY06-15 summer balance at Lemon Creek Glacier is -3.89 m against -3.81 at the stakes (`stakes.py`). In July and August the model is about 3 mm/day short after five dry days and 27-31 mm/day short after 40 mm of rain in three days (`days.py`).
+- Added-data rain is raw reanalysis. The stakes put snowfall at 1.62 times it on the main glacier, 1.43 as the basin mean of the HRU factors (`station_corrected/corrections.csv`). The creek carries 1.5-1.7 mm within five days per mm of rain applied in July-September (`events.py`); that uses the gauge's flow, so it is a check only.
+- The model also holds rain back: 0.4-0.6 mm within five days per mm applied, the rest in the upland aquifer and glacier stores, which feeds the October-March surplus (`stores.py`). 819's firn constant is at the top of its range (1.72 of 1.73).
+- Trials on pick 819, slope sunlight build, nothing refitted (`run.sh`). Faster stores: glacStor_k* 0.4, qSurfScale 1.5, set by hand inside their ranges:
+
+| Run | Flow NSE WY06-15 / after | Volume | July, August, September, December | Water RMSE, K |
+|---|---|---|---|---|
+| control | 0.67 / 0.62 | 0.81 / 0.76 | 0.69, 0.66, 0.71, 2.50 | 0.99 / 0.85 |
+| rain 1.43 | 0.72 / 0.68 | 0.89 / 0.84 | 0.72, 0.71, 0.81, 2.75 | 0.98 / 0.84 |
+| faster stores | 0.74 / 0.69 | 0.80 / 0.76 | 0.74, 0.69, 0.72, 1.77 | 1.04 / 0.91 |
+| both | 0.80 / 0.76 | 0.88 / 0.84 | 0.78, 0.75, 0.83, 1.94 | 1.03 / 0.89 |
+
+- July and August are still about a quarter short with both. Stake snowfall can include blown and avalanched snow, so 1.43 may be high for rain; the trial used one factor everywhere, not one per HRU.
+- Proposed, waiting on the user: scale Lemon's added-data rain by each HRU's stake factor in the forcing, keep the 0.8-1.25 search range, and leave the stores to the calibration.
