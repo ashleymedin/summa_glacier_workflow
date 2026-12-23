@@ -3,6 +3,15 @@
 Laptop goes offline and on battery about now. Nothing of this work runs on it.
 Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../2026-12-21/HANDOFF_breakup.md`, `../2026-12-22/HANDOFF_matanuska.md`.
 
+## Update, 23 Dec 19:40 JST: Salcha searches done (replaces "Running" and Next 1-3 below)
+- Job 22906662 finished, searches and evaluations; results in `runs/salcha_general_valley/{r16,r16_s43}` and `*_evaluation/evaluation.csv`.
+- Best discharge NSE, WY2006-15 / after: seed 42 trial 467 0.32 / 0.52; seed 43 trial 427 0.62 / 0.45. The seeds disagree on the soil (macropore conductivity 5e-3 against 6e-6 m/s), and seed 42 was still improving at the end.
+- Seed 42's 467 warms the ground at 3 m from -0.6 C (Sep 2006) to +2.2 C (Sep 2015). Seed 43's 427 keeps it frozen, -0.75 to -0.2 C, but gives 0.71 of the gauge's flow volume.
+- **Winter flow is too low in all picks** (427: Jan-Mar 3.7, 1.4, 0.6 m3/s against 8.1, 6.4, 5.5): the aquifer holds under 0.5 mm, so it empties as fast as it fills. NSE does not see it.
+  Offline (`salcha/aquifer_offline.py`), 427 with aquiferBaseflowExp 3 and aquiferBaseflowRate 3.88e-6 gives 9.5, 6.5, 4.6 m3/s for 0.03 less NSE. Being checked in SUMMA, new build, land aspect on: labels `aspect` (control) and `slowaq`; read with `salcha/winter_check.py`.
+- Two-rank mpiruns were all pinned to cores 0 and 1 of the node. Fixed in the repo's `env.anvil.bash` (267080f), **not yet copied to Anvil** (asked the user; the queued glacier jobs read it at start).
+- The laptop's `summa_breakup` is rebuilt at 9e42daf1.
+
 ## Running
 - **Salcha discharge search: Anvil job 22906662** (`r16-salcha-valley`, `wide`, 1 node, 128 tasks, 10 h limit). Pending on priority at 17:09 EST 22 Dec, no start estimate.
   Round-16 settings: discharge NSE + SWEML SWE, 32 x 15, seeds 42 and 43, WY2006-15, then the evaluation. Expect 2-4 h of search once it starts.
