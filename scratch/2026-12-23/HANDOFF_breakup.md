@@ -9,7 +9,7 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - Seed 42's 467 warms the ground at 3 m from -0.6 C (Sep 2006) to +2.2 C (Sep 2015). Seed 43's 427 keeps it frozen, -0.75 to -0.2 C, but gives 0.71 of the gauge's flow volume.
 - **Winter flow is too low in all picks** (427: Jan-Mar 3.7, 1.4, 0.6 m3/s against 8.1, 6.4, 5.5): the aquifer holds under 0.5 mm, so it empties as fast as it fills. NSE does not see it.
   Offline (`salcha/aquifer_offline.py`), 427 with aquiferBaseflowExp 3 and aquiferBaseflowRate 3.88e-6 gives 9.5, 6.5, 4.6 m3/s for 0.03 less NSE. Reruns: labels `aspect` (control) and `slowaq`; read with `salcha/winter_check.py`.
-- Two-rank mpiruns were all pinned to cores 0 and 1 of the node. Fixed in the repo's `env.anvil.bash` (267080f), **not yet copied to Anvil** (asked the user; the queued glacier jobs read it at start).
+- Two-rank mpiruns were all pinned to cores 0 and 1 of the node. Fixed in the repo's `env.anvil.bash` (267080f), copied to Anvil 23 Dec 10:02 EST with the user's OK, before the queued glacier jobs start.
 - The laptop's `summa_breakup` is rebuilt at 9e42daf1.
 
 ### Breakup over WY2005-26, trial 427 with the slow aquifer (`salcha/breakup_years.py`, `breakup_score.py`; runs in `breakup_slowaq`)
@@ -34,10 +34,20 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - Flow gets worse, NSE -0.63: April and May 42 and 246 m3/s against 16 and 99, volume 1.15. The breakup timing rests partly on this too-large flood. The soil was fitted to the thin snow, so it needs a new search.
 - **The ground thaws: 3 m goes from 0.2 C (Sep 2006) to 5.6 C (Sep 2015)**, area frozen there 0.80 to 0.07; with thin snow it stays frozen. Same fault as the spin-up. Find its cause before a new search, or the search will trade snow against permafrost.
 
+### Salcha added (user, 24 Dec: snow scored as in Slate added)
+- New case `salcha_added_valley`: `salcha_general_valley` with SNOTEL 951's SWE by KGE at HRU 10 for SWEML's correlation, and Jorgenson permafrost. Forcing stays raw and snow conductivity strm1997; Slate added also has wet days from Bettles and a fixed 0.06.
+- 951 (Teuchet Creek, 475 m) is 5 km outside the basin; HRU 10 is the nearest valley floor, 499 m, open ground (`salcha/snotel_hru.py`). 952 (850 m, 10 km out) has almost no SWE in WY2014-24, so it is not used.
+- `general` keeps its targets: it already matches Slate general. Jobs file `salcha/r16_salcha_added_valley.jobs`, **not submitted**.
+
+### Ground warming, first findings
+- Snowfall x2 raises the yearly mean temperature at the top of the soil from about -1 to +2.6 C (basin mean, WY2006-15; air -1.8 C). The permafrost map's ground surface is about -2 C on the upper HRUs. The top soil is only -2.4 C in January with that snow, against -10.5 C with the thin snow.
+- **The forcing air is too warm**: +1.9 C a year at SNOTEL 951 (+2.5 in January), +0.9 C at 952, WY2005-15, HRUs within 25 m of the stations' heights. Not enough alone to explain it.
+
 ### Next, replacing the list at the end
-1. Why the ground warms under realistic snow (snow conductivity, organic mat, heat carried by water, lower boundary).
-2. User to decide: score snow amount and winter flow in the search; scale sunlight by slope; copy `env.anvil.bash` to Anvil.
-3. New Salcha search, then the ratios again over all springs. Also why ratio 0 piles ice to 17-35 m.
+1. Ground warming: rerun `snow2` with colder air (-1.4 C) and with more conductive snow, one at a time, and see what keeps 3 m frozen. Then decide the forcing fix with the user (one rule for every basin).
+2. Slope sunlight is on branch `slope-sun` (other session). Merge multi-calib into `dynamic-breakup` once it is there, rebuild, laptop and Anvil.
+3. Copy `salcha_added_valley`, `cases.yaml` and `runs/calibrate.py` to Anvil only when other queued jobs cannot pick up the changes by accident; submit the jobs file.
+4. The breakup ratios again over all springs. Also why ratio 0 piles ice to 17-35 m.
 
 ## Running
 - **Salcha discharge search: Anvil job 22906662** (`r16-salcha-valley`, `wide`, 1 node, 128 tasks, 10 h limit). Pending on priority at 17:09 EST 22 Dec, no start estimate.

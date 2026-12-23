@@ -1255,6 +1255,26 @@ salcha_general_valley:  # Salcha River nr Salchaket (15484000), 10 GRUs, no glac
   organic: 0.3                                  # SoilGrids mat 0.30 m on most HRUs (acquire_soil_organic.py)
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
+salcha_added_valley:  # salcha_general_valley with SNOTEL 951's SWE (Teuchet Creek, 475 m, 5 km outside the basin) at HRU 10 for SWEML's, as slate_added; no station forcing
+  domain: salcha_valley
+  dest: runs/salcha_added_valley
+  template: tests/wolverine/summa_inputs
+  first_month: 2004-10
+  last_month: 2026-07
+  forcing: raw
+  copy_forcing: false
+  upland_precip: shared
+  decisions: {deepTherml: none, thCondSnow: strm1997}
+  calibrate: [2005-10-01, 2015-09-30]
+  evaluate: [2015-10-01, 2026-07-31]
+  targets: [discharge, snotel_swe]
+  discharge_metric: nse
+  flow_low: {file: USGS_15484000_daily_flow_autumn.nc, fraction: 0.5}
+  upland_soil: {class: silt loam, sand: 0.37}   # SoilGrids 2.0 (scratch/2026-12-21/breakup_cases/soilgrids_texture.py)
+  permafrost: jorgenson
+  organic: 0.3                                  # SoilGrids mat 0.30 m on most HRUs (acquire_soil_organic.py)
+  search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
+
 salcha_general_stream_valley:  # salcha_general_valley with a reach per GRU; breakup (streamBreakupRatio) stays off until the discharge search
   domain: salcha_valley
   dest: runs/salcha_general_stream_valley
