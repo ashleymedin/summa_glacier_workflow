@@ -56,7 +56,7 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
   The cold run changed air temperature only, not humidity or longwave; its forcing copy is deleted (subtract 1.4 K from airtemp to remake it).
 
 ### Ground warming, checks 1-4 (24 Dec, overnight; scripts in `scratch/2026-12-24/ground`)
-All on strm1997, trial 427 with snowfall x1.65 (peak 135 mm, as observed) and the slow aquifer; Slate is trial 477 against the soil at Coldfoot SNOTEL 958.
+Salcha on strm1997, trial 427 with snowfall x1.65 (peak 135 mm, as observed) and the slow aquifer; Slate is slate_added trial 477 (fixed snow conductivity 0.06) against the soil at Coldfoot SNOTEL 958.
 
 **Main finding: `thCondSoil funcSoilWet` misapplies Johansen (1975).** Its ice exponent is porosity minus liquid, so air-filled pores count as ice; its water exponent is always the full porosity; and frozen soil keeps the logarithmic Kersten number. Thawed peat comes out at 0.74 W/m/K against 0.48 (Johansen) and 0.28 (Cote-Konrad), so summer heat enters too easily.
 Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**) adds `johansen75` and `coteKon2005`; `funcSoilWet` is unchanged to rounding on gulkana_wolverine, WY2016.
@@ -83,7 +83,10 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 - The spin-up warming to 4-9 C under "Watch out" was with funcSoilWet; not repeated with the new choices.
 
 ### Next, replacing the list at the end
-0. **For the user**: johansen75 as the soil conductivity for every basin and setup? It needs new searches everywhere. And how to correct Salcha's warm air. Steps 2-4 wait on both.
+0. **For the user**: johansen75 as the soil conductivity for every basin and setup? And how to correct Salcha's warm air. Steps 2-4 wait on both.
+   - Tested 24 Dec on seven current glacier-basin picks, both formulas on one build and the same inputs (`scratch/2026-12-24/johansen`: run.sh, score.txt, ground.txt). Wolverine, Gulkana and Lemon: flow NSE unchanged to 0.01, volume within 0.01, balance RMSE within 2 mm, Lemon stream temperature RMSE within 0.01 C (September 0.04 C colder), bottom soil layer at most 0.11 C colder.
+   - Slate added 477: discharge score 0.436 to 0.433. So existing picks stand for these four basins; only Salcha needs a new search because of it (its snow amount and soil have to be refitted anyway). Matanuska was not tested.
+   - Slate added uses a fixed snow conductivity of 0.06 (smnv2000), not strm1997; the general setup scores SWEML by correlation, so it fits snow timing and not amount.
 1. **Keep strm1997** (user, 24 Dec). It was chosen in round 14 on a measurement: Coldfoot SNOTEL 958's soil heat gives 0.055 W/m/K (0.03-0.09) at 177 kg/m3, and Jordan gives about twice Sturm. Snow at SNOTEL 951 has a similar density, 170-200 kg/m3 from November to March. jrdn1991 above only shows how sensitive the ground is; its colder ground would be right for the wrong reason.
    Looked for the excess heat elsewhere (checks 1-4 above): snow amount (171 mm against 113-154), the warm air, summer heat into the ground (organic mat, forest shade) and heat carried down by water.
 2. Slope sunlight is on branch `slope-sun` (other session). Merge multi-calib into `dynamic-breakup` once it is there, rebuild, laptop and Anvil.

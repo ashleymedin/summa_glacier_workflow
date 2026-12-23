@@ -1,0 +1,17 @@
+wolverine_added_10b   464_soilw     WY06-15 NSE 0.83 volume 0.94 | after NSE 0.83 volume 0.97 | balance after, mm {'mass_balance': 417}
+wolverine_added_10b   464_joh75     WY06-15 NSE 0.83 volume 0.94 | after NSE 0.83 volume 0.98 | balance after, mm {'mass_balance': 417}
+wolverine_general     392_soilw     WY06-15 NSE 0.87 volume 1.04 | after NSE 0.83 volume 1.11 | balance after, mm {'wgms_amce': 473}
+wolverine_general     392_joh75     WY06-15 NSE 0.87 volume 1.04 | after NSE 0.83 volume 1.11 | balance after, mm {'wgms_amce': 473}
+gulkana_added_10b     434_soilw     WY06-15 NSE 0.87 volume 1.06 | after NSE 0.72 volume 1.21 | balance after, mm {'mass_balance': 398}
+gulkana_added_10b     434_joh75     WY06-15 NSE 0.87 volume 1.06 | after NSE 0.72 volume 1.21 | balance after, mm {'mass_balance': 398}
+gulkana_added_10b     261_soilw     WY06-15 NSE 0.80 volume 0.86 | after NSE 0.73 volume 0.94 | balance after, mm {'mass_balance': 407}
+gulkana_added_10b     261_joh75     WY06-15 NSE 0.80 volume 0.85 | after NSE 0.73 volume 0.94 | balance after, mm {'mass_balance': 407}
+gulkana_general       461_soilw     WY06-15 NSE 0.89 volume 0.98 | after NSE 0.73 volume 1.15 | balance after, mm {'wgms_amce': 446}
+gulkana_general       461_joh75     WY06-15 NSE 0.89 volume 0.98 | after NSE 0.73 volume 1.15 | balance after, mm {'wgms_amce': 444}
+lemon_stream_grus     819_soilw     WY06-15 NSE 0.66 volume 0.80 | after NSE 0.62 volume 0.76 | T RMSE 0.99 / 0.85, Jun-Sep bias [-0.69, -1.22, -1.28, -1.04] | balance after, mm {'wgms_amce_01506': 2604, 'wgms_amce_01105': 436, 'mass_balance': 441}
+lemon_stream_grus     819_joh75     WY06-15 NSE 0.66 volume 0.80 | after NSE 0.62 volume 0.76 | T RMSE 1.00 / 0.86, Jun-Sep bias [-0.69, -1.23, -1.3, -1.08] | balance after, mm {'wgms_amce_01506': 2604, 'wgms_amce_01105': 436, 'mass_balance': 441}
+lemon_general_stream  625_soilw     WY06-15 NSE 0.75 volume 0.93 | after NSE 0.72 volume 0.88 | T RMSE 0.94 / 0.76, Jun-Sep bias [-0.69, -0.85, -1.08, -0.85] | balance after, mm {'wgms_amce': 317, 'wgms_amce_01506': 472, 'wgms_amce_01105': 891}
+lemon_general_stream  625_joh75     WY06-15 NSE 0.75 volume 0.93 | after NSE 0.72 volume 0.88 | T RMSE 0.94 / 0.77, Jun-Sep bias [-0.68, -0.85, -1.1, -0.89] | balance after, mm {'wgms_amce': 317, 'wgms_amce_01506': 472, 'wgms_amce_01105': 891}
+slate_added           477_g_funcSoilWet WY06-15 NSE 0.31 volume 1.45 | after NSE nan volume nan | balance after, mm {}
+slate_added           477_g_johansen75 WY06-15 NSE 0.29 volume 1.44 | after NSE nan volume nan | balance after, mm {}
+slate_added           477_g_coteKon2005 WY06-15 NSE 0.27 volume 1.42 | after NSE nan volume nan | balance after, mm {}
