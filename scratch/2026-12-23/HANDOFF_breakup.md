@@ -142,6 +142,7 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 - The Matanuska glacier cutoff may change: table of cutoffs and how to change it are in the plan doc, Basin setup.
 
 ## Watch out
+- **Widths changed 24 Dec** in `salcha_general_stream_valley` (77 to 71 m at the gauge) and `matanuska_general_stream_valley` (74 to 65 m), the USGS fit at mean flow; the inputs before are in `scratch/2026-12-24/usgs_widths/before`. Breakup runs before this used the wider reaches. `salcha_added_valley` now searches rain and upland snow over 0.8-1.25, as every added-data setup.
 - **Do not run spinup.py on Salcha.** 30 cycles warm the ground at 3 m to 4-9 C; the permafrost map has about -3 to 0. The search starts from the mapped cold state.
   The cause is not found, and the long runs may thaw the permafrost too.
 - **Matanuska's glacier-size cutoff is the user's, in another session.** It is committed (839c47e, 41 glaciers of at least 1 km2) and both cases build and run WY2005.

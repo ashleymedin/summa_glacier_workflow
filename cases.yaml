@@ -463,6 +463,7 @@ slate_stream_org_pfwd:  # slate_stream_org_pf on Bettles' share of wet days (wet
   last_month: 2026-07                           # NCAR's last month; Aug-Sep 2026 are on CDS only
   forcing: wet_days_bettles
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
+  precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   stream: grus
   width_exp: 0.32
   ref_runoff: 1.207e-08
@@ -541,7 +542,7 @@ wolverine_stream_delta:
   first_month: 2004-10
   last_month: 2026-09
   forcing: station_corrected
-  stream: {length: 2100, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  stream: {length: 2100, slope: 0.03, width: 15.3, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
@@ -566,7 +567,7 @@ wolverine_delta_trib:
   first_month: 2004-10
   last_month: 2026-09
   forcing: station_corrected
-  stream: {length: 2100, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  stream: {length: 2100, slope: 0.03, width: 15.3, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 2.167e-07                         # the gauge's mean flow, 5.28 m3 s-1 over its 24.3 km2; the record is open-water months, so high
@@ -691,7 +692,7 @@ wolverine_general_stream:
   last_month: 2026-09
   forcing: raw
   copy_forcing: false
-  stream: {length: 2158, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  stream: {length: 2158, slope: 0.03, width: 15.3, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   forefield: true
   # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
@@ -718,7 +719,7 @@ wolverine_general_trib:
   last_month: 2026-09
   forcing: raw
   copy_forcing: false
-  stream: {length: 2158, slope: 0.03, width: 11.5, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
+  stream: {length: 2158, slope: 0.03, width: 15.3, elevation: 390, latitude: 60.374, longitude: -148.912, outlet_elevation: 377, grow: true}
   forefield: true
   # width 11.5 m measured at the gauge's cableway; in place 22 Dec by scratch/2026-12-22/widths/apply.py
   width_exp: 0.36                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
@@ -779,7 +780,7 @@ lemon_stream_grus:
   wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), as lemon_grus_snow
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc, wgms_01506: lemoncreek_wgms_amce_01506_cal.nc, wgms_01105: lemoncreek_wgms_amce_01105_cal.nc}
   eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, mb: lemoncreek_mass_balance_seasonal_2006_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc, wgms_01506: lemoncreek_wgms_amce_01506_eval.nc, wgms_01105: lemoncreek_wgms_amce_01105_eval.nc}
-  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  wscale: 0.00280719                            # 15.9 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.27                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 1.692e-07                         # the gauge's mean flow, 5.39 m3 s-1, over its 31.9 km2
   glacier_k: length
@@ -819,7 +820,7 @@ lemon_stream_trib:
   wgms_gru: {"01506": 1, "01105": 2}            # WGMS on Thomas (G1) and Ptarmigan (G2), as lemon_grus_snow
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc, wgms_01506: lemoncreek_wgms_amce_01506_cal.nc, wgms_01105: lemoncreek_wgms_amce_01105_cal.nc}
   eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, mb: lemoncreek_mass_balance_seasonal_2006_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc, wgms_01506: lemoncreek_wgms_amce_01506_eval.nc, wgms_01105: lemoncreek_wgms_amce_01105_eval.nc}
-  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  wscale: 0.00280719                            # 15.9 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.27                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 1.692e-07                         # the gauge's mean flow, 5.39 m3 s-1, over its 31.9 km2
   glacier_k: length
@@ -930,7 +931,7 @@ gulkana_stream:
   last_month: 2026-09
   forcing: station_corrected
   forefield: true                               # the fan where forefield.py finds the plain on the imagery, as gulkana_general_stream
-  stream: {slope: 0.03, width: 3.5, elevation: 1220, latitude: 63.247, longitude: -145.455, outlet_elevation: 1137, grow: true}
+  stream: {slope: 0.03, width: 9.3, elevation: 1220, latitude: 63.247, longitude: -145.455, outlet_elevation: 1137, grow: true}
   width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 7.475e-08                         # the gauge's mean flow, 2.34 m3 s-1 over its 31.3 km2
   wetland: {flat_area: forefield, outlet_depth: [0.05, 0.01, 0.5]}   # spread fitted to the imagery's wetted area against flow (forefield.apply)
@@ -955,7 +956,7 @@ gulkana_general_stream:
   forcing: raw
   copy_forcing: false
   forefield: true
-  stream: {slope: 0.03, width: 3.5, elevation: 1220, latitude: 63.247, longitude: -145.455, outlet_elevation: 1137, grow: true}
+  stream: {slope: 0.03, width: 9.3, elevation: 1220, latitude: 63.247, longitude: -145.455, outlet_elevation: 1137, grow: true}
   width_exp: 0.32                               # at-a-station b of the gauge's open-water measurements since 2000 (scratch/2026-12-02/width_exp)
   ref_runoff: 7.475e-08                         # the gauge's mean flow, 2.34 m3 s-1 over its 31.3 km2
   gauge: usgs:15478040                          # the calibration gauge: its channel measurements fit each reach's Manning n (reach_roughness.py)
@@ -986,7 +987,7 @@ lemon_general_stream:
   wgms_gru: {"01506": 1, "01105": 2}
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc}
   eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc}
-  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  wscale: 0.00280492                            # 15.9 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.27
   ref_runoff: 1.692e-07
   gauge: usgs:15052000                          # the calibration gauge: its channel measurements fit each reach's Manning n
@@ -1021,7 +1022,7 @@ lemon_general_trib:
   wgms_gru: {"01506": 1, "01105": 2}
   cal_obs: {flow: USGS_15052000_daily_flow_cal.nc}
   eval_obs: {flow: USGS_15052000_daily_flow_eval.nc, temp: USGS_15052000_daily_temperature_eval.nc}
-  wscale: 0.002873                              # 16 m wide at the gauge, as measured; in place 22 Dec by scratch/2026-12-22/widths/apply.py
+  wscale: 0.00280492                            # 15.9 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.27
   ref_runoff: 1.692e-07
   gauge: usgs:15052000                          # the calibration gauge: its channel measurements fit each reach's Manning n
@@ -1057,6 +1058,7 @@ slate_added_stream:
   precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   stream: grus
   stream_shade: maps
+  wscale: 0.000769824                           # 10.5 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
@@ -1085,6 +1087,7 @@ slate_added_stream_valley:  # slate_added_stream on valley floor, upland and alp
   precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   stream: grus
   stream_shade: maps
+  wscale: 0.000769824                           # 10.5 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
@@ -1110,6 +1113,7 @@ slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   stream: grus
   stream_shade: maps
+  wscale: 0.000769824                           # 10.5 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
@@ -1217,6 +1221,7 @@ slate_general_stream_valley:  # slate_general_stream on valley floor, upland and
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   stream: grus
   stream_shade: maps
+  wscale: 0.000769824                           # 10.5 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.32
   ref_runoff: 1.207e-08
   gauge_reach: 3
@@ -1265,6 +1270,7 @@ salcha_added_valley:  # salcha_general_valley with SNOTEL 951's SWE (Teuchet Cre
   forcing: raw
   copy_forcing: false
   upland_precip: shared
+  precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
   decisions: {deepTherml: none, thCondSnow: strm1997}
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
@@ -1287,6 +1293,7 @@ salcha_general_stream_valley:  # salcha_general_valley with a reach per GRU; bre
   copy_forcing: false
   stream: grus
   stream_shade: maps
+  wscale: 0.000936651                           # 71 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.12                               # at-a-station b of the gauge's open-water measurements since 2000, 0.12 +- 0.03 (scratch/2026-12-21/breakup_cases/fit_b.py)
   ref_runoff: 9.032e-09                         # the gauge's mean flow, 51.5 m3 s-1 over its 5,698 km2, WY2005-26
   gauge_reach: 10                               # Outlet Salcha River
@@ -1336,6 +1343,7 @@ matanuska_general_stream_valley:  # matanuska_general_valley with a reach per GR
   stream: grus
   grow: true
   stream_shade: maps
+  wscale: 0.000890559                           # 65 m wide at the gauge, USGS measurements at mean flow (scratch/2026-12-24/usgs_widths)
   width_exp: 0.30                               # at-a-station b of the gauge's open-water measurements since 2000, 0.30 +- 0.04 (fit_b.py)
   ref_runoff: 2.238e-08                         # the gauge's mean flow, 120 m3 s-1 over its 5,361 km2, WY2005-26
   gauge_reach: 7                                # Lower Matanuska River
