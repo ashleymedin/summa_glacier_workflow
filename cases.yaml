@@ -237,7 +237,6 @@ lemon_grus_snow:  # the added-data setup in 3 GRUs (Thomas Glacier and lakes, Pt
   albedo_gru: [1, 2, 3]                         # with --search domain_gru
   upland_soil: {class: sandy loam, sand: 0.55}
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
-  rain_bounds: [0.2, 2.0]                       # raw ERA5's: the station correction leaves Lemon's precipitation alone (lemon_creek_grus.yaml)
 
 # Slate Creek, no glacier: 3 GRUs, each with a stream HRU and a reach on its NHD stream (add_stream_grus.py), routed to the gauge.
 # The span is Oct 2004-Dec 2011, the months with ERA5 pressure levels so far; extend once the NCAR downloads finish.
@@ -771,7 +770,6 @@ lemon_stream_grus:
   first_month: 2004-10
   last_month: 2026-07
   forcing: station_corrected
-  rain_bounds: [0.2, 2.0]                       # as lemon_grus_snow: the station correction leaves Lemon's precipitation alone
   copy_forcing: false
   stream: grus
   grow: true                                    # each GRU's reach grows and shrinks with its glacier on the whole path (reach_dist.py --grus)
@@ -812,7 +810,6 @@ lemon_stream_trib:
   first_month: 2004-10
   last_month: 2026-07
   forcing: station_corrected
-  rain_bounds: [0.2, 2.0]                       # as lemon_grus_snow: the station correction leaves Lemon's precipitation alone
   copy_forcing: false
   stream: grus
   grow: true                                    # each GRU's reach grows and shrinks with its glacier on the whole path (reach_dist.py --grus)
@@ -1057,6 +1054,7 @@ slate_added_stream:
   forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
   copy_forcing: false
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
+  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
   stream: grus
   stream_shade: maps
   width_exp: 0.32
@@ -1084,6 +1082,7 @@ slate_added_stream_valley:  # slate_added_stream on valley floor, upland and alp
   forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
   copy_forcing: false
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
+  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
   stream: grus
   stream_shade: maps
   width_exp: 0.32
@@ -1136,6 +1135,7 @@ slate_added:
   forcing: wet_days_bettles
   copy_forcing: false
   upland_precip: shared
+  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
   decisions: {deepTherml: none, thCondSnow: smnv2000}
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]
@@ -1175,6 +1175,7 @@ slate_added_valley:  # slate_added on valley floor, upland and alpine HRUs (doma
   forcing: wet_days_bettles
   copy_forcing: false
   upland_precip: shared
+  rain_bounds: [0.8, 1.25]                      # as every added-data setup: a forcing that needs more rain is corrected, not searched
   decisions: {deepTherml: none, thCondSnow: smnv2000}
   calibrate: [2005-10-01, 2015-09-30]
   evaluate: [2015-10-01, 2026-07-31]

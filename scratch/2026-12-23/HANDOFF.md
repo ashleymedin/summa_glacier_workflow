@@ -6,11 +6,16 @@ Plan: Claude Doc project `91bb44e7-a1b3-420f-bdef-b786d0ff43f8`, section "One se
 ## Agreed with the user
 
 1. Fix the upland's land height. **Done**, merged into multi-calib and develop.
-2. Fix the forcing, with satellite melt dates as the check everywhere. **Factor worked out, not yet in the forcing step.**
-3. Use one multiplier range for every setup. **To be tested**; test queued.
-4. Rerun 16 and 16t for all setups, and fail a pick whose yearly minimum snow grows by more than 10% of snowfall over the calibration years. **Waits on 3.** Add the snow check only if it is still needed.
-   **24 Dec: the user does not want the snow-growth pick rule; the forcing should be right instead.** Do not add it. Gulkana's top band still gains snow with the factor, so that is the forcing problem to solve.
-5. Every new calibration uses a build with SUMMA entry -112 (sunlight on slopes) and the start files corrected 24 Dec (see HANDOFF_breakup.md). The queued range test has neither.
+2. **Decided 24 Dec: the water-balance factor is not used**, in the forcing or the ranges. The range test was cancelled.
+3. Ranges as before: upland snow 0.2-3.0 everywhere; rain 0.2-2.0 on every general setup and 0.8-1.25 on every added-data setup, now Lemon and Slate too (`cases.yaml`).
+4. If an added-data forcing needs more rain, fix that forcing before running it, from data other than the gauge's flow.
+5. Then rerun 16 and 16t for all setups, and fail a pick whose yearly minimum snow grows by more than 10% of snowfall over the calibration years. Add the snow check only if it is still needed.
+
+Precipitation evidence, forcing before any multiplier (`forcing/prism.py`, `scratch/2026-12-03/lemon_forcing`):
+- Lemon added: 3253 mm/yr against PRISM's 4459 (x1.37, most in September to November) and 4269 at the Long Lake SNOTEL. Too dry on both. Fix not chosen yet.
+- Slate added: 556 mm/yr against PRISM's 517, runoff about 390. No sign it needs more.
+- Gulkana added: 1851 mm/yr against PRISM's 1103. No sign it needs more.
+- Wolverine added: 1890 mm/yr, scaled to the 990 m gauge, against PRISM's 4070. The sources disagree.
 
 Rules and bounds must be identical for added-data and general setups and for every glacier. If added data seems to need something different, fix its forcing. Reservoir constants (searched everywhere), albedo rules and Gulkana's air cooling stay as they are.
 
@@ -18,7 +23,6 @@ Rules and bounds must be identical for added-data and general setups and for eve
 
 | Job | What | Estimated start, seen 23 Dec |
 |---|---|---|
-| 22906912 | range test, round name `range1` | 28 Dec 20:10 |
 | 22888231 | eval-r16 | 24 Dec 14:15 |
 | 22888196, 22888197, 22888201 | Slate valley searches | 24 Dec 13:37 to 14:15 |
 
@@ -27,16 +31,12 @@ Rules and bounds must be identical for added-data and general setups and for eve
 
 ## Next steps
 
-1. When 22906912 finishes, fetch each case: `scratch/2026-12-14/anvil/fetch.sh <case> range1`, for wolverine_added_10b, wolverine_general, gulkana_added_10b, gulkana_general.
-2. Rerun the picks to September 2026 and compare them with round 16, seed 42:
-   - flow in both periods: `scratch/2026-12-23/forcing/score.py <run folder>`
-   - melt dates: `scratch/2026-12-22/season_truth/snow_truth.py <domain> <run folder>`
-   - snow growth: `scratch/2026-12-23/snow_rule/ratio.py <label suffix>`
-   - The test changes two things, the range and the land-height build. Compare against the earlier picks rerun with label `height2`, all done, not only the original round. The picks are wolverine_added_10b calibration_r16 (464), wolverine_general calibration_r15_noflow (392), gulkana_added_10b calibration_r16_s43 (261, 434) and gulkana_general calibration_r16 (461), so not all are round 16 seed 42.
-3. If one range holds, put the factor in the forcing step for all eight setups, leaving glacier stake snowfall unchanged; use one range; rebuild the cases; rerun 16 and 16t. If it does not, show the user where it fails before changing anything. Slate's search waits (see open questions).
+1. Agree on Lemon's precipitation fix, then rebuild its forcing and cases.
+2. Decide on the queued Slate valley searches (22888196, 22888197, 22888201): their added-data halves use rain 0.2-2.0, as Anvil's `cases.yaml` predates the tighter range.
+3. Rerun 16 and 16t. Compare with the earlier picks rerun with label `height2`: flow with `forcing/score.py`, melt dates with `scratch/2026-12-22/season_truth/snow_truth.py`, snow growth with `snow_rule/ratio.py` and `snow_rule/bands.py`.
 4. Then redo:
-   - `glacier.tex`: numbers and figures, plus the factor, and the snow check if used
-   - `glacier_forcing_runs.tex`: 16t tables (Lemon's rain limit is now 2) and figures, and the start and end HRU, GRU and reach maps with the tributary
+   - `glacier.tex`: numbers and figures, and the snow check if used
+   - `glacier_forcing_runs.tex`: 16t tables (Lemon's and Slate's added-data rain range is 0.8-1.25) and figures, and the start and end HRU, GRU and reach maps with the tributary
 
 ## Ask the user
 
@@ -46,10 +46,10 @@ Rules and bounds must be identical for added-data and general setups and for eve
 
 - `summa` multi-calib holds everything below, built, and matches the branch to rounding on Wolverine picks 464 and 1048. develop has the land-height commits only: it has no stream domain, so no `streamSnowWidth`.
 - mizuRoute reads each reach's roughness and width: 2b976a06 on multi-calib, 2bcfd4ba on develop.
-- `summa_bank`, branch `upland-height`, merged; keep the worktree until the range test is judged. Built locally and on Anvil (`~/models/summa_bank`):
+- `summa_bank`, branch `upland-height`, merged; the worktree is no longer needed for the range test. Built locally and on Anvil (`~/models/summa_bank`):
   - 95edb688: upland snow over a narrow reach, parameter `streamSnowWidth` in m, 0 = off (this is `bank-snow`)
   - 48ac21de, 92c0abd7: upland keeps its own elevation, slope and aspect as ice changes, and through a start file
-- Workflow `cases.yaml`: Wolverine stream width 11.5 m, Lemon 16 m; Lemon added-data rain limit 2; new cases wolverine_delta_trib, wolverine_general_trib, lemon_stream_trib, lemon_general_trib (`scratch/2026-12-23/tributary/build.sh`).
+- Workflow `cases.yaml`: Wolverine stream width 11.5 m, Lemon 16 m; new cases wolverine_delta_trib, wolverine_general_trib, lemon_stream_trib, lemon_general_trib (`scratch/2026-12-23/tributary/build.sh`).
 
 Nothing is pushed. `git status` in the workflow shows other sessions' files (plots, nhd.gpkg, r16/run.sh, Salcha, Matanuska); leave them.
 
@@ -66,7 +66,7 @@ Water temperature RMSE, K, to September 2022 / after:
 
 Gulkana has 0.1 km of mapped side channel, too little for a tributary. Slate already has a reach in each GRU.
 
-Water-balance factor: one multiplier on rain and upland snowfall that makes WY2006-15 flow volume match the gauge (`scratch/2026-12-23/forcing/water_factor.py`). It is fitted to 2006-15, so only later years test it. Recomputed 23 Dec from `height2` runs of every pick, all on merged multi-calib (`land_height/rest.sh`), and run as label `factor2` (`forcing/factor2_run.sh`). Flow NSE WY06-15 / after, nothing refitted:
+Water-balance factor, a diagnostic only: one multiplier on rain and upland snowfall that makes WY2006-15 flow volume match the gauge (`scratch/2026-12-23/forcing/water_factor.py`). It is fitted to 2006-15, so only later years test it. Recomputed 23 Dec from `height2` runs of every pick, all on merged multi-calib (`land_height/rest.sh`), and run as label `factor2` (`forcing/factor2_run.sh`). Flow NSE WY06-15 / after, nothing refitted:
 
 | Setup | Pick | Factor | Without | With |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ Water-balance factor: one multiplier on rain and upland snowfall that makes WY20
 | Slate added | 1125 | 1.27 | 0.39 / 0.41 | 0.33 / 0.39 |
 | Slate general | 1137 | 1.42 | 0.43 / 0.44 | 0.08 / 0.23 |
 
-Snow with the factor: only Gulkana's top band (2030 m, 2.4 km2) grows. Growth WY06-15 against snowfall, limit 10% (`snow_rule/bands.py`): Gulkana added 9% (261 at 1.4), 12% (434 at 1.45), 16-17% (both at 1.5); general 4%. The first two runs predate the start-file fix. The Gulkana added range in the range test, 1.16-1.81, reaches well past this.
+Snow with the factor: only Gulkana's top band (2030 m, 2.4 km2) grows. Growth WY06-15 against snowfall, limit 10% (`snow_rule/bands.py`): Gulkana added 9% (261 at 1.4), 12% (434 at 1.45), 16-17% (both at 1.5); general 4%. The first two runs predate the start-file fix. 
 
 Days the model melts out after the images, lowest to top band, without / with the factor: Wolverine added -1, -12, 21 / -1, -12, 20; Wolverine general 1, -19, -2 / 7, -14, 7; Gulkana added 261 -1, -10, 12 / 6, -3, never bare; Gulkana general 3, -2, 35 / 1, -5, 18. PRISM was tried as a common fix and gives Gulkana too little (1.1 m against about 2.1 m needed).
 
