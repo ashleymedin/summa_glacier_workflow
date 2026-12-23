@@ -55,9 +55,37 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
   The ground is most sensitive to snow conductivity. Colder air helps little, because more precipitation falls as snow (peak 194 mm). Flow stays poor in all (NSE -0.6 to -1.5): soil fitted to thin snow.
   The cold run changed air temperature only, not humidity or longwave; its forcing copy is deleted (subtract 1.4 K from airtemp to remake it).
 
+### Ground warming, checks 1-4 (24 Dec, overnight; scripts in `scratch/2026-12-24/ground`)
+All on strm1997, trial 427 with snowfall x1.65 (peak 135 mm, as observed) and the slow aquifer; Slate is trial 477 against the soil at Coldfoot SNOTEL 958.
+
+**Main finding: `thCondSoil funcSoilWet` misapplies Johansen (1975).** Its ice exponent is porosity minus liquid, so air-filled pores count as ice; its water exponent is always the full porosity; and frozen soil keeps the logarithmic Kersten number. Thawed peat comes out at 0.74 W/m/K against 0.48 (Johansen) and 0.28 (Cote-Konrad), so summer heat enters too easily.
+Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**) adds `johansen75` and `coteKon2005`; `funcSoilWet` is unchanged to rounding on gulkana_wolverine, WY2016.
+
+| Salcha | funcSoilWet | johansen75 | coteKon2005 | johansen75, air -1.4 | coteKon2005, air -1.4 | johansen75, bedrockLyrs | johansen75, both |
+|---|---|---|---|---|---|---|---|
+| 3 m, Sep 2015, C | 5.0 | 1.95 | 1.1 | 1.25 | 0.8 | 0.9 | 0.7 |
+| area frozen at 3 m (0.80 at the start) | 0.27 | 0.63 | 0.80 | 0.78 | 0.80 | 0.75 | 0.78 |
+| NSE, parameters not refitted | -0.07 | -0.17 | -0.21 | -0.56 | -0.59 | -0.18 | -0.55 |
+
+| Slate minus Coldfoot, 5 / 20 / 51 cm, C | funcSoilWet | johansen75 | coteKon2005 |
+|---|---|---|---|
+| June-August | 3.0 / 1.6 / 1.1 | 3.1 / 0.65 / -0.26 | 3.1 / -0.74 / -1.9 |
+| December-March | -2.2 / -2.2 / -1.8 | -2.5 / -2.6 / -2.2 | -3.3 / -2.8 / -2.0 |
+
+1. Snow amount: not the cause; at the observed amount 3 m still reaches +5.0 C.
+2. Summer heat into the ground: the cause, through the conductivity above.
+3. Heat carried by water: small (2-5 MJ/m2 a year against 4-13 conducted).
+4. Warm air: Salcha only. +1.9 C at SNOTEL 951, +0.9 C at 952; Slate -0.4 C with its HRU 109 m above the station, about right (`air_bias.py`). With johansen75 and colder air every HRU above 500 m stays at or below 0 C at 3 m to 2015, though its ice still shrinks.
+- Still warm: the forest below 600 m, +3.0 C at 3 m in 2015 (johansen75, colder air). The map starts it at about +0.1 C, 34% permafrost.
+- bedrockLyrs changes little above 600 m and takes about 1 C off the low forest.
+- Slate's soil is too cold in winter with every choice, and a little colder with the new ones. Its forcing air is about right, so that is a separate error.
+- Checked constants: Cote-Konrad thawed values, and frozen 0.85 (silt, clay) and 0.25 (peat). Frozen sand 0.95 is from memory; no soil here uses it.
+- The spin-up warming to 4-9 C under "Watch out" was with funcSoilWet; not repeated with the new choices.
+
 ### Next, replacing the list at the end
+0. **For the user**: johansen75 as the soil conductivity for every basin and setup? It needs new searches everywhere. And how to correct Salcha's warm air. Steps 2-4 wait on both.
 1. **Keep strm1997** (user, 24 Dec). It was chosen in round 14 on a measurement: Coldfoot SNOTEL 958's soil heat gives 0.055 W/m/K (0.03-0.09) at 177 kg/m3, and Jordan gives about twice Sturm. Snow at SNOTEL 951 has a similar density, 170-200 kg/m3 from November to March. jrdn1991 above only shows how sensitive the ground is; its colder ground would be right for the wrong reason.
-   Look for the excess heat elsewhere: snow amount (171 mm against 113-154), the warm air, summer heat into the ground (organic mat, forest shade) and heat carried down by water.
+   Looked for the excess heat elsewhere (checks 1-4 above): snow amount (171 mm against 113-154), the warm air, summer heat into the ground (organic mat, forest shade) and heat carried down by water.
 2. Slope sunlight is on branch `slope-sun` (other session). Merge multi-calib into `dynamic-breakup` once it is there, rebuild, laptop and Anvil.
 3. Copy `salcha_added_valley`, `cases.yaml` and `runs/calibrate.py` to Anvil only when other queued jobs cannot pick up the changes by accident; submit the jobs file.
 4. The breakup ratios again over all springs. Also why ratio 0 piles ice to 17-35 m.
