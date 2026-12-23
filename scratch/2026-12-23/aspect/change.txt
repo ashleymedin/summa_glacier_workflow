@@ -1,0 +1,15 @@
+wolverine_added_10b   464 height2  land peak SWE   1352 mm, summer-minimum SWE first/last     0     0; glacier area  16.22 ->  15.38 km2
+wolverine_added_10b   464 slope    land peak SWE   1341 mm, summer-minimum SWE first/last     0     0; glacier area  16.21 ->  15.27 km2
+wolverine_general     392 height2  land peak SWE    776 mm, summer-minimum SWE first/last     0     0; glacier area  16.62 ->  15.95 km2
+wolverine_general     392 slope    land peak SWE    769 mm, summer-minimum SWE first/last     0     0; glacier area  16.61 ->  15.87 km2
+gulkana_added_10b     434 height2  land peak SWE   5275 mm, summer-minimum SWE first/last   159  5918; glacier area  17.82 ->  15.56 km2
+gulkana_added_10b     434 slope    land peak SWE   5049 mm, summer-minimum SWE first/last   156  5496; glacier area  17.81 ->  15.45 km2
+gulkana_added_10b     261 height2  land peak SWE    817 mm, summer-minimum SWE first/last    16     0; glacier area  17.82 ->  15.60 km2
+gulkana_added_10b     261 slope    land peak SWE    804 mm, summer-minimum SWE first/last     0     0; glacier area  17.81 ->  15.47 km2
+gulkana_general       461 height2  land peak SWE   1386 mm, summer-minimum SWE first/last    75    65; glacier area  17.62 ->  16.11 km2
+gulkana_general       461 slope    land peak SWE   1319 mm, summer-minimum SWE first/last    56    48; glacier area  17.61 ->  15.87 km2
+lemon_stream_grus     819 height2  land peak SWE   1303 mm, summer-minimum SWE first/last     0     0; glacier area  14.91 ->  12.33 km2
+lemon_stream_grus     819 slope    land peak SWE   1297 mm, summer-minimum SWE first/last     0     0; glacier area  14.91 ->  12.22 km2
+lemon_general_stream  625 height2  land peak SWE    953 mm, summer-minimum SWE first/last     0     0; glacier area  15.01 ->  13.29 km2
+lemon_general_stream  625 slope    land peak SWE    926 mm, summer-minimum SWE first/last     0     0; glacier area  15.01 ->  13.33 km2
+SUMMA's updated Wolverine aspect [[121.0, 184.0, -9999.0], [121.0, 190.0, -9999.0], [110.0, 203.0, -9999.0]] net slope [[0.124, 0.185, -9999.0], [0.315, 0.108, -9999.0], [0.328, 0.105, -9999.0]]

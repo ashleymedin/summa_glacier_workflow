@@ -1,0 +1,20 @@
+plane that falls to the south: true 180, workflow 0
+plane that falls to the north: true 0, workflow 180
+plane that falls to the east: true 90, workflow 270
+plane that falls to the west: true 270, workflow 90
+Wolverine: workflow ice aspect 11; top of the ice to its terminus 197; raster north-up True
+Gulkana: workflow ice aspect 344; top of the ice to its terminus 185; raster north-up True
+LemonCreek: workflow ice aspect 112; top of the ice to its terminus 224; raster north-up True
+Matanuska: workflow ice aspect 180; top of the ice to its terminus 357; raster north-up True
+data/external/RGI_data/RGI2000-v7.0-L-global/RGI2000-v7.0-L-01_alaska/RGI2000-v7.0-L-01_alaska.shp (41293, [])
+data/external/RGI_data/nsidc0770_01.rgi60.Alaska/01_rgi60_Alaska.shp (27108, ['Area', 'Aspect', 'Name'])
+data/external/RGI_data/RGI2000-v7.0-C-global/RGI2000-v7.0-C-01_alaska/RGI2000-v7.0-C-01_alaska.shp (17503, ['area_km2'])
+data/external/RGI_data/RGI2000-v7.0-C-global/RGI2000-v7.0-C-06_iceland/RGI2000-v7.0-C-06_iceland.shp (290, ['area_km2'])
+data/external/RGI_data/RGI2000-v7.0-C-global/RGI2000-v7.0-C-02_western_canada_usa/RGI2000-v7.0-C-02_western_canada_usa.shp (14464, ['area_km2'])
+data/external/RGI_data/RGI2000-v7.0-I-global/RGI2000-v7.0-I-01_alaska/RGI2000-v7.0-I-01_alaska.shp (15997, [])
+data/external/RGI_data/RGI2000-v7.0-G-global/RGI2000-v7.0-G-01_alaska/RGI2000-v7.0-G-01_alaska.shp (27509, ['area_km2', 'glac_name', 'aspect_deg'])
+Traceback (most recent call last):
+  File "/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/direction.py", line 23, in <module>
+    print(f, g[c].sort_values(c[0]).head(4).to_string() if len(g) < 60 else (len(g), c))
+                              ~^^^
+IndexError: list index out of range

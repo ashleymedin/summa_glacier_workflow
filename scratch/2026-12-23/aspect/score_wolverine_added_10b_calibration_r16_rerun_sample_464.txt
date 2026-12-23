@@ -1,0 +1,2 @@
+wolverine_added_10b   464_height2   WY06-15 NSE 0.83 volume 0.92 | after NSE 0.83 volume 0.96 | balance after, mm {'mass_balance': 364}
+wolverine_added_10b   464_slope     WY06-15 NSE 0.83 volume 0.94 | after NSE 0.83 volume 0.97 | balance after, mm {'mass_balance': 417}

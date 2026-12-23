@@ -1,0 +1,51 @@
+
+  print("##", nm); f = table(np.degrees(np.radians(g.to_crs(4326).geometry.centroid.y.mean())))
+
+  print("##", nm); f = table(np.degrees(np.radians(g.to_crs(4326).geometry.centroid.y.mean())))
+
+  print("##", nm); f = table(np.degrees(np.radians(g.to_crs(4326).geometry.centroid.y.mean())))
+
+  print("##", nm); f = table(np.degrees(np.radians(g.to_crs(4326).geometry.centroid.y.mean())))
+## Wolverine
+   1 type 1 n   1038 mean slp  15 az  291 | vector slp   7 az  301 || yr/MAM/JJA cells   -4.6   -5.3   -3.0 | mean   -8.5   -9.2   -5.4 | vector   -5.9   -6.4   -3.7
+   1 type 3 n    394 mean slp  13 az    2 | vector slp  10 az    3 || yr/MAM/JJA cells  -15.8  -17.4   -9.9 | mean  -20.4  -22.4  -12.7 | vector  -16.7  -18.2  -10.3
+   2 type 1 n    461 mean slp  24 az  303 | vector slp  18 az  301 || yr/MAM/JJA cells  -11.3  -12.6   -7.6 | mean  -20.0  -22.0  -13.3 | vector  -14.5  -15.9   -9.3
+   2 type 2 n    640 mean slp   7 az  348 | vector slp   5 az  355 || yr/MAM/JJA cells   -8.0   -8.8   -5.0 | mean  -10.5  -11.4   -6.5 | vector   -8.2   -8.9   -5.0
+   2 type 3 n   1227 mean slp  10 az    6 | vector slp   8 az    9 || yr/MAM/JJA cells  -12.0  -13.1   -7.5 | mean  -15.7  -17.1   -9.7 | vector  -12.2  -13.2   -7.5
+   3 type 1 n    302 mean slp  26 az  292 | vector slp  18 az  290 || yr/MAM/JJA cells   -4.8   -5.7   -2.9 | mean  -14.0  -15.2   -9.2 | vector   -9.6  -10.4   -6.1
+   3 type 2 n   1580 mean slp   8 az   17 | vector slp   5 az   24 || yr/MAM/JJA cells   -7.3   -8.1   -4.6 | mean  -13.0  -14.1   -8.0 | vector   -7.6   -8.3   -4.7
+## Gulkana
+   1 type 1 n   1189 mean slp  13 az   53 | vector slp   4 az   37 || yr/MAM/JJA cells   -4.2   -4.9   -2.9 | mean  -12.5  -14.3   -8.2 | vector   -4.9   -5.6   -3.2
+   1 type 3 n    373 mean slp   8 az   21 | vector slp   6 az   27 || yr/MAM/JJA cells   -8.4   -9.6   -5.4 | mean  -12.0  -13.7   -7.8 | vector   -9.1  -10.3   -5.9
+   1 type 4 n    189 mean slp   7 az   36 | vector slp   6 az   40 || yr/MAM/JJA cells   -7.2   -8.2   -4.7 | mean   -9.4  -10.6   -6.1 | vector   -7.3   -8.3   -4.7
+   2 type 1 n   1529 mean slp  25 az   47 | vector slp   8 az   49 || yr/MAM/JJA cells   -3.9   -4.9   -2.4 | mean  -28.1  -32.3  -19.8 | vector   -9.0  -10.2   -5.8
+   2 type 2 n   1493 mean slp  11 az  332 | vector slp   5 az  323 || yr/MAM/JJA cells   -6.2   -7.2   -4.1 | mean  -16.8  -19.2  -11.0 | vector   -6.7   -7.6   -4.4
+   2 type 3 n    453 mean slp  11 az    7 | vector slp   5 az   11 || yr/MAM/JJA cells   -8.2   -9.5   -5.4 | mean  -18.0  -20.5  -11.7 | vector   -8.8   -9.9   -5.7
+   3 type 1 n    632 mean slp  33 az   46 | vector slp  18 az   55 || yr/MAM/JJA cells   -4.4   -5.7   -2.0 | mean  -34.9  -39.6  -26.2 | vector  -17.1  -19.5  -11.5
+   3 type 2 n   2088 mean slp  17 az  341 | vector slp   2 az  345 || yr/MAM/JJA cells   -2.2   -2.7   -1.4 | mean  -26.2  -30.3  -17.4 | vector   -3.4   -3.9   -2.2
+## LemonCreek
+   1 type 1 n    240 mean slp  27 az   19 | vector slp  16 az   22 || yr/MAM/JJA cells  -13.7  -15.3   -8.2 | mean  -39.7  -44.5  -25.7 | vector  -23.1  -24.7  -13.9
+   2 type 1 n    244 mean slp  35 az  352 | vector slp  30 az  348 || yr/MAM/JJA cells  -28.7  -32.8  -16.7 | mean  -40.8  -47.2  -24.6 | vector  -46.2  -52.3  -30.9
+   2 type 2 n    316 mean slp   9 az   44 | vector slp   8 az   28 || yr/MAM/JJA cells  -10.4  -11.2   -6.4 | mean  -10.8  -11.3   -6.4 | vector  -10.8  -11.3   -6.4
+   2 type 3 n    317 mean slp  14 az   71 | vector slp  12 az   71 || yr/MAM/JJA cells   -5.6   -6.0   -3.4 | mean   -7.3   -7.7   -4.4 | vector   -6.2   -6.6   -3.7
+   3 type 1 n    409 mean slp  26 az  189 | vector slp   5 az  132 || yr/MAM/JJA cells    9.3    9.7    6.3 | mean   43.1   45.1   25.6 | vector    5.2    5.4    3.0
+   3 type 3 n     50 mean slp  16 az  170 | vector slp  13 az  157 || yr/MAM/JJA cells   19.2   20.1   11.6 | mean   25.4   26.6   15.0 | vector   18.7   19.6   11.1
+   4 type 1 n    236 mean slp  32 az  123 | vector slp  20 az  106 || yr/MAM/JJA cells   16.4   17.0   11.5 | mean   34.3   35.7   22.0 | vector    9.8   10.3    6.1
+   4 type 2 n    127 mean slp  18 az  132 | vector slp  17 az  128 || yr/MAM/JJA cells   18.0   18.8   11.0 | mean   20.4   21.3   12.3 | vector   17.6   18.4   10.6
+   4 type 3 n     84 mean slp  17 az  163 | vector slp  15 az  159 || yr/MAM/JJA cells   22.4   23.5   13.5 | mean   26.6   27.8   15.7 | vector   22.1   23.2   13.1
+   5 type 1 n    657 mean slp  29 az   46 | vector slp   5 az   59 || yr/MAM/JJA cells    1.8    1.0    1.2 | mean  -30.3  -33.0  -20.1 | vector   -4.3   -4.5   -2.5
+   6 type 1 n   1087 mean slp  29 az  354 | vector slp  10 az    6 || yr/MAM/JJA cells   -8.3  -10.0   -5.2 | mean  -44.3  -50.4  -29.0 | vector  -15.8  -16.7   -9.4
+   6 type 3 n    458 mean slp  10 az  145 | vector slp   7 az  136 || yr/MAM/JJA cells    8.3    8.7    4.9 | mean   13.1   13.8    7.8 | vector    7.9    8.3    4.7
+   7 type 1 n    885 mean slp  28 az  356 | vector slp  16 az  359 || yr/MAM/JJA cells  -16.3  -18.6   -9.8 | mean  -43.8  -49.7  -28.5 | vector  -25.8  -27.7  -15.6
+   7 type 2 n   1133 mean slp  14 az  160 | vector slp   7 az  124 || yr/MAM/JJA cells    7.3    7.6    4.4 | mean   20.7   21.7   12.3 | vector    6.5    6.8    3.8
+   7 type 3 n    825 mean slp   9 az  156 | vector slp   5 az  118 || yr/MAM/JJA cells    3.9    4.1    2.4 | mean   13.6   14.3    8.0 | vector    3.4    3.5    2.0
+## SlateCreek
+   1 type 1 n   2769 mean slp  10 az   29 | vector slp   2 az   11 || yr/MAM/JJA cells   -3.2   -3.8   -2.2 | mean  -15.4  -18.5  -10.5 | vector   -3.4   -4.1   -2.3
+   2 type 1 n   4523 mean slp  17 az   44 | vector slp   2 az  359 || yr/MAM/JJA cells   -2.9   -3.5   -2.2 | mean  -21.0  -25.3  -14.7 | vector   -3.9   -4.6   -2.6
+   3 type 1 n   7806 mean slp  22 az  352 | vector slp   7 az  353 || yr/MAM/JJA cells   -7.6   -9.3   -5.5 | mean  -37.6  -45.2  -27.2 | vector  -11.5  -13.7   -7.8
+   4 type 1 n   9802 mean slp   6 az   61 | vector slp   0 az   81 || yr/MAM/JJA cells    0.0   -0.0    0.0 | mean   -4.8   -5.7   -3.2 | vector   -0.0   -0.1   -0.0
+   5 type 1 n  12003 mean slp   9 az   61 | vector slp   1 az  345 || yr/MAM/JJA cells   -1.3   -1.6   -0.9 | mean   -7.9   -9.5   -5.4 | vector   -1.5   -1.8   -1.0
+   6 type 1 n   9886 mean slp  19 az  342 | vector slp   6 az  349 || yr/MAM/JJA cells   -7.8   -9.5   -5.7 | mean  -31.0  -37.6  -21.8 | vector  -10.2  -12.2   -7.0
+   7 type 1 n   6472 mean slp   7 az   94 | vector slp   2 az   91 || yr/MAM/JJA cells    0.2    0.2    0.1 | mean    0.9    1.1    0.6 | vector    0.1    0.1    0.1
+   8 type 1 n   1596 mean slp  18 az   76 | vector slp   5 az   64 || yr/MAM/JJA cells   -3.1   -3.8   -2.5 | mean   -7.0   -8.2   -5.0 | vector   -4.1   -4.9   -2.8
+   9 type 1 n    679 mean slp  16 az   37 | vector slp  13 az   36 || yr/MAM/JJA cells  -18.2  -21.9  -13.0 | mean  -22.7  -27.4  -15.9 | vector  -18.8  -22.6  -12.9

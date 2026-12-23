@@ -1,0 +1,2 @@
+gulkana_added_10b     261_height2   WY06-15 NSE 0.80 volume 0.84 | after NSE 0.73 volume 0.93 | balance after, mm {'mass_balance': 411}
+gulkana_added_10b     261_slope     WY06-15 NSE 0.80 volume 0.86 | after NSE 0.73 volume 0.94 | balance after, mm {'mass_balance': 407}

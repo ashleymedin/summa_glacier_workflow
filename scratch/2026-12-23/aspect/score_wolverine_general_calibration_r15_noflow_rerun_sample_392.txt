@@ -1,0 +1,2 @@
+wolverine_general     392_height2   WY06-15 NSE 0.88 volume 1.02 | after NSE 0.84 volume 1.10 | balance after, mm {'wgms_amce': 411}
+wolverine_general     392_slope     WY06-15 NSE 0.87 volume 1.04 | after NSE 0.83 volume 1.11 | balance after, mm {'wgms_amce': 473}

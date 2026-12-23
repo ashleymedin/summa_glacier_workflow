@@ -1,0 +1,2 @@
+gulkana_general       461_height2   WY06-15 NSE 0.89 volume 0.97 | after NSE 0.71 volume 1.14 | balance after, mm {'wgms_amce': 399}
+gulkana_general       461_slope     WY06-15 NSE 0.89 volume 0.98 | after NSE 0.73 volume 1.15 | balance after, mm {'wgms_amce': 446}

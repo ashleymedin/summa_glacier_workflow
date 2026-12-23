@@ -50,7 +50,11 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - **User, 23 Dec: use slope and aspect in every basin. On hold, because SUMMA does not scale sunlight by slope.** `clrsky_rad` returns the slope's sunlight factor `hri` and `derivforce.f90` never uses it. Aspect only changes the zenith cosine, and `vegSWavRad.f90` drops all sunlight, diffuse too, in steps where that cosine is 0.
   So "sunlight by slope and aspect" above means only a loss on every slope and no gain on south slopes. Ice domains hold an aspect in every glacier basin, so they already have this.
   `aspect/sun.py`, results in `aspect/sun.txt`, gives WY2016 sunlight against flat ground, as now and with the direct beam scaled by `hri` (an estimate, not a SUMMA run).
-- **Ask the user:** scale the direct beam by `hri` in SUMMA first, then rebuild start files and calibrate? No start file has been changed.
+- **Every aspect in the start files is the uphill bearing, 180 degrees off** (`dem_slope_aspect` in `glacier_zonal_stats.py`; `aspect/direction.py`). SUMMA's yearly ice update had its own error, a mirrored bearing. The directions in `aspect/sun.txt` are therefore reversed; do not use it.
+- Trial, asked for by the user: SUMMA branch `slope-sun` (19ddb12a, worktree `summa_slope`, built, not merged). Direct sun follows the domain's slope and aspect, and `DOMnet_slope` is the slope of the mean gradient; the mean steepness overstates the effect (`aspect/slope_choice.txt`, whose bearings are also uphill).
+- `aspect/patch_inputs.py` makes corrected start files in `aspect/inputs`; `aspect/run.sh` reran seven current picks as label `slope`. Compare with `height2`: `aspect/score_*.txt`, `snow_*.txt`, `change.txt`. Discharge and snow dates barely move; mass balance and glacier area move a little.
+- **Not changed:** the workflow's own aspect code, any case's start files, multi-calib.
+- **Ask the user:** merge `slope-sun`, correct the workflow's aspect, rebuild the start files and calibrate with it?
 
 ## Also, 23 Dec
 - Job 22906662 is still pending; Slurm's estimate moves (25 Dec 20:51, later 22 Dec 23:04, Anvil time).

@@ -1,0 +1,2 @@
+lemon_general_stream  625_height2   WY06-15 NSE 0.75 volume 0.93 | after NSE 0.72 volume 0.89 | T RMSE 0.96 / 0.78, Jun-Sep bias [-0.75, -0.87, -1.1, -0.9] | balance after, mm {'wgms_amce': 368, 'wgms_amce_01506': 572, 'wgms_amce_01105': 1053}
+lemon_general_stream  625_slope     WY06-15 NSE 0.75 volume 0.93 | after NSE 0.72 volume 0.88 | T RMSE 0.94 / 0.76, Jun-Sep bias [-0.68, -0.84, -1.08, -0.85] | balance after, mm {'wgms_amce': 317, 'wgms_amce_01506': 472, 'wgms_amce_01105': 889}

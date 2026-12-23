@@ -1,0 +1,167 @@
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:24: Pandas4Warning: Sorting by default when concatenating all DatetimeIndex is deprecated.  In the future, pandas will respect the default of `sort=False`. Specify `sort=True` or `sort=False` to silence this message. If you see this warnings when not directly calling concat, report a bug to pandas.
+  J = pd.concat([F[k], m], axis=1, keys=["img", "swe"]).dropna(); J["mod"] = (J.swe > 20).astype(float); q = J[J.index.month.isin([4, 5, 6, 7])]
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:24: Pandas4Warning: Sorting by default when concatenating all DatetimeIndex is deprecated.  In the future, pandas will respect the default of `sort=False`. Specify `sort=True` or `sort=False` to silence this message. If you see this warnings when not directly calling concat, report a bug to pandas.
+  J = pd.concat([F[k], m], axis=1, keys=["img", "swe"]).dropna(); J["mod"] = (J.swe > 20).astype(float); q = J[J.index.month.isin([4, 5, 6, 7])]
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:24: Pandas4Warning: Sorting by default when concatenating all DatetimeIndex is deprecated.  In the future, pandas will respect the default of `sort=False`. Specify `sort=True` or `sort=False` to silence this message. If you see this warnings when not directly calling concat, report a bug to pandas.
+  J = pd.concat([F[k], m], axis=1, keys=["img", "swe"]).dropna(); J["mod"] = (J.swe > 20).astype(float); q = J[J.index.month.isin([4, 5, 6, 7])]
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:28: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+  z0 = IsotonicRegression(increasing=False).fit_transform(v.index.dayofyear, v.values); i = np.where(z0 < .5)[0]  # snow only shrinks through the melt, so a lone misread scene does not set the date
+/Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-23/aspect/../../2026-12-22/season_truth/snow_truth.py:31: Pandas4Warning: Timestamp.dayofyear is deprecated and will be removed in a future version. Use Timestamp.day_of_year instead.
+  pk = m[f"{y}-03":f"{y}-06"].max(); L[(k, y)] = {"half bare": (a + (b - a) * w).dayofyear, "gap days": (b - a).days, "model bare": e[0].dayofyear if len(e) else np.nan, "peak SWE": pk}
+areas km2 {'band 1': np.float64(4.44), 'band 2': np.float64(1.98), 'band 3': np.float64(1.29), 'side channels': np.float64(0.16), 'all upland': np.float64(7.7)}
+417 days imaged
+snow fraction by month, 2016-26
+                 3     4     5     6     7     8     9     10    11
+band 1         0.99  0.98  0.84  0.33  0.10  0.09  0.14  0.61  0.93
+band 2         1.00  0.99  0.92  0.64  0.36  0.21  0.26  0.83  0.99
+band 3         0.99  0.99  0.94  0.69  0.39  0.29  0.47  0.96  0.98
+side channels  1.00  0.99  0.91  0.46  0.20  0.13  0.13  0.59  0.93
+all upland     0.99  0.98  0.88  0.47  0.20  0.15  0.21  0.71  0.96
+             half bare  gap days  model bare  peak SWE  model late by
+band 1 2018      161.0       5.0       161.0     609.0            0.0
+       2019      153.0      25.0       151.0     723.0           -2.0
+       2020      145.0       2.0       142.0     450.0           -3.0
+       2021      155.0      12.0       153.0     675.0           -2.0
+       2022      156.0       8.0       154.0     858.0           -2.0
+       2023      148.0      58.0       158.0     641.0           10.0
+       2024      160.0      10.0       162.0     690.0            2.0
+       2025      170.0      20.0       170.0    1109.0            0.0
+       2026      161.0      50.0       165.0     602.0            4.0
+band 2 2018      192.0       8.0       166.0     523.0          -26.0
+       2019      178.0       3.0       159.0     624.0          -19.0
+       2020      195.0       2.0       152.0     441.0          -43.0
+       2021      173.0      15.0       159.0     578.0          -14.0
+       2022      173.0       3.0       157.0     779.0          -16.0
+       2023      179.0      32.0       170.0     532.0           -9.0
+       2024      176.0      25.0       169.0     631.0           -7.0
+       2025      206.0       3.0       176.0    1048.0          -30.0
+       2026      182.0      50.0       168.0     559.0          -14.0
+band 3 2017      178.0      20.0       182.0     796.0            4.0
+       2018      186.0       2.0       181.0     894.0           -5.0
+       2019      182.0       3.0       176.0    1282.0           -6.0
+       2020      179.0      10.0       184.0     853.0            5.0
+       2021      168.0      15.0       176.0     927.0            8.0
+       2022      184.0       2.0       173.0    1150.0          -11.0
+       2023      186.0      32.0       181.0     931.0           -5.0
+       2024      181.0       5.0       181.0    1093.0            0.0
+       2025      184.0      20.0       195.0    1640.0           11.0
+       2026      200.0      35.0       179.0     831.0          -21.0
+        half bare  gap days  model bare  peak SWE  model late by
+band 1      156.6      21.1       157.3     706.4            0.8
+band 2      183.8      15.7       164.0     635.0          -19.8
+band 3      182.8      14.4       180.8    1039.7           -2.0
+band 1 half-bare trend 12.3 days/decade
+band 2 half-bare trend 2.0 days/decade
+band 3 half-bare trend 13.1 days/decade
