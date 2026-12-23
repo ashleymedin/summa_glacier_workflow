@@ -43,8 +43,20 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - Snowfall x2 raises the yearly mean temperature at the top of the soil from about -1 to +2.6 C (basin mean, WY2006-15; air -1.8 C). The permafrost map's ground surface is about -2 C on the upper HRUs. The top soil is only -2.4 C in January with that snow, against -10.5 C with the thin snow.
 - **The forcing air is too warm**: +1.9 C a year at SNOTEL 951 (+2.5 in January), +0.9 C at 952, WY2005-15, HRUs within 25 m of the stations' heights. Not enough alone to explain it.
 
+- One change at a time on `snow2` (rerun labels `snow2_cold`, `snow2_jrdn`), basin means, WY2006-15:
+
+| | thin snow | snow2 (strm1997) | air -1.4 C | snow jrdn1991 |
+|---|---|---|---|---|
+| top of soil, January, C | -8.6 | -2.0 | -1.8 | -5.6 |
+| 3 m, yearly mean, C | -1.9 | 0.8 | 0.5 | -0.6 |
+| 3 m, Sep 2015, C | -0.2 | 5.5 | 4.0 | 1.3 |
+| area frozen at 3 m, Sep 2015 (0.80 at the start) | 0.86 | 0.07 | 0.09 | 0.75 |
+
+  Snow conductivity decides it. Colder air helps little, because more precipitation falls as snow (peak 194 mm). Flow stays poor in all (NSE -0.6 to -1.5): soil fitted to thin snow.
+  The cold run changed air temperature only, not humidity or longwave; its forcing copy is deleted (subtract 1.4 K from airtemp to remake it).
+
 ### Next, replacing the list at the end
-1. Ground warming: rerun `snow2` with colder air (-1.4 C) and with more conductive snow, one at a time, and see what keeps 3 m frozen. Then decide the forcing fix with the user (one rule for every basin).
+1. User to decide the snow conductivity (strm1997 has been the rule everywhere since round 14) and the warm air. Untested: jrdn1991 with colder air and a snowfall multiplier near 1.65, which matches the observed peak.
 2. Slope sunlight is on branch `slope-sun` (other session). Merge multi-calib into `dynamic-breakup` once it is there, rebuild, laptop and Anvil.
 3. Copy `salcha_added_valley`, `cases.yaml` and `runs/calibrate.py` to Anvil only when other queued jobs cannot pick up the changes by accident; submit the jobs file.
 4. The breakup ratios again over all springs. Also why ratio 0 piles ice to 17-35 m.
