@@ -9,7 +9,8 @@ Plan: Claude Doc project `91bb44e7-a1b3-420f-bdef-b786d0ff43f8`, section "One se
 2. **Decided 24 Dec: the water-balance factor is not used**, in the forcing or the ranges. The range test was cancelled.
 3. Ranges as before: upland snow 0.2-3.0 everywhere; rain 0.2-2.0 on every general setup and 0.8-1.25 on every added-data setup, now Lemon and Slate too (`cases.yaml`).
 4. If an added-data forcing needs more rain, fix that forcing before running it, from data other than the gauge's flow.
-5. Then rerun 16 and 16t for all setups, and fail a pick whose yearly minimum snow grows by more than 10% of snowfall over the calibration years. Add the snow check only if it is still needed.
+5. Then rerun 16 and 16t for all setups. **24 Dec: the user does not want the snow-growth pick rule; the forcing should be right instead.** Do not add it. Gulkana's top band still gains snow, so that is a forcing problem to solve.
+6. Every new calibration uses a build with SUMMA entry -112 (sunlight on slopes) and the start files corrected 24 Dec (see HANDOFF_breakup.md). The `height2` reruns have neither.
 
 Precipitation evidence, forcing before any multiplier (`forcing/prism.py`, `scratch/2026-12-03/lemon_forcing`):
 - Lemon added: 3253 mm/yr against PRISM's 4459 (x1.37, most in September to November) and 4269 at the Long Lake SNOTEL. Too dry on both. Fix not chosen yet.
@@ -17,7 +18,7 @@ Precipitation evidence, forcing before any multiplier (`forcing/prism.py`, `scra
 - Gulkana added: 1851 mm/yr against PRISM's 1103. No sign it needs more.
 - Wolverine added: 1890 mm/yr, scaled to the 990 m gauge, against PRISM's 4070. The sources disagree.
 
-Rules and bounds must be identical for added-data and general setups and for every glacier. If added data seems to need something different, fix its forcing. Reservoir constants (searched everywhere), albedo rules and Gulkana's air cooling stay as they are.
+Rules and bounds must be identical for every glacier, and for added-data and general setups apart from the rain range in 3. If added data seems to need something different, fix its forcing. Reservoir constants (searched everywhere), albedo rules and Gulkana's air cooling stay as they are.
 
 ## Waiting on Anvil (ssh `anv`)
 
@@ -32,10 +33,10 @@ Rules and bounds must be identical for added-data and general setups and for eve
 ## Next steps
 
 1. Agree on Lemon's precipitation fix, then rebuild its forcing and cases.
-2. Decide on the queued Slate valley searches (22888196, 22888197, 22888201): their added-data halves use rain 0.2-2.0, as Anvil's `cases.yaml` predates the tighter range.
+2. Decide on the queued Slate valley searches (22888196, 22888197, 22888201): their added-data halves use rain 0.2-2.0, as Anvil's `cases.yaml` predates the tighter range, and their builds predate entry -112.
 3. Rerun 16 and 16t. Compare with the earlier picks rerun with label `height2`: flow with `forcing/score.py`, melt dates with `scratch/2026-12-22/season_truth/snow_truth.py`, snow growth with `snow_rule/ratio.py` and `snow_rule/bands.py`.
 4. Then redo:
-   - `glacier.tex`: numbers and figures, and the snow check if used
+   - `glacier.tex`: numbers and figures
    - `glacier_forcing_runs.tex`: 16t tables (Lemon's and Slate's added-data rain range is 0.8-1.25) and figures, and the start and end HRU, GRU and reach maps with the tributary
 
 ## Ask the user
@@ -80,7 +81,7 @@ Water-balance factor, a diagnostic only: one multiplier on rain and upland snowf
 | Slate added | 1125 | 1.27 | 0.39 / 0.41 | 0.33 / 0.39 |
 | Slate general | 1137 | 1.42 | 0.43 / 0.44 | 0.08 / 0.23 |
 
-Snow with the factor: only Gulkana's top band (2030 m, 2.4 km2) grows. Growth WY06-15 against snowfall, limit 10% (`snow_rule/bands.py`): Gulkana added 9% (261 at 1.4), 12% (434 at 1.45), 16-17% (both at 1.5); general 4%. The first two runs predate the start-file fix. 
+Snow with the factor: only Gulkana's top band (2030 m, 2.4 km2) grows. Growth WY06-15 against snowfall (`snow_rule/bands.py`): Gulkana added 9% (261 at 1.4), 12% (434 at 1.45), 16-17% (both at 1.5); general 4%. The first two runs predate the start-file fix. 
 
 Days the model melts out after the images, lowest to top band, without / with the factor: Wolverine added -1, -12, 21 / -1, -12, 20; Wolverine general 1, -19, -2 / 7, -14, 7; Gulkana added 261 -1, -10, 12 / 6, -3, never bare; Gulkana general 3, -2, 35 / 1, -5, 18. PRISM was tried as a common fix and gives Gulkana too little (1.1 m against about 2.1 m needed).
 
@@ -106,4 +107,4 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 - At the same snowfall (about 2,070 mm, WY2006-15) added gains 11% a year with slope sunlight (16% without). With general's wind it gains 2%; general's other weather adds nothing.
 - Do not copy general's wind: the 1,725 m station has only 1.06 of the 1,480 m wind, and no more in summer, so the added wind (3.6 m/s) holds as far up as there are data and general's (4.9) looks too strong.
 - Images show the top band half bare about 5 July (4 years). Pick 261, multiplier 1.07, melts out 12 days later than that; the middle band melts out 10 days too early. So the top band holds too much snow and the middle too little.
-- The top upland is 36 degrees steep and SUMMA has no snow sliding. Proposed, not approved: the common precipitation factor in the forcing, and sliding of snow from steep upland to the ice and land below, in every basin, water conserved.
+- The top upland is 36 degrees steep and SUMMA has no snow sliding. The common precipitation factor was turned down 24 Dec. Proposed, not approved: sliding of snow from steep upland to the ice and land below, in every basin, water conserved.
