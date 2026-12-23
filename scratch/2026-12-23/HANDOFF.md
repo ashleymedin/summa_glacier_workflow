@@ -7,13 +7,13 @@ Plan: Claude Doc project `91bb44e7-a1b3-420f-bdef-b786d0ff43f8`, section "One se
 
 1. Fix the upland's land height. **Done**, merged into multi-calib and develop.
 2. **Decided 24 Dec: the water-balance factor is not used**, in the forcing or the ranges. The range test was cancelled.
-3. Ranges: general setups, upland snow 0.2-3.0 and rain 0.2-2.0. Added-data setups, Lemon and Slate too, 0.8-1.25 for both rain and upland snow (upland snow added 24 Dec; `search_for` in `runs/calibrate.py`, `precip_bounds` in `cases.yaml`). Not on `salcha_added_valley`, whose forcing is raw ERA5. Anvil's copy has neither until it is synced.
+3. Ranges: general setups, upland snow 0.2-3.0 and rain 0.2-2.0. Added-data setups, Lemon and Slate too, 0.8-1.25 for both rain and upland snow (upland snow added 24 Dec; `search_for` in `runs/calibrate.py`, `precip_bounds` in `cases.yaml`). `salcha_added_valley` too. Anvil's copy has neither until it is synced.
 4. If an added-data forcing needs more rain, fix that forcing before running it, from data other than the gauge's flow.
 5. Then rerun 16 and 16t for all setups. **24 Dec: the user does not want the snow-growth pick rule; the forcing should be right instead.** Do not add it. Gulkana's top band still gains snow, so that is a forcing problem to solve.
 6. Every new calibration uses a build with SUMMA entry -112 (sunlight on slopes) and the start files corrected 24 Dec (see HANDOFF_breakup.md). The `height2` reruns have neither.
 
 Precipitation evidence, forcing before any multiplier (`forcing/prism.py`, `scratch/2026-12-03/lemon_forcing`):
-- Lemon added: 3253 mm/yr against PRISM's 4459 (x1.37, most in September to November) and 4269 at the Long Lake SNOTEL. Too dry on both. Fix not chosen yet.
+- Lemon added: 3253 mm/yr against PRISM's 4459 (x1.37, most in September to November) and 4269 at the Long Lake SNOTEL. Too dry on both. PRISM tried 24 Dec, not adopted (below).
 - Slate added: 556 mm/yr against PRISM's 517, runoff about 390. No sign it needs more.
 - Gulkana added: 1851 mm/yr against PRISM's 1103. No sign it needs more.
 - Wolverine added: 1890 mm/yr, scaled to the 990 m gauge, against PRISM's 4070. The sources disagree.
@@ -25,7 +25,6 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 | Job | What | Estimated start, seen 23 Dec |
 |---|---|---|
 | 22888231 | eval-r16 | 24 Dec 14:15 |
-| 22888196, 22888197, 22888201 | Slate valley searches | 24 Dec 13:37 to 14:15 |
 
 - **Do not run `sync.sh` on Anvil until 22888231 has finished**: it would push the new channel widths into cases that job evaluates.
 - The other queued jobs (Salcha, ida12, oos12, grid_*) are not part of this work.
@@ -33,7 +32,7 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 ## Next steps
 
 1. Agree on Lemon's precipitation fix, then rebuild its forcing and cases.
-2. Decide on the queued Slate valley searches (22888196, 22888197, 22888201): their added-data halves use rain 0.2-2.0, as Anvil's `cases.yaml` predates the tighter range, and their builds predate entry -112.
+2. Slate valley searches 22888196, 22888197, 22888201 were cancelled 24 Dec; resubmit on an entry -112 build with the corrected start files and the tighter rain range.
 3. Rerun 16 and 16t. Compare with the earlier picks rerun with label `height2`: flow with `forcing/score.py`, melt dates with `scratch/2026-12-22/season_truth/snow_truth.py`, snow growth with `snow_rule/ratio.py` and `snow_rule/bands.py`.
 4. Then redo:
    - `glacier.tex`: numbers and figures
@@ -50,7 +49,7 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 - `summa_bank`, branch `upland-height`, merged; the worktree is no longer needed for the range test. Built locally and on Anvil (`~/models/summa_bank`):
   - 95edb688: upland snow over a narrow reach, parameter `streamSnowWidth` in m, 0 = off (this is `bank-snow`)
   - 48ac21de, 92c0abd7: upland keeps its own elevation, slope and aspect as ice changes, and through a start file
-- Workflow `cases.yaml`: Wolverine stream width 11.5 m, Lemon 16 m; new cases wolverine_delta_trib, wolverine_general_trib, lemon_stream_trib, lemon_general_trib (`scratch/2026-12-23/tributary/build.sh`).
+- Workflow `cases.yaml`: stream widths at the USGS fit at mean flow in all six basins since 24 Dec: Wolverine 15.3 m, Gulkana 9.3, Lemon 15.9, Slate 10.5, Salcha 71, Matanuska 65 (`scratch/2026-12-24/usgs_widths`: compare.py, apply.py, finish.sh; earlier picks and reruns used the old widths); Wolverine, Gulkana, Lemon and Slate stream cases spun up again, tributary cases rebuilt from them. The valley cases, Salcha's and Matanuska's are not spun up; new cases wolverine_delta_trib, wolverine_general_trib, lemon_stream_trib, lemon_general_trib (`scratch/2026-12-23/tributary/build.sh`).
 
 Nothing is pushed. `git status` in the workflow shows other sessions' files (plots, nhd.gpkg, r16/run.sh, Salcha, Matanuska); leave them.
 
@@ -107,5 +106,19 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 - At the same snowfall (about 2,070 mm, WY2006-15) added gains 11% a year with slope sunlight (16% without). With general's wind it gains 2%; general's other weather adds nothing.
 - Do not copy general's wind: the 1,725 m station has only 1.06 of the 1,480 m wind, and no more in summer, so the added wind (3.6 m/s) holds as far up as there are data and general's (4.9) looks too strong.
 - Images show the top band half bare about 5 July (4 years). Pick 261, multiplier 1.07, melts out 12 days later than that; the middle band melts out 10 days too early. So the top band holds too much snow and the middle too little.
-- User, 24 Dec: no water-balance factor, no snow sliding (too complicated), no image searches for channel widths (perhaps in added data later). Widths stay at the USGS gauge measurements, Wolverine 11.5 m and Lemon 16 m.
+- User, 24 Dec: no water-balance factor, no snow sliding (too complicated), no image searches for channel widths (perhaps in added data later). Widths come from the USGS gauge measurements.
 - Decided 24 Dec: upland snow 0.8-1.25 on the added-data setups, as rain. Picks outside it: Gulkana 434 (2.67), Wolverine's (1.71, 1.64).
+
+## Lemon added-data precipitation scaled to PRISM, 24 December (`scratch/2026-12-24/lemon_prism/`)
+
+- PRISM against the gauges (`gauges.py`): Juneau airport x1.03, Long Lake x0.90, both recording in PRISM's 1981-2010 period; Heen Latinee (640 m, from 2015, so independent) x1.92. PRISM may be far too wet at Lemon.
+- `build.py` scales each HRU and month to PRISM (x1.20-1.49 a year) and keeps the glacier snowfall at the stakes'. Pick 819 on the slope sunlight build, nothing refitted (`run.sh`, labels sun, prism, prism1):
+
+| Run | Flow NSE WY06-15 / after | Volume | Water RMSE, K |
+|---|---|---|---|
+| control | 0.67 / 0.62 | 0.81 / 0.76 | 0.99 / 0.85 |
+| PRISM, 819's multipliers | 0.74 / 0.71 | 0.99 / 0.91 | 1.05 / 0.89 |
+| PRISM, multipliers at 1 | 0.71 / 0.67 | 0.91 / 0.85 | 1.04 / 0.88 |
+
+- The volume closes partly in the wrong season (`monthly.py`), model over gauge WY06-15, control -> PRISM: July 0.69 -> 0.83, August 0.66 -> 0.73, September 0.71 -> 0.97, October 1.32 -> 1.90, November 1.78 -> 2.35, December 2.50 -> 2.99. Lemon lacks water in July and August and already has too much from October to March.
+- Snow stays on the upper bands 7-9 days past the images instead of leaving 4-8 days early; lower bands improve but still melt out 18-22 days early. No band piles up snow.
