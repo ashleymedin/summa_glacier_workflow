@@ -14,6 +14,7 @@ Steps, in order (--steps picks some; the default is all of them):
   hrus      hru_attributes.py: HRU area, centre, elevation, slope and contour length from the polygons and DEM
   vegetation upland_domain.py vegetation (YAML with landclass:): each HRU's vegetation class and forcing height
   zonal     glacier_zonal_stats.py: per-HRU debris, domain-type, elevation, slope and aspect statistics
+            (start_aspect.py writes the aspects and net slopes into start files already built)
   era5      acquire_era5.py and acquire_era5_levels.py over the YAML's forcing_period (months not yet in
             forcing/raw_data and raw_levels), then remap_forcing.py: forcing/SUMMA_input
   forcing   spechum_ratio_from_campaign.py (if the YAML names a campaign) and correct_forcing_to_station.py:

@@ -161,7 +161,7 @@ def main():
             new[0, -1, 1] = a.length
         elif name in ("scalarCanairTemp", "scalarCanopyTemp"):
             new[0, -1, 1] = LAKE_TEMP_K
-        elif name not in zero_in_stream and name != "DOMaspect":
+        elif name not in zero_in_stream and name not in ("DOMaspect", "DOMnet_slope"):  # water is flat to the sun
             new[0, -1, 1] = col[0]
 
     copy_with_hru(os.path.join(a.settings, a.cold_state), os.path.join(settings, "coldState.nc"),

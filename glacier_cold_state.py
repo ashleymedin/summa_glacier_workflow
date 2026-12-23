@@ -43,6 +43,8 @@ from affine import Affine
 from pyproj import CRS
 from rasterio.warp import Resampling, calculate_default_transform, reproject
 
+from glacier_zonal_stats import bearing
+
 REAL_MISSING = -9999.0
 TFREEZE = 273.16
 ICE_DEPTHS = np.array([0.15, 0.45, 2.25, 7.0, 30.0])  # bottom of each glacier ice layer below the ice surface (m)
@@ -228,9 +230,11 @@ def _shp_value(gdf, sel, column):
     return value
 
 
-def _circular_mean_deg(values, weights):
-    a = np.radians(values)
-    return float(np.degrees(np.arctan2(np.sum(np.sin(a) * weights), np.sum(np.cos(a) * weights))) % 360)
+def _mean_gradient(aspects, slopes, weights):
+    """Downslope bearing (deg E of N) and tan slope of the weighted mean of gradients."""
+    a = np.radians(aspects)
+    e, n = (np.sum(f(a) * slopes * weights) / np.sum(weights) for f in (np.sin, np.cos))
+    return float(bearing(e, n)), float(np.hypot(e, n))
 
 
 def build_domains(project_dir, hru_ids, hru_area, single_glac_hru, hru_id_column):
@@ -248,6 +252,7 @@ def build_domains(project_dir, hru_ids, hru_area, single_glac_hru, hru_id_column
     dom = {
         "DOMarea": np.zeros(shape), "DOMelev": np.full(shape, REAL_MISSING),
         "DOMtan_slope": np.full(shape, REAL_MISSING), "DOMaspect": np.full(shape, REAL_MISSING),
+        "DOMnet_slope": np.full(shape, REAL_MISSING),
         "domType": np.zeros(shape, dtype="i4"),
     }
     n_dom = 0
@@ -263,6 +268,7 @@ def build_domains(project_dir, hru_ids, hru_area, single_glac_hru, hru_id_column
                     dom["DOMarea"][0, i, k] = shp_area[f"domType_{t}"][sel_area].values[0]
                     dom["DOMtan_slope"][0, i, k] = shp_elev[f"tsl_mean_{t}"][sel_elev].values[0]
                     dom["DOMaspect"][0, i, k] = shp_elev[f"asp_mean_{t}"][sel_elev].values[0]
+                    dom["DOMnet_slope"][0, i, k] = shp_elev[f"nsl_mean_{t}"][sel_elev].values[0]
                     dom["domType"][0, i, k] = t
                     k += 1
                 elif t == UPLAND or (t == CLEAN1 and has_debris and not has_clean) or (t == DEBRIS and has_debris):
@@ -281,7 +287,7 @@ def build_domains(project_dir, hru_ids, hru_area, single_glac_hru, hru_id_column
 
     abl_frac = np.zeros(shape)
     abl_frac[(dom["domType"] == CLEAN2) | (dom["domType"] == DEBRIS)] = 1.0
-    keys = ("DOMelev", "DOMtan_slope", "DOMaspect", "DOMarea", "domType")
+    keys = ("DOMelev", "DOMtan_slope", "DOMaspect", "DOMnet_slope", "DOMarea", "domType")
     for i, hru in enumerate(hru_ids):
         if hru in single_glac_hru:
             continue
@@ -291,17 +297,18 @@ def build_domains(project_dir, hru_ids, hru_area, single_glac_hru, hru_id_column
                 if a2 > 0:  # merge clean 2 into clean 1, area-weighted
                     for key in ("DOMelev", "DOMtan_slope"):
                         dom[key][0, i, 1] = (dom[key][0, i, 1] * a1 + dom[key][0, i, 2] * a2) / (a1 + a2)
-                    dom["DOMaspect"][0, i, 1] = _circular_mean_deg(dom["DOMaspect"][0, i, 1:3], [a1, a2])
+                    dom["DOMaspect"][0, i, 1], dom["DOMnet_slope"][0, i, 1] = \
+                        _mean_gradient(dom["DOMaspect"][0, i, 1:3], dom["DOMnet_slope"][0, i, 1:3], [a1, a2])
                     abl_frac[0, i, 1] = (abl_frac[0, i, 1] * a1 + abl_frac[0, i, 2] * a2) / (a1 + a2)
                     dom["DOMarea"][0, i, 1] = a1 + a2
             else:
-                for key in ("DOMelev", "DOMtan_slope", "DOMaspect", "DOMarea"):
+                for key in ("DOMelev", "DOMtan_slope", "DOMaspect", "DOMnet_slope", "DOMarea"):
                     dom[key][0, i, 1] = dom[key][0, i, 2]
                 abl_frac[0, i, 1] = abl_frac[0, i, 2]
             for key in keys:
                 dom[key][0, i, 2:n_dom - 1] = dom[key][0, i, 3:n_dom]
             abl_frac[0, i, 2:n_dom - 1] = abl_frac[0, i, 3:n_dom]
-            for key in ("DOMelev", "DOMtan_slope", "DOMaspect"):
+            for key in ("DOMelev", "DOMtan_slope", "DOMaspect", "DOMnet_slope"):
                 dom[key][0, i, n_dom - 1] = REAL_MISSING
             abl_frac[0, i, n_dom - 1] = REAL_MISSING
             dom["DOMarea"][0, i, n_dom - 1] = 0
@@ -475,7 +482,7 @@ def main():
         write_var(ds, "mLayerDepth", ("midToto",) + hd, "f8", depths.T)
         for name in ("nSnow", "nLake", "nSoil", "nGlce"):
             write_var(ds, name, ("scalarv",) + hd, "f8", counts[name])
-        for name in ("domType", "DOMarea", "DOMelev", "DOMtan_slope", "DOMaspect", "DOMcontourLength", "scalarAblFrac"):
+        for name in ("domType", "DOMarea", "DOMelev", "DOMtan_slope", "DOMaspect", "DOMnet_slope", "DOMcontourLength", "scalarAblFrac"):
             write_var(ds, name, ("scalarv",) + hd, "f8", dom[name])
         write_var(ds, "glacierAblArea", ("glac", "gru"), "f8", grids["abl_area"])
         write_var(ds, "glacierAccArea", ("glac", "gru"), "f8", grids["acc_area"])

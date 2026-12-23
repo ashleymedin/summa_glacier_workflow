@@ -103,8 +103,10 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - **Every aspect in the start files is the uphill bearing, 180 degrees off** (`dem_slope_aspect` in `glacier_zonal_stats.py`; `aspect/direction.py`). SUMMA's yearly ice update had its own error, a mirrored bearing. The directions in `aspect/sun.txt` are therefore reversed; do not use it.
 - Trial, asked for by the user: SUMMA branch `slope-sun` (19ddb12a, worktree `summa_slope`, built, not merged). Direct sun follows the domain's slope and aspect, and `DOMnet_slope` is the slope of the mean gradient; the mean steepness overstates the effect (`aspect/slope_choice.txt`, whose bearings are also uphill).
 - `aspect/patch_inputs.py` makes corrected start files in `aspect/inputs`; `aspect/run.sh` reran seven current picks as label `slope`. Compare with `height2`: `aspect/score_*.txt`, `snow_*.txt`, `change.txt`. Discharge and snow dates barely move; mass balance and glacier area move a little.
-- **Not changed:** the workflow's own aspect code, any case's start files, multi-calib.
-- **Ask the user:** merge `slope-sun`, correct the workflow's aspect, rebuild the start files and calibrate with it?
+- **Adopted, 24 Dec (user).** `slope-sun` is merged into multi-calib (entry -112, `summa/bin` rebuilt) and ported to develop (7a166cec). An aspect of 0 or missing is flat ground to the sun: every water domain and many old files hold 0. Without an aspect, results are bit-identical on all 12 cases of summa_test_cases, both solvers, both branches.
+- `glacier_zonal_stats.py`, `glacier_cold_state.py` and the stream and wetland builders now write downslope aspects and `DOMnet_slope`; `start_aspect.py` corrected every start file in runs/, tests/ and data/ (**Salcha's and Matanuska's included**; the untracked originals are in `aspect/before/`). Not spun up again.
+- **Use the corrected files only with a build that has entry -112.** Older builds (`summa_breakup`, `summa_r14`, ...) read the aspects the old way; merge multi-calib into `dynamic-breakup` first. Do not sync them to Anvil until the queued old-build jobs finish.
+- No round has been rerun; the seven picks barely move (above). Nothing is to be calibrated for this until the user says so.
 
 ## Also, 23 Dec
 - Job 22906662 is still pending; Slurm's estimate moves (25 Dec 20:51, later 22 Dec 23:04, Anvil time).

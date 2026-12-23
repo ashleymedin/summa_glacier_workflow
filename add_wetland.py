@@ -80,7 +80,7 @@ def main():
                 setv('domType', WETLAND)
             setv('DOMarea', a.area); setv('DOMelev', a.elev)
             setv('DOMtan_slope', 0.01); setv('DOMcontourLength', a.contour if a.contour else np.sqrt(a.area)); setv('scalarAblFrac', 0.0)
-            for k in ('glacMass4AreaChange', 'scalarGlceWE', 'scalarSWE', 'scalarSnowDepth', 'scalarSfcMeltPond'):
+            for k in ('DOMaspect', 'DOMnet_slope', 'glacMass4AreaChange', 'scalarGlceWE', 'scalarSWE', 'scalarSnowDepth', 'scalarSfcMeltPond'):
                 if k in d.variables:  # a restart may not carry the melt pond
                     setv(k, 0.0)
             if restart:

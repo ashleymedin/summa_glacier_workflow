@@ -6,8 +6,9 @@ shapefiles/catchment_intersection:
 
   with_debris_thickness/catchment_with_debris.shp      debri_mean, mean debris thickness of the debris cells (m)
   with_domain_type/catchment_with_domain_type.shp      domType_<t>, cell count of each domain type
-  with_dem_domain/catchment_with_dem_domain.shp        elv_mean_<t>, tsl_mean_<t>, asp_mean_<t>: mean elevation (m),
-                                                       tan slope and circular-mean aspect (deg E of N) by domain type
+  with_dem_domain/catchment_with_dem_domain.shp        elv_mean_<t>, tsl_mean_<t>, asp_mean_<t>, nsl_mean_<t>: mean elevation
+                                                       (m) and tan slope, and the bearing the mean gradient falls toward
+                                                       (deg E of N) and its tan slope, by domain type
 
 and attributes/glaciers/domain_<name>_hru_id.tif, the HRU of each DEM cell (all touched). Slopes come from
 the surface DEM's gradient, clipped to 1e-6..tan(80 deg); flat cells have no aspect.
@@ -29,9 +30,14 @@ from shapely.geometry import mapping
 from domain_config import load_config
 
 
+def bearing(east, north):
+    """Compass bearing (deg E of N) in (0, 360]: due north is 360, since SUMMA reads 0 as no aspect."""
+    return 360 - (-np.degrees(np.arctan2(east, north))) % 360
+
+
 def dem_slope_aspect(dem_path):
     """Surface DEM (m, NaN off the raster), its nodata value and transform, tan slope clipped to
-    1e-6..tan(80 deg) (-9999 where undefined) and aspect (deg E of N, -1 where flat)."""
+    1e-6..tan(80 deg) (-9999 where undefined) and aspect, the downslope bearing (deg E of N, due north 360, -1 where flat)."""
     with rasterio.open(dem_path) as src:
         nodata = src.nodatavals[0] if src.nodatavals[0] is not None else -9999.0
         affine = src.transform
@@ -46,7 +52,7 @@ def dem_slope_aspect(dem_path):
     max_tan = float(np.tan(np.radians(80.0)))
     tan_slope = np.minimum(np.maximum(magnitude, 1e-6), max_tan)
     tan_slope = np.where(np.isfinite(tan_slope), tan_slope, -9999.0)
-    aspect = (90 - np.degrees(np.arctan2(-dy, dx))) % 360
+    aspect = bearing(-dx, dy)  # rows run south
     aspect[magnitude < 1e-6] = -1
     return dem, nodata, affine, tan_slope, aspect
 
@@ -89,8 +95,9 @@ def main():
     dem_path = os.path.join(project, "attributes", "elevation", "dem", f"domain_{name}_elv.tif")
     dem, nodata, affine, tan_slope, aspect = dem_slope_aspect(dem_path)
     has_aspect = np.isfinite(aspect) & (aspect >= 0)
-    sin_a = np.where(has_aspect, np.sin(np.radians(aspect)), -9999.0)
-    cos_a = np.where(has_aspect, np.cos(np.radians(aspect)), -9999.0)
+    fall_e = np.where(has_aspect, tan_slope * np.sin(np.radians(aspect)), 0.0)  # a flat cell falls nowhere
+    fall_n = np.where(has_aspect, tan_slope * np.cos(np.radians(aspect)), 0.0)
+    valid = np.isfinite(dem)
 
     gdf = catchment.copy()
     for t in range(1, 6):
@@ -101,9 +108,9 @@ def main():
         mean = lambda data, nd: pd.DataFrame(zonal_stats(catchment, data, affine=affine, stats=["mean"], nodata=nd))["mean"]
         gdf[f"elv_mean_{t}"] = mean(elev, nodata)
         gdf[f"tsl_mean_{t}"] = mean(np.where(in_type, tan_slope, -9999.0), -9999.0)
-        ms, mc = mean(np.where(in_type, sin_a, -9999.0), -9999.0), mean(np.where(in_type, cos_a, -9999.0), -9999.0)
-        gdf[f"asp_mean_{t}"] = [np.nan if s is None or c_ is None or np.isnan(s) or np.isnan(c_)
-                                else float(np.degrees(np.arctan2(s, c_)) % 360) for s, c_ in zip(ms, mc)]
+        e, n = (mean(np.where(in_type & valid, v, -9999.0), -9999.0).astype(float) for v in (fall_e, fall_n))
+        gdf[f"asp_mean_{t}"] = bearing(e, n)
+        gdf[f"nsl_mean_{t}"] = np.hypot(e, n)
     gdf.to_file(out("with_dem_domain", "catchment_with_dem_domain.shp"))
 
     with rasterio.open(dem_path) as src:

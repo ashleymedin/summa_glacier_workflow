@@ -13,7 +13,7 @@ g = gpd.read_file(os.path.join(pr, "shapefiles/catchment", c.get("catchment_shp"
 with rasterio.open(dem) as d: g = g.to_crs(d.crs)
 hid = features.rasterize([(p, int(h)) for p, h in zip(g.geometry, g[c.get("hru_id_column", "HRU_ID")])], out_shape=z.shape, transform=aff, fill=0)
 with rasterio.open(os.path.join(pr, "attributes/glaciers", f"domain_{nm}_domain_type_extend.tif")) as d: ty = d.read(1)
-good = (ts > 0) & np.isfinite(z); a = np.radians(up); east = np.where(up >= 0, -ts * np.sin(a), 0); north = np.where(up >= 0, -ts * np.cos(a), 0)  # up is the uphill bearing
+good = (ts > 0) & np.isfinite(z); a = np.radians(up); east = np.where(up >= 0, ts * np.sin(a), 0); north = np.where(up >= 0, ts * np.cos(a), 0)  # up is the downslope bearing
 src = os.path.join(W, "runs", case, "summa_inputs"); dst = os.path.join(H, "inputs", case); shutil.rmtree(dst, ignore_errors=True); shutil.copytree(src, dst)
 cold = os.path.join(src, "coldState_cold.nc"); T = nc.Dataset(cold if os.path.exists(cold) else os.path.join(src, "coldState.nc")); types = np.ma.filled(T["domType"][0], 0).astype(int)
 with nc.Dataset(os.path.join(dst, "coldState.nc"), "a") as d:
