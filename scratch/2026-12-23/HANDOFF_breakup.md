@@ -27,7 +27,17 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - Too early with breakup off too, so do not pick a ratio from this. Ratio 0 also piles ice to 17-35 m in five springs: not physical, not looked into.
 - The USGS date may be late: where APRFC has a date (7 springs) it is 0-10 days earlier, 5 on average.
 - **Snow is a quarter of the observed** (`salcha/snow_amount.py`): mean yearly peak 35 mm, against SWEML 141 and SNOTEL 113 and 154. The search scores SWE by correlation only, so it cut snowfall to 0.54.
-  Test running: snowfall multiplier 2, rain 1, label `snow2`.
+
+### Same pick with snowfall multiplier 2, rain 1 (`breakup_snow2`, rerun label `snow2`)
+- Snow peak 171 mm (observed 113-154), so 2 is somewhat too much.
+- **Breakup: off +9.7 days, MAE 12.6; ratio 0.5 -2.0 days, MAE 6.4**, correlation 0.62 and 0.65. The ice run now happens in 21 of 22 springs. Only off and 0.5 were run.
+- Flow gets worse, NSE -0.63: April and May 42 and 246 m3/s against 16 and 99, volume 1.15. The breakup timing rests partly on this too-large flood. The soil was fitted to the thin snow, so it needs a new search.
+- **The ground thaws: 3 m goes from 0.2 C (Sep 2006) to 5.6 C (Sep 2015)**, area frozen there 0.80 to 0.07; with thin snow it stays frozen. Same fault as the spin-up. Find its cause before a new search, or the search will trade snow against permafrost.
+
+### Next, replacing the list at the end
+1. Why the ground warms under realistic snow (snow conductivity, organic mat, heat carried by water, lower boundary).
+2. User to decide: score snow amount and winter flow in the search; scale sunlight by slope; copy `env.anvil.bash` to Anvil.
+3. New Salcha search, then the ratios again over all springs. Also why ratio 0 piles ice to 17-35 m.
 
 ## Running
 - **Salcha discharge search: Anvil job 22906662** (`r16-salcha-valley`, `wide`, 1 node, 128 tasks, 10 h limit). Pending on priority at 17:09 EST 22 Dec, no start estimate.
