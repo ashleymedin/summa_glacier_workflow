@@ -8,9 +8,26 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 - Best discharge NSE, WY2006-15 / after: seed 42 trial 467 0.32 / 0.52; seed 43 trial 427 0.62 / 0.45. The seeds disagree on the soil (macropore conductivity 5e-3 against 6e-6 m/s), and seed 42 was still improving at the end.
 - Seed 42's 467 warms the ground at 3 m from -0.6 C (Sep 2006) to +2.2 C (Sep 2015). Seed 43's 427 keeps it frozen, -0.75 to -0.2 C, but gives 0.71 of the gauge's flow volume.
 - **Winter flow is too low in all picks** (427: Jan-Mar 3.7, 1.4, 0.6 m3/s against 8.1, 6.4, 5.5): the aquifer holds under 0.5 mm, so it empties as fast as it fills. NSE does not see it.
-  Offline (`salcha/aquifer_offline.py`), 427 with aquiferBaseflowExp 3 and aquiferBaseflowRate 3.88e-6 gives 9.5, 6.5, 4.6 m3/s for 0.03 less NSE. Being checked in SUMMA, new build, land aspect on: labels `aspect` (control) and `slowaq`; read with `salcha/winter_check.py`.
+  Offline (`salcha/aquifer_offline.py`), 427 with aquiferBaseflowExp 3 and aquiferBaseflowRate 3.88e-6 gives 9.5, 6.5, 4.6 m3/s for 0.03 less NSE. Reruns: labels `aspect` (control) and `slowaq`; read with `salcha/winter_check.py`.
 - Two-rank mpiruns were all pinned to cores 0 and 1 of the node. Fixed in the repo's `env.anvil.bash` (267080f), **not yet copied to Anvil** (asked the user; the queued glacier jobs read it at start).
 - The laptop's `summa_breakup` is rebuilt at 9e42daf1.
+
+### Breakup over WY2005-26, trial 427 with the slow aquifer (`salcha/breakup_years.py`, `breakup_score.py`; runs in `breakup_slowaq`)
+- SUMMA confirms the slow aquifer: Jan-Mar 7.5, 4.7, 3.4 m3/s, NSE 0.612 against 0.625. Land aspect changes NSE by under 0.01.
+- Day the ice leaves against the last ice-affected day at the gauge, 22 springs:
+
+| ratio | bias, days | MAE | correlation |
+|---|---|---|---|
+| off | -11.8 | 14.2 | 0.76 |
+| 0 | -18.2 | 20.7 | 0.57 |
+| 0.5 | -12.1 | 12.2 | 0.77 |
+| 1 | -11.2 | 12.9 | 0.73 |
+| 1.5 | -11.3 | 13.2 | 0.76 |
+
+- Too early with breakup off too, so do not pick a ratio from this. Ratio 0 also piles ice to 17-35 m in five springs: not physical, not looked into.
+- The USGS date may be late: where APRFC has a date (7 springs) it is 0-10 days earlier, 5 on average.
+- **Snow is a quarter of the observed** (`salcha/snow_amount.py`): mean yearly peak 35 mm, against SWEML 141 and SNOTEL 113 and 154. The search scores SWE by correlation only, so it cut snowfall to 0.54.
+  Test running: snowfall multiplier 2, rain 1, label `snow2`.
 
 ## Running
 - **Salcha discharge search: Anvil job 22906662** (`r16-salcha-valley`, `wide`, 1 node, 128 tasks, 10 h limit). Pending on priority at 17:09 EST 22 Dec, no start estimate.
