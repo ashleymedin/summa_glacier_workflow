@@ -9,6 +9,8 @@ Plan: Claude Doc project `91bb44e7-a1b3-420f-bdef-b786d0ff43f8`, section "One se
 2. Fix the forcing, with satellite melt dates as the check everywhere. **Factor worked out, not yet in the forcing step.**
 3. Use one multiplier range for every setup. **To be tested**; test queued.
 4. Rerun 16 and 16t for all setups, and fail a pick whose yearly minimum snow grows by more than 10% of snowfall over the calibration years. **Waits on 3.** Add the snow check only if it is still needed.
+   **24 Dec: the user does not want the snow-growth pick rule; the forcing should be right instead.** Do not add it. Gulkana's top band still gains snow with the factor, so that is the forcing problem to solve.
+5. Every new calibration uses a build with SUMMA entry -112 (sunlight on slopes) and the start files corrected 24 Dec (see HANDOFF_breakup.md). The queued range test has neither.
 
 Rules and bounds must be identical for added-data and general setups and for every glacier. If added data seems to need something different, fix its forcing. Reservoir constants (searched everywhere), albedo rules and Gulkana's air cooling stay as they are.
 
