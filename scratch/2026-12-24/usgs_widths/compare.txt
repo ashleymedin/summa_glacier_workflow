@@ -1,0 +1,16 @@
+Wolverine: USGS n=106, 15.3 m at mean flow 5.28; measured within 0.6-1.6x of it n=38, median 17.7, quartiles 12.2-24.7; {'Wading': 91, 'Cableway': 15}
+   wolverine_stream_delta: 1 reaches, 11.5-11.5 m, outlet 11.5
+   wolverine_general_stream: 1 reaches, 11.5-11.5 m, outlet 11.5
+Gulkana: USGS n=156, 9.3 m at mean flow 2.34; measured within 0.6-1.6x of it n=17, median 9.1, quartiles 7.6-11.1; {'Wading': 113, 'Cableway': 43}
+   gulkana_stream: 1 reaches, 3.5-3.5 m, outlet 3.5
+   gulkana_general_stream: 1 reaches, 3.5-3.5 m, outlet 3.5
+Lemon: USGS n=122, 15.9 m at mean flow 5.39; measured within 0.6-1.6x of it n=25, median 17.4, quartiles 15.2-18.0; {'Wading': 108, 'Cableway': 14}
+   lemon_stream_grus: 3 reaches, 5.8-16.3 m, outlet 16.3
+   lemon_general_stream: 3 reaches, 5.8-16.3 m, outlet 16.3
+Slate: USGS n=176, 10.5 m at mean flow 2.29; measured within 0.6-1.6x of it n=39, median 13.4, quartiles 9.4-16.0; {'Wading': 110, 'BridgeDownstreamSide': 39, 'BridgeCrane': 8, 'Cableway': 7, 'Unspecified': 7, 'BridgeUpstreamSide': 2, 'Boat': 1, 'Unknown': 1, 'MannedMovingBoat': 1}
+   slate_added_stream: 3 reaches, 7.2-13.8 m, outlet 13.8
+   slate_general_stream: 3 reaches, 7.2-13.8 m, outlet 13.8
+Salcha: USGS n=117, 71.1 m at mean flow 51.5; measured within 0.6-1.6x of it n=52, median 72.8, quartiles 62.7-83.5; {'MannedMovingBoat': 68, 'BridgeCrane': 20, 'Unspecified': 18, 'BridgeDownstreamSide': 8, 'Boat': 3}
+   salcha_general_stream_valley: 10 reaches, 17.1-76.8 m, outlet 76.8
+Matanuska: USGS n=192, 65.4 m at mean flow 120.0; measured within 0.6-1.6x of it n=27, median 62.8, quartiles 44.0-66.3; {'BridgeDownstreamSide': 78, 'Wading': 47, 'BridgeCrane': 32, 'Unspecified': 18, 'MannedMovingBoat': 10, 'Cableway': 3, 'BridgeUpstreamSide': 2, 'RemoteControlledBoat': 2}
+   matanuska_general_stream_valley: 7 reaches, 20.1-74.0 m, outlet 74.0
