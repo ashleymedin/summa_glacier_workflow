@@ -52,11 +52,12 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 | 3 m, Sep 2015, C | -0.2 | 5.5 | 4.0 | 1.3 |
 | area frozen at 3 m, Sep 2015 (0.80 at the start) | 0.86 | 0.07 | 0.09 | 0.75 |
 
-  Snow conductivity decides it. Colder air helps little, because more precipitation falls as snow (peak 194 mm). Flow stays poor in all (NSE -0.6 to -1.5): soil fitted to thin snow.
+  The ground is most sensitive to snow conductivity. Colder air helps little, because more precipitation falls as snow (peak 194 mm). Flow stays poor in all (NSE -0.6 to -1.5): soil fitted to thin snow.
   The cold run changed air temperature only, not humidity or longwave; its forcing copy is deleted (subtract 1.4 K from airtemp to remake it).
 
 ### Next, replacing the list at the end
-1. User to decide the snow conductivity (strm1997 has been the rule everywhere since round 14) and the warm air. Untested: jrdn1991 with colder air and a snowfall multiplier near 1.65, which matches the observed peak.
+1. **Keep strm1997** (user, 24 Dec). It was chosen in round 14 on a measurement: Coldfoot SNOTEL 958's soil heat gives 0.055 W/m/K (0.03-0.09) at 177 kg/m3, and Jordan gives about twice Sturm. Snow at SNOTEL 951 has a similar density, 170-200 kg/m3 from November to March. jrdn1991 above only shows how sensitive the ground is; its colder ground would be right for the wrong reason.
+   Look for the excess heat elsewhere: snow amount (171 mm against 113-154), the warm air, summer heat into the ground (organic mat, forest shade) and heat carried down by water.
 2. Slope sunlight is on branch `slope-sun` (other session). Merge multi-calib into `dynamic-breakup` once it is there, rebuild, laptop and Anvil.
 3. Copy `salcha_added_valley`, `cases.yaml` and `runs/calibrate.py` to Anvil only when other queued jobs cannot pick up the changes by accident; submit the jobs file.
 4. The breakup ratios again over all springs. Also why ratio 0 piles ice to 17-35 m.
