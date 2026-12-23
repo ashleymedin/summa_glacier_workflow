@@ -16,7 +16,7 @@ Rules and bounds must be identical for added-data and general setups and for eve
 
 | Job | What | Estimated start, seen 23 Dec |
 |---|---|---|
-| 22906912 | range test, round name `range1` | 28 Dec 20:30 |
+| 22906912 | range test, round name `range1` | 28 Dec 20:10 |
 | 22888231 | eval-r16 | 24 Dec 14:15 |
 | 22888196, 22888197, 22888201 | Slate valley searches | 24 Dec 13:37 to 14:15 |
 
@@ -30,7 +30,7 @@ Rules and bounds must be identical for added-data and general setups and for eve
    - flow in both periods: `scratch/2026-12-23/forcing/score.py <run folder>`
    - melt dates: `scratch/2026-12-22/season_truth/snow_truth.py <domain> <run folder>`
    - snow growth: `scratch/2026-12-23/snow_rule/ratio.py <label suffix>`
-   - The test changes two things, the range and the land-height build. Compare against the earlier picks rerun with label `height`, not only the original round. Use `height2` where there is one (wolverine_added_10b 464, gulkana_general 461): the `height` runs were made before the start-file fix, 92c0abd7, so rerun the others first, on `summa`. The picks are wolverine_added_10b calibration_r16 (464), wolverine_general calibration_r15_noflow (392), gulkana_added_10b calibration_r16_s43 (261, 434) and gulkana_general calibration_r16 (461), so not all are round 16 seed 42.
+   - The test changes two things, the range and the land-height build. Compare against the earlier picks rerun with label `height2`, all done, not only the original round. The picks are wolverine_added_10b calibration_r16 (464), wolverine_general calibration_r15_noflow (392), gulkana_added_10b calibration_r16_s43 (261, 434) and gulkana_general calibration_r16 (461), so not all are round 16 seed 42.
 3. If one range holds, put the factor in the forcing step for all eight setups, leaving glacier stake snowfall unchanged; use one range; rebuild the cases; rerun 16 and 16t. If it does not, show the user where it fails before changing anything. Slate's search waits (see open questions).
 4. Then redo:
    - `glacier.tex`: numbers and figures, plus the factor, and the snow check if used
@@ -64,16 +64,25 @@ Water temperature RMSE, K, to September 2022 / after:
 
 Gulkana has 0.1 km of mapped side channel, too little for a tributary. Slate already has a reach in each GRU.
 
-Water-balance factor: one multiplier on rain and upland snowfall that makes WY2006-15 flow volume match the gauge (`scratch/2026-12-23/forcing/water_factor.py`). It is fitted to 2006-15, so only later years test it. Most factors, and all the runs with the factor, predate the start-file fix; recompute them before the factor goes into the forcing.
+Water-balance factor: one multiplier on rain and upland snowfall that makes WY2006-15 flow volume match the gauge (`scratch/2026-12-23/forcing/water_factor.py`). It is fitted to 2006-15, so only later years test it. Recomputed 23 Dec from `height2` runs of every pick, all on merged multi-calib (`land_height/rest.sh`), and run as label `factor2` (`forcing/factor2_run.sh`). Flow NSE WY06-15 / after, nothing refitted:
 
-| Basin | Factor, added | Factor, general | Added pick, flow NSE WY06-15 / after | With the factor |
+| Setup | Pick | Factor | Without | With |
 |---|---|---|---|---|
-| Wolverine | 1.60 (1.69 from `height2`) | 0.58 | 0.84 / 0.84 | 0.87 / 0.86 |
-| Gulkana | 1.4-1.5 | 2.35 (2.39 from `height2`) | 0.87 / 0.72 | 0.86 / 0.77, no snow pile |
-| Lemon | 1.56 | 1.66 | 0.67 / 0.62 | 0.76 / 0.73 |
-| Slate | 1.3-1.4 | 1.4 | 0.39 / 0.42 | 0.25 / 0.39, worse |
+| Wolverine added | 464 | 1.69 | 0.83 / 0.83 | 0.87 / 0.85 |
+| Wolverine general | 392 | 0.61 | 0.88 / 0.84 | 0.87 / 0.84 |
+| Gulkana added | 261 | 1.42, run at 1.5 | 0.80 / 0.73 | 0.82 / 0.72 |
+| Gulkana added | 434 | 1.56, run at 1.5 | 0.87 / 0.73 | 0.86 / 0.77 |
+| Gulkana general | 461 | 2.39 | 0.89 / 0.71 | 0.89 / 0.75 |
+| Lemon added | 819 | 1.56 | 0.67 / 0.62 | 0.76 / 0.73 |
+| Lemon general | 625 | 1.67 | 0.75 / 0.72 | 0.75 / 0.72 |
+| Slate added | 1125 | 1.27 | 0.39 / 0.41 | 0.33 / 0.39 |
+| Slate general | 1137 | 1.42 | 0.43 / 0.44 | 0.08 / 0.23 |
 
-With the factor, snow on the lower bands leaves within 2 days of the images at Wolverine and 7 at Gulkana. The top bands are still 29 and 61 days late, and Lemon's lowest band 63. PRISM was tried as a common fix and gives Gulkana too little (1.1 m against about 2.1 m needed).
+Snow with the factor: only Gulkana's top band (2030 m, 2.4 km2) grows. Growth WY06-15 against snowfall, limit 10% (`snow_rule/bands.py`): Gulkana added 9% (261 at 1.4), 12% (434 at 1.45), 16-17% (both at 1.5); general 4%. The first two runs predate the start-file fix. The Gulkana added range in the range test, 1.16-1.81, reaches well past this.
+
+Days the model melts out after the images, lowest to top band, without / with the factor: Wolverine added -1, -12, 21 / -1, -12, 20; Wolverine general 1, -19, -2 / 7, -14, 7; Gulkana added 261 -1, -10, 12 / 6, -3, never bare; Gulkana general 3, -2, 35 / 1, -5, 18. PRISM was tried as a common fix and gives Gulkana too little (1.1 m against about 2.1 m needed).
+
+Water temperature RMSE, K, to September 2022 / after, without and with the factor: Wolverine added with the tributary 0.39 / 0.38 and 0.39 / 0.39; Wolverine general with it 0.69 / 0.85 and 0.61 / 0.79; Lemon added 1.01 / 0.86 and 1.05 / 0.89; Lemon general 0.96 / 0.78 and 1.08 / 0.91.
 
 ## Open questions
 
