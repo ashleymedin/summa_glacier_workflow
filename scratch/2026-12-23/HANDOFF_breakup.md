@@ -120,8 +120,8 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 ## Branches, 23 Dec 08:30
 | Branch | Commit | State |
 |---|---|---|
-| multi-calib | 84cede3f | pushed; upland-height and `streamSnowWidth` merged by the other session |
-| dynamic-breakup | 6a9db771 | multi-calib bc480014 merged in. Before the header-only commit, with breakup off, bit-identical to multi-calib on gulkana_wolverine. Merging it into multi-calib waits on the user's yes |
+| multi-calib | 6a9db771 | `dynamic-breakup` merged on 24 Dec (user), breakup off by default (`streamBreakupRatio` -1); `summa/bin` rebuilt; not pushed |
+| dynamic-breakup | 6a9db771 | multi-calib bc480014 merged in. Before the header-only commit, with breakup off, bit-identical to multi-calib on gulkana_wolverine. Merged into multi-calib, same commit |
 | develop | 0e6f480b | has the two upland-height commits; `streamSnowWidth` left out, it is stream code |
 
 - Tests on dynamic-breakup: bundled stream temperature, gulkana_wolverine calibration (8 trials), Salcha at ratio 0.5 to June 2005. On develop: bundled mizuRoute, gulkana_wolverine. All pass.
