@@ -138,4 +138,20 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 | both | 0.80 / 0.76 | 0.88 / 0.84 | 0.78, 0.75, 0.83, 1.94 | 1.03 / 0.89 |
 
 - July and August are still about a quarter short with both. Stake snowfall can include blown and avalanched snow, so 1.43 may be high for rain; the trial used one factor everywhere, not one per HRU.
-- Proposed, waiting on the user: scale Lemon's added-data rain by each HRU's stake factor in the forcing, keep the 0.8-1.25 search range, and leave the stores to the calibration.
+- User, 24 Dec: scale rain by each HRU's stake factor, as a rule for every added-data basin with no rain gauge. Tested next.
+
+## Rain rule for basins without a rain gauge, 24 December (`scratch/2026-12-24/lemon_rain/`, `rain_gauges/`)
+
+- Lemon does have a rain gauge: the USGS 1280 m station, 18 July to 30 September 2026 only, 1.9-2.1 times the airport after undercatch (`scratch/2026-11-26/lemon1280/rain_grad.py`), about 1.3-1.4 times the forcing there against the stakes' 1.7 for snow.
+- Pick 819 with rain scaled in the forcing (`build.py`, `run.sh`), rain multiplier 1, nothing refitted. Basin rain 1948 mm/yr with the stakes, 1566 with the gauges (airport by month, raised to the 1280 m ratio), 1656 now. "Fast" is the faster stores above:
+
+| Run | Flow NSE WY06-15 / after | Volume | July, August, December | Water RMSE, K |
+|---|---|---|---|---|
+| now | 0.67 / 0.62 | 0.81 / 0.76 | 0.69, 0.66, 2.50 | 0.99 / 0.85 |
+| gauges | 0.66 / 0.62 | 0.79 / 0.74 | 0.68, 0.65, 2.40 | 0.99 / 0.86 |
+| stakes | 0.71 / 0.68 | 0.86 / 0.82 | 0.72, 0.71, 2.65 | 0.99 / 0.85 |
+| gauges, fast | 0.74 / 0.69 | 0.78 / 0.74 | 0.75, 0.70, 1.61 | 1.04 / 0.92 |
+| stakes, fast | 0.80 / 0.76 | 0.86 / 0.81 | 0.78, 0.75, 1.77 | 1.05 / 0.91 |
+
+- Slate, Salcha and Matanuska have no stakes, so the rule cannot apply. Forcing over gauge catch, May-September (`rain_gauges/compare.txt`, no undercatch correction): Slate 1.16 at Coldfoot; Salcha 1.50 at 475 m, 0.98 at 850 m; Matanuska 2.51 at Palmer, 1.73 at Spring Creek, 0.83 at 820 m (gauges 16 km or more off).
+- Waiting on the user: stakes or gauge for Lemon. Recommended: stakes, because `correct_forcing_to_station.py --gauge-rain` already leaves out any gauge with under a year of record. Neither is in the case yet.
