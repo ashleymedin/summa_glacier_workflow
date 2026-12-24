@@ -269,7 +269,7 @@ LOW_FLOW = 0.3  # fraction of the lowest observed days the flow_low target score
 
 
 def config_text(case, run_dir, settings, work, start, end, score_start, score_end, algorithm, n_samples,
-                population, temperature, search=SEARCHES["paper1"], pinned=None, targets=None, seed=42, geodetic_base=None, obs_files=None):
+                population, temperature, search=SEARCHES["paper1"], pinned=None, targets=None, seed=42, geodetic_base=None, obs_files=None, resume=None):
     """The calibration driver's TOML for one search or one pinned trial; every pinned value is held by equal
     bounds, which override the search's own (pin_settings also pins the plain names in the parameter files).
     Every member of an ordered chain is searched."""
@@ -394,7 +394,7 @@ write_aligned = false
             lines.append(f'\n\n[[parameter_dependencies.remainder]]\n\nparameter = "frac_silt{at}"\n'
                          f'of        = ["frac_sand{at}", "frac_clay{at}"]\n')
     if algorithm == "nsga2":
-        lines.append(f"\n[calibration.nsga2]\n\npopulation_size = {population}\n")
+        lines.append(f"\n[calibration.nsga2]\n\npopulation_size = {population}\n" + (f'resume = "{resume}"\n' if resume else ""))
     if "discharge" in targets:
         lines.append(f'''
 
@@ -589,6 +589,19 @@ def driver_done(work):
             and bool(glob.glob(os.path.join(work, "output", "*_calibration.nc"))))
 
 
+def set_aside(work):
+    """Move a stopped search's trials file to <work>_part<k>.nc for the next run to continue; None if no generation finished."""
+    found = sorted(glob.glob(os.path.join(work, "output", "*_calibration.nc")))
+    parts = sorted(glob.glob(f"{work}_part*.nc"), key=lambda f: int(f[len(work) + 5:-3]))
+    if found:
+        with nc4.Dataset(found[0]) as d:
+            done = np.ma.count(d["population"][0]) == d["population"].shape[1]
+        if done:
+            parts.append(f"{work}_part{len(parts) + 1}.nc")
+            shutil.move(found[0], parts[-1])
+    return parts[-1] if parts else None
+
+
 def run_driver(work, config, settings, ranks):
     if os.path.isdir(work):
         shutil.rmtree(work)
@@ -659,6 +672,7 @@ def main():
     p.add_argument("--name", default="calibration",
                    help="folder of the calibration in <case>; its evaluation is <name>_evaluation")
     p.add_argument("--cal-end", help="calibrate: end the calibration years here (YYYY-MM-DD) instead of at the case's, for a cheap test")
+    p.add_argument("--resume", action="store_true", help="calibrate: continue the stopped search of this name from its last whole generation; a finished one is kept")
     p.add_argument("--score-start", help="calibrate: score from here (YYYY-MM-DD); the run still starts at the case's, so the glacier has its history")
     p.add_argument("--pin-trial", metavar="NAME:SAMPLE",
                    help="calibrate: hold every searched parameter but the stream ones (STREAM_ONLY) at that trial of "
@@ -678,6 +692,9 @@ def main():
         cal1 = a.cal_end
     if a.mode == "calibrate":
         work = os.path.join(run_dir, a.name)
+        if a.resume and driver_done(work):
+            print(f"{work} is finished")
+            return
         search = search_for(a.case, a.search)
         for q, b in [s.split("=") for s in a.add + a.bounds]:  # --add appends a parameter, --bounds sets the range of one already searched
             lo, hi = (float(x) for x in b.split(","))
@@ -700,7 +717,7 @@ def main():
         config = config_text(a.case, run_dir, settings, work, cal0, cal1, a.score_start or cal0, cal1,
                              "nsga2", a.population * a.generations, a.population, temperature=a.search in ("stream", "stream_ice") or no_ice_temp(a.case),
                              search=search, pinned=pinned, targets=a.targets, seed=a.seed, geodetic_base=cal0,
-                             obs_files=dict(s.split("=") for s in a.obs))
+                             obs_files=dict(s.split("=") for s in a.obs), resume=set_aside(work) if a.resume else None)
         run_driver(work, config, settings, a.ranks)
         print(f"calibration written to {calibration_file(work)}")
         return

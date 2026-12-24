@@ -180,3 +180,18 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 - **Matanuska needs multi-calib 92d58eef or later** (develop 570a914e): before it, the yearly glacier update sorted the 600 x 795 grid by insertion, minutes per glacier. summa_r17 and Anvil do not have it.
 - Snow test (`snow.sh`, `read_snow.py`, `snow.txt`), WY2005-09, uncalibrated, upland snowfall x1, x0.5, x0.25. All 10 stay frozen at 3.2 m in all three. At x1 nine warm to -0.0 to -0.3 C by WY2009 (HRU 8 cools to -1.6); at x0.5 they end at -0.2 to -1.6; at x0.25 most reach -2 to -5, colder than the map. Summer thaw at x1 0.8-2.0 m against the map's 0.9-2.5 m. Not tested above x1 or beyond five years.
 - So too much snow is not shown to be the cause: April 2005 basin SWE is 864 mm against SWEML's 820, the upland's 404. Later years cannot be compared, since the glacier accumulation zones carry snow over (1884 against 773 by 2009).
+
+## Round 17 searches on the valley layout, submitted 25 Dec 04:30 JST (user's OK 24 Dec night)
+Scripts and job files in `scratch/2026-12-25/breakup17/`. Anvil copy `/anvil/scratch/x-avanb/gw_breakup` (its own; `sync.sh CASE...` fills it), build `summa_r17f` (47f7aeea), queue `wide`.
+
+| Job | Search (seeds 42 and 43, 32 x 15 trials) | Targets |
+|---|---|---|
+| 22940325 | `salcha_added_valley`, station-corrected air | discharge, SNOTEL snow (KGE) |
+| 22940326 | `salcha_general_valley`, raw forcing | discharge, SWEML snow (correlation; `SWE_METRIC=corr`) |
+| 22940336 to 22940339 | `matanuska_general_valley`, a chain | discharge, WGMS mass balance |
+
+- Runs go to `calibration_r17` and `calibration_r17_s43`, each evaluated in the same job. `f_impede` stays 2, as in every 17; only the 17t searches vary it.
+- Matanuska is slow: 17-42 min for four years, against 4-5 min at Salcha, so the 12 h limit of `wide` does not hold a search. `calibrate.py calibrate --resume` continues a stopped search from its last whole generation (its trials file kept as `<name>_part<k>.nc`), and each job of the chain waits for the one before. If the fourth ends early, submit another. Job 22940335 (debug) tests the resume; it must pass before 22940337 starts.
+- Start states: Salcha general has areas 22 and 25-28 spun up and the other 23 from the permafrost map; Salcha added starts all 28 from the map.
+- **Check the snow amount of a pick before trusting it.** SWEML's correlation barely changes between trials, so the balanced pick can trade snowfall away. At Matanuska check that the ten mapped permafrost HRUs stay frozen.
+- Afterwards: refit the breakup ratio on the Salcha pick.
