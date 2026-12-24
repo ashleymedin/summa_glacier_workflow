@@ -226,7 +226,7 @@ Round 17's balanced Gulkana picks (added 414 s43, general 381), WY2006-26, from 
 
 ## Macropore flow through frozen soil, 24 December (`scratch/2026-12-24/macropore_ice/`)
 
-SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9), and it opened on the liquid head, which counts ice as soil, not on the liquid water (e4d14e17). Branches `macropore-ice` (first) and `macropore-liquid` (both; `summa_mpliq`), off multi-calib, not merged; derivatives match finite differences. Slate 477 (tundra snow 0.20) and general 437, nothing refitted, WY2006-15 (`run.sh`, `jobs*`, `flow.py`, `leak.py`, `ground.py`):
+SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9), and it opened on the liquid head, which counts ice as soil, not on the liquid water (e4d14e17). Branches `macropore-ice` (first) and `macropore-liquid` (both; `summa_mpliq`); merged to multi-calib 24 December with f_impede 2, `summa/bin` rebuilt, not on develop or Anvil; derivatives match finite differences. Slate 477 (tundra snow 0.20) and general 437, nothing refitted, WY2006-15 (`run.sh`, `jobs*`, `flow.py`, `leak.py`, `ground.py`):
 
 | f_impede with both | Slate January, m3/s (gauge 0; before 0.28) | Slate NSE (before 0.46) | Gulkana general NSE (before 0.867) |
 |---|---|---|---|
