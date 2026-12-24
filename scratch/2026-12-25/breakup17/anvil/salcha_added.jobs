@@ -1,0 +1,3 @@
+# Salcha on valley floor, upland and alpine HRUs, added data, round 17's search (snow by KGE)
+salcha_added_valley calibration_r17 --search domain --population 32 --generations 15 --seed 42 --targets discharge snotel_swe
+salcha_added_valley calibration_r17_s43 --search domain --population 32 --generations 15 --seed 43 --targets discharge snotel_swe

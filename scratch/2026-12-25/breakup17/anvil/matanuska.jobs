@@ -1,0 +1,3 @@
+# Matanuska on valley floor, upland and alpine HRUs, general setup, round 17's search
+matanuska_general_valley calibration_r17 --search domain --population 32 --generations 15 --seed 42 --targets discharge wgms_amce
+matanuska_general_valley calibration_r17_s43 --search domain --population 32 --generations 15 --seed 43 --targets discharge wgms_amce

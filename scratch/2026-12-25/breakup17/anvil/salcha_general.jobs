@@ -1,0 +1,3 @@
+# Salcha on valley floor, upland and alpine HRUs, general setup, round 17's search; SWE_METRIC=corr, as Slate general
+salcha_general_valley calibration_r17 --search domain --population 32 --generations 15 --seed 42 --targets discharge sweml_swe
+salcha_general_valley calibration_r17_s43 --search domain --population 32 --generations 15 --seed 43 --targets discharge sweml_swe
