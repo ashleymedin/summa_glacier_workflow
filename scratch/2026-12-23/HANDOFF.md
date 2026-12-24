@@ -31,6 +31,13 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 - **Do not run `sync.sh` on Anvil until 22888231 has finished**: it would push the new channel widths into cases that job evaluates.
 - The other queued jobs (Salcha, ida12, oos12, grid_*) are not part of this work.
 
+## Running on the laptop, 24 December 11:44 to 26 December 07:30 (`scratch/2026-12-24/r17/run.sh`, log `run.log`)
+
+- Wolverine and Gulkana, 17 (`calibration_r17`, `_s43`) then 17t (`onestage_17t`, then `onestage_s43_17t` as time allows): rounds 16 and 16t again with the current forcing ranges, widths and start files. Wolverine's 17t uses the side-channel cases. Do not submit these again on Anvil.
+- SUMMA is `../summa_r17` (bc480014, as Anvil's `~/models/summa_r17`); do not rebuild or remove it.
+- **Until it ends, do not change** the `summa_inputs` of wolverine_added_10b, wolverine_general, gulkana_added_10b, gulkana_general, wolverine_delta_trib, wolverine_general_trib, gulkana_stream and gulkana_general_stream, their forcing, or `runs/calibrate.py`: every trial reads them. Keep other laptop jobs small.
+- A search cut off at the stop continues with `calibration.resume` set to its calibration.nc.
+
 ## Changed 24 Dec by the breakup session (user's decisions)
 
 - `funcSoilWet` corrected in SUMMA (362221aa, entry -113, on multi-calib; `summa/bin` rebuilt 24 Dec). Wolverine, Gulkana and Lemon picks do not change (NSE to 0.01); permafrost ground does.
