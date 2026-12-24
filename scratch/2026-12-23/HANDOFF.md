@@ -250,6 +250,9 @@ SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9)
 
 - The cold ground and missing flow of the general setup are its pick, r16 trial 437: snowfall multiplier 0.37, peak snow 15-43 mm a year against SWEML's 178-297. The snow target is SWEML's correlation, blind to the amount: it spans 0.888-0.914 along the front, and the span-scaled balanced rule gives up discharge NSE 0.61 to 0.29 for it. Raw ERA5 brings about 190 mm of cold-season precipitation a year.
 - Best-discharge trial 374 (seed 43): snowfall 0.75, rain 1.6. Rerun from the map's start with `slate.sh` (label snow75).
+- Result (437, then 374, both on the fixed macropore flow at f_impede 2): NSE 0.26, 0.60; volume 0.69, 0.89; May 1.7, 4.1 m3/s (gauge 5.7); peak snow 15-43, 37-109 mm; ground near 3 m, WY2006-08, -5.4 to -6.2, -2.2 to -3.3 C (map -1.1 to -3.6). Still short in June (1.6 against 4.3).
+- Added 477 with tundra 0.16: tundra ground -2.9 to -3.5 C in WY2006-08, -2.1 to -3.0 in WY2013-15 (map -2.2 to -3.6); forest warms from -1.1/-1.3 to -0.2/-0.4 (map -1.1 to -1.6). NSE 0.42, as at 0.20 (0.43).
+- Proposed rule, not decided: NSE and correlation both have 1 as their ideal, so take the distance to 1 without scaling by span; that picks 374.
 - A new Slate general search with this target and rule will land in the same place. The target or the rule has to change first (user's decision); its search is on hold.
 - Added data: `tundra_snow_k: 0.16` (cases.yaml) puts 0.16 W/m/K snow on the tundra HRUs, forest 0.06, in all four added cases.
 - `spin.sh`: the four stream cases spun up again on summa_r17f, permafrost HRUs from the map.
