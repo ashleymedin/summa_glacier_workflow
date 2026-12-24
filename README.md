@@ -37,8 +37,8 @@ Landsat or Sentinel-2 scene with the least cloud and snow, writing areas, classe
 
 `acquire_station_weather.py` writes hourly weather from a NOAA ISD station (an airport) or a USGS NWIS weather station in the
 station-folder layout `correct_forcing_to_station.py` reads; its `--correct` picks the variables to correct, so Lemon Creek
-corrects only precipitation, to Juneau Airport and the stakes. Its `snotel` source writes a SNOTEL's hourly air temperature, which
-`correct_forcing_to_station.py --temp-station` takes alone. `wet_day_correction.py` gives the forcing a station's share of wet
+corrects only precipitation, to Juneau Airport and the stakes. Its `snotel` source writes a SNOTEL's hourly air temperature.
+`wet_day_correction.py` gives the forcing a station's share of wet
 days, keeping ERA5's monthly totals, into a folder of `forcing/SUMMA_input` that a case names as its `forcing:` (Slate Creek:
 `wet_days_bettles`, Bettles airport's 0.01 in gauge).
 
@@ -111,7 +111,23 @@ carbon into `attributes/soil_organic`; both print the values per upland HRU, the
    precipitation rates, the fields of the 2008–2022 record. `remap_forcing.py` takes every month to the HRUs
    by overlap area and lapses air temperature at 6.5 K km⁻¹ from the cells' elevation to the HRU's
    (`forcing/SUMMA_input`); it reproduces SYMFLUENCE's Gulkana forcing to float precision. The general domains scale the wind by month to CHELSA with one basin-wide ratio (`wind_climatology_basin`).
-6. **forcing.** The station correction:
+6. **forcing.** Two setups, one rule for every basin:
+   - **general**: global data only, the forcing of step 5 as it is;
+   - **added**: the same forcing corrected to the basin's own stations, into `forcing/SUMMA_input/station_corrected`, which the
+     case names as `forcing: station_corrected`. The domain YAML names the stations (`observations: station_weather:`) and the
+     variables to correct (`correct:`, default all). A basin without a weather station takes its nearest SNOTELs, which give air
+     temperature only: two set the monthly lapse rate, one (`temp_station:`) keeps the forcing's own. The forcing's
+     relative humidity is then kept. `wet_days:` first gives the forcing an airport's share of wet days.
+
+   | Basin | Stations | Corrected |
+   | --- | --- | --- |
+   | Wolverine | USGS glacier stations | all, snowfall to the stakes |
+   | Gulkana | USGS glacier stations | all, snowfall to the stakes |
+   | Lemon Creek | Juneau Airport, USGS glacier station | all but the rain amount, snowfall to the stakes |
+   | Slate Creek | SNOTEL 958, Bettles airport | air temperature, wet days |
+   | Salcha | SNOTEL 951 and 952 | air temperature |
+
+   The correction:
    - air temperature by an offset per HRU, month and wet or dry hour;
    - humidity by a ratio on the same split;
    - shortwave and pressure by one ratio per HRU;

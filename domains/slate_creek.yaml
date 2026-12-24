@@ -1,5 +1,5 @@
 # Slate Creek, Brooks Range, Alaska: USGS 15564879 Slate C at Coldfoot, no glacier, discontinuous permafrost; built without SYMFLUENCE (upland:)
-# No weather station: the general setup's forcing (pressure-level free air, CHELSA precipitation and wind), as an ungauged basin.
+# General setup: raw forcing (pressure-level free air, CHELSA precipitation and wind), as an ungauged basin. Added-data setup: the station step below.
 project_dir: data/domain_SlateCreek
 bounding_box: 67.36/-150.26/67.15/-149.62       # lat_max/lon_min/lat_min/lon_max
 pour_point: 67.2544444/-150.1772222             # lat/lon of the gauge
@@ -35,6 +35,9 @@ precip_climatology: data/external/CHELSA/CHELSA_bio12_1981-2010_V.2.1_SlateCreek
 wind_climatology: data/external/CHELSA/CHELSA_sfcWind_1981-2010_V.2.1_SlateCreek.tif   # by month, each HRU's raw wind scaled to CHELSA's mean over it (acquire_climatology.py)
 wind_climatology_basin: true                     # one basin-wide ratio on every HRU, as the general glacier setups
 observations:
+  station_weather:                              # hourly, for the forcing correction (acquire_station_weather.py)
+    - {source: isd, station: "70174026533", name: bettles, first: 2006-06, last: 2011-09}
+    - {source: snotel, station: "958:AK:SNTL", name: coldfoot_snotel}   # Coldfoot, 326 m
   streamflow: {source: usgs, gauge: "15564879"}
   stream_temperature: {site: "15564879"}         # daily, open-water season, from May 1998
   grace: true
@@ -42,3 +45,9 @@ observations:
 cold_start: 2004-10
 soil_offset: 1.5
 ice_temp: -1.0
+
+stations: observations/stations
+# added-data setup: Bettles airport's share of wet days (80 km), then air temperature to Coldfoot SNOTEL 958, in HRU 7
+wet_days: {station: "193:bettles", fit_years: [2006, 2011]}
+temp_station: 326
+correct: [airtemp]

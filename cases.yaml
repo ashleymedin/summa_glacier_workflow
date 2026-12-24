@@ -1052,7 +1052,7 @@ slate_added_stream:
   template: tests/wolverine/summa_inputs
   first_month: 2004-10
   last_month: 2026-07
-  forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
+  forcing: station_corrected                    # Bettles' share of wet days, air to Coldfoot SNOTEL 958 (domains/slate_creek.yaml)
   copy_forcing: false
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
@@ -1081,7 +1081,7 @@ slate_added_stream_valley:  # slate_added_stream on valley floor, upland and alp
   template: tests/wolverine/summa_inputs
   first_month: 2004-10
   last_month: 2026-07
-  forcing: wet_days_bettles                     # Bettles' share of wet days, ERA5's monthly totals kept
+  forcing: station_corrected                    # Bettles' share of wet days, air to Coldfoot SNOTEL 958 (domains/slate_creek.yaml)
   copy_forcing: false
   upland_precip: shared                         # one rain multiplier (liquidPrecipMultip) for the upland and the glaciers, the upland snowfall apart
   precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
@@ -1136,7 +1136,7 @@ slate_added:
   template: tests/wolverine/summa_inputs
   first_month: 2004-10
   last_month: 2026-07
-  forcing: wet_days_bettles
+  forcing: station_corrected                    # Bettles' share of wet days, air to Coldfoot SNOTEL 958 (domains/slate_creek.yaml)
   copy_forcing: false
   upland_precip: shared
   precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
@@ -1176,7 +1176,7 @@ slate_added_valley:  # slate_added on valley floor, upland and alpine HRUs (doma
   template: tests/wolverine/summa_inputs
   first_month: 2004-10
   last_month: 2026-07
-  forcing: wet_days_bettles
+  forcing: station_corrected                    # Bettles' share of wet days, air to Coldfoot SNOTEL 958 (domains/slate_creek.yaml)
   copy_forcing: false
   upland_precip: shared
   precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched

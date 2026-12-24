@@ -13,6 +13,8 @@ copies of the forcing.  Longwave is copied unchanged.
             specific humidity, the station's from its relative humidity at the HRU's temperature (above) and
             pressure (below, or the forcing's without a barometer).
             Where the station has no humidity, --spechum-ratios supplies them (spechum_ratio_from_campaign.py)
+            Without either (a SNOTEL has only temperature), the ratio that keeps the forcing's relative humidity at the
+            corrected temperature
   SWRadAtm  multiplied, per HRU: the ratio of summed station to summed forcing incoming shortwave
   airpres   multiplied, per HRU: the ratio of mean station pressure, carried hypsometrically to the HRU
             elevation, to mean forcing pressure
@@ -426,12 +428,18 @@ def main():
     # variables left out of --correct keep the forcing's values, here and in the precipitation phase below
     if "airtemp" not in a.correct:
         offset[:] = 0.0
+    if "airtemp" not in a.correct or a.temp_station is not None:
         remap = os.path.join(a.forcing, "remap.csv")  # the forcing's own lapse, for the snowfall phase and SUMMA's tempLapseRate
         if os.path.exists(remap):
             row = next(r for r in csv.reader(open(remap)) if r and r[0] == "lapse_rate_K_per_km")
             lapse[1:] = np.array(row[1:13], float) / 1000.0
     if "spechum" not in a.correct:
         q_ratio[:] = 1.0
+    if "airtemp" in a.correct and not has_rh and not a.spechum_ratios:  # a temperature-only station: the forcing's relative humidity is kept
+        es = lambda t: np.exp(17.67 * (t - 273.15) / (t - 29.65))
+        t_new = frc["airtemp"] + offset[wet, month[:, None], np.arange(nh)[None, :]]
+        q_same_rh = frc["spechum"] * es(t_new) / es(frc["airtemp"])
+        q_ratio = by_type(lambda ok, j: q_same_rh[ok, j].mean() / frc["spechum"][ok, j].mean(), lambda j: np.ones(len(hours), bool), 1.0)
     for v in ("SWRadAtm", "airpres"):
         if v not in a.correct:
             ratio[v][:] = 1.0

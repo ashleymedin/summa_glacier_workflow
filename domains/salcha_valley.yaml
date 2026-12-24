@@ -44,6 +44,9 @@ precip_climatology: data/external/CHELSA/CHELSA_bio12_1981-2010_V.2.1_Salcha.tif
 wind_climatology: data/external/CHELSA/CHELSA_sfcWind_1981-2010_V.2.1_Salcha.tif   # by month, each HRU's raw wind scaled to CHELSA's mean over it (acquire_climatology.py)
 wind_climatology_basin: true                     # one basin-wide ratio on every HRU, as the general glacier setups
 observations:
+  station_weather:                              # hourly, for the forcing correction (acquire_station_weather.py)
+    - {source: snotel, station: "951:AK:SNTL", name: snotel_951}   # Teuchet Creek, 475 m, 5 km outside the basin
+    - {source: snotel, station: "952:AK:SNTL", name: snotel_952}   # 850 m, 10 km outside
   streamflow: {source: usgs, gauge: "15484000"}
   stream_temperature: {site: "15484000"}
   grace: true
@@ -51,3 +54,7 @@ observations:
 cold_start: 2004-10
 soil_offset: 1.5
 ice_temp: -1.0
+
+stations: observations/stations
+# added-data setup: air temperature to the two SNOTELs by their monthly lapse rate, as Wolverine's, Gulkana's and Lemon Creek's to their stations
+correct: [airtemp]

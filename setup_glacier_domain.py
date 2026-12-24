@@ -17,7 +17,8 @@ Steps, in order (--steps picks some; the default is all of them):
             (start_aspect.py writes the aspects and net slopes into start files already built)
   era5      acquire_era5.py and acquire_era5_levels.py over the YAML's forcing_period (months not yet in
             forcing/raw_data and raw_levels), then remap_forcing.py: forcing/SUMMA_input
-  forcing   spechum_ratio_from_campaign.py (if the YAML names a campaign) and correct_forcing_to_station.py:
+  forcing   wet_day_correction.py (YAML with wet_days:), spechum_ratio_from_campaign.py (if the YAML names a campaign) and
+            correct_forcing_to_station.py (temp_station: names one station, as a SNOTEL, to take the temperature from alone):
             forcing/SUMMA_input/station_corrected
   coldstate glacier_cold_state.py: attributes_glac.nc and coldstate_glac.nc, started from cold_start
 
@@ -82,8 +83,16 @@ def main():
     if "forcing" in a.steps:
         forcing = os.path.join(project, "forcing", "SUMMA_input")
         attributes = os.path.join(project, "settings", "SUMMA", "attributes.nc")
-        args = [py, os.path.join(HERE, "correct_forcing_to_station.py"), forcing,
+        source = forcing
+        if c.get("wet_days"):  # a station's share of wet days first, the forcing's monthly totals kept
+            w = c["wet_days"]
+            source = os.path.join(forcing, "wet_days_" + w["station"].split(":")[1])
+            run(py, os.path.join(HERE, "wet_day_correction.py"), forcing, os.path.join(project, c["stations"], w["station"]), source,
+                "--fit-years", *w["fit_years"])
+        args = [py, os.path.join(HERE, "correct_forcing_to_station.py"), source,
                 os.path.join(project, c["stations"]), attributes, os.path.join(forcing, "station_corrected")]
+        if c.get("temp_station"):
+            args += ["--temp-station", str(c["temp_station"])]
         if c.get("stakes"):
             args += ["--stakes", os.path.join(project, c["stakes"])]
         if c.get("gauge_shield"):
