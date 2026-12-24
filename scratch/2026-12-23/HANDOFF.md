@@ -18,6 +18,8 @@ Precipitation evidence, forcing before any multiplier (`forcing/prism.py`, `scra
 - Gulkana added: 1851 mm/yr against PRISM's 1103. No sign it needs more.
 - Wolverine added: 1890 mm/yr, scaled to the 990 m gauge, against PRISM's 4070. The sources disagree.
 
+**User's rule, 24 Dec: gauges set rain and all precipitation off the glacier; stakes set only snowfall on the ice.** No stake factor or gradient on rain, also in a basin with no gauge. `precipElevGrad` (stake-fitted) still scales all precipitation about each band's mean height; the user may keep it.
+
 Rules and bounds must be identical for every glacier, and for added-data and general setups apart from the rain range in 3. If added data seems to need something different, fix its forcing. Reservoir constants (searched everywhere), albedo rules and Gulkana's air cooling stay as they are.
 
 ## Waiting on Anvil (ssh `anv`)
@@ -144,9 +146,9 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 | both | 0.80 / 0.76 | 0.88 / 0.84 | 0.78, 0.75, 0.83, 1.94 | 1.03 / 0.89 |
 
 - July and August are still about a quarter short with both. Stake snowfall can include blown and avalanched snow, so 1.43 may be high for rain; the trial used one factor everywhere, not one per HRU.
-- User, 24 Dec: scale rain by each HRU's stake factor, as a rule for every added-data basin with no rain gauge. Tested next.
+- Scaling rain by each HRU's stake factor was tested next and rejected (user's rule at the top: gauges, not stakes).
 
-## Rain rule for basins without a rain gauge, 24 December (`scratch/2026-12-24/lemon_rain/`, `rain_gauges/`)
+## Lemon's rain, stakes against gauges, 24 December (`scratch/2026-12-24/lemon_rain/`, `rain_gauges/`)
 
 - Lemon does have a rain gauge: the USGS 1280 m station, 18 July to 30 September 2026 only, 1.9-2.1 times the airport after undercatch (`scratch/2026-11-26/lemon1280/rain_grad.py`), about 1.3-1.4 times the forcing there against the stakes' 1.7 for snow.
 - Pick 819 with rain scaled in the forcing (`build.py`, `run.sh`), rain multiplier 1, nothing refitted. Basin rain 1948 mm/yr with the stakes, 1566 with the gauges (airport by month, raised to the 1280 m ratio), 1656 now. "Fast" is the faster stores above:
@@ -159,7 +161,15 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 | gauges, fast | 0.74 / 0.69 | 0.78 / 0.74 | 0.75, 0.70, 1.61 | 1.04 / 0.92 |
 | stakes, fast | 0.80 / 0.76 | 0.86 / 0.81 | 0.78, 0.75, 1.77 | 1.05 / 0.91 |
 
-- Slate, Salcha and Matanuska have no stakes, so the rule cannot apply. Forcing over gauge catch, May-September (`rain_gauges/compare.txt`, no undercatch correction): Slate 1.16 at Coldfoot; Salcha 1.50 at 475 m, 0.98 at 850 m; Matanuska 2.51 at Palmer, 1.73 at Spring Creek, 0.83 at 820 m (gauges 16 km or more off).
+- Slate, Salcha and Matanuska: forcing over gauge catch, May-September (`rain_gauges/compare.txt`, no undercatch correction): Slate 1.16 at Coldfoot; Salcha 1.50 at 475 m, 0.98 at 850 m; Matanuska 2.51 at Palmer, 1.73 at Spring Creek, 0.83 at 820 m (gauges 16 km or more off).
 - **User, 24 Dec: the rain gauge, not the stakes.** Done for `lemon_grus_snow`, `lemon_stream_grus` and `lemon_stream_trib`: `gauge_rain: rain` and `rain_grad: 0.00066` in `domains/lemon_creek_grus.yaml` (`--gauge-rain-only`, rain alone; snowfall and every other variable are unchanged, `lemon_rain/install.py check`). Precipitation by HRU goes from 3093-3348 to 2761-3620 mm/yr. The old forcing is `station_corrected_rawrain`. Cases spun up again and the tributary case rebuilt by `lemon_rain/rebuild.sh`.
 - July and August stay about a third short with the gauge rain and 819's stores, so the new search has to make that up inside its ranges, or the gap stays.
 - Anvil has the old Lemon forcing until it is synced.
+
+## Ready to search? 24 December (`scratch/2026-12-24/precip_grad/`, `slate_respin/`)
+
+- Anvil has the current SUMMA in `~/models/summa_r17` (bc480014, entry -113, corr metric included), so one build serves every setup. Cases are not synced: eval-r16 (22888231) first.
+- `precipElevGrad` stays (user). At 0, basin rain and snow change by 1-3% and flow NSE by 0.01 at most (Wolverine 464, Gulkana 261). Gulkana's gauges at 1480 and 1725 m give 0.0013 per m for June-August rain and 0.0006 over all hours, against the stakes' 0.0019.
+- Gulkana added: pick 261 is inside the 0.8-1.25 ranges, NSE 0.80 / 0.73, volume 0.85 / 0.94, and no band carries snow over by 2015.
+- Wolverine added: pick 464 with rain and upland snow both at 1.25 instead of 1.21 and 1.71, nothing refitted (label cap125): NSE 0.84 / 0.84, volume 0.90 / 0.93, against 0.83 / 0.83 and 0.94 / 0.98. The new range is enough.
+- Slate: the soil fix cools the spun-up ground by 1-2 C, but it still thaws: 3 m is at -0.1 to 3.2 C against -1.1 to -3.6 on the map, and the Coldfoot borehole is near -1 C at 21-28 m to 2022 (`slate_respin/ground.py`). Not ready.
