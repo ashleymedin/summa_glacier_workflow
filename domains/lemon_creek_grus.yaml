@@ -66,6 +66,7 @@ ice_temp: -1.0
 
 stations: observations/stations
 stakes: observations/storage/mass_balance/Input_LemonCreek_Glaciological_Data.csv
+stake_summer_end: observations/storage/mass_balance/Output_LemonCreek_Glacier_Wide_solutions_calibrated.csv  # stake snowfall counts from its Ba_Date, as the seasonal balance target does
 precip_grad: true
 # every variable corrected, as Wolverine and Gulkana: temperature from the airport lapsed to the 1280 m station
 gauge_shield: SA                                # Juneau Airport's gauge, single Alter assumed
