@@ -220,6 +220,6 @@ Round 17's balanced Gulkana picks (added 414 s43, general 381), WY2006-26, from 
 | added, ctl / map | 0.856 / 0.860 | 0.774 / 0.775 | 406.1 / 406.0 |
 | general, ctl / map | 0.867 / 0.861 | 0.718 / 0.717 | 356.9 / 357.0 |
 
-- The mapped ground does not last: 3.25 m thaws and matches ctl by WY2009-11 on HRU 1 and WY2013-14 on HRU 2 (+1 to +4 C after). HRU 3 stays at or just below 0 C.
+- The mapped ground does not last: 3.25 m thaws and matches ctl by WY2011 on HRU 1 and WY2013-15 on HRU 2 (+1 to +4 C after). HRU 3 stays at or just below 0 C.
 - So the start does not decide Gulkana's flow or balance, and round 17 stands. The warm ground comes from the simulated climate at the surface (HRU 1 surface +1.5 to +4 C, map -1.5 C).
 - Not tested: the stream cases, where ground temperature feeds the stream.
