@@ -1072,6 +1072,7 @@ slate_added_stream:
   permafrost: jorgenson
   organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
   local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}  # SNOTEL 958 soil heat flux under the snow (scratch/2026-12-09/snow_k)
+  tundra_snow_k: 0.16                           # between 0.12 and 0.20, where the ground at 3 m matches the permafrost map (scratch/2026-12-24/slate_ground)
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
 
@@ -1101,6 +1102,7 @@ slate_added_stream_valley:  # slate_added_stream on valley floor, upland and alp
   permafrost: jorgenson
   organic: 0.25                                 # Coldfoot black spruce and tussock mats are 0.2-0.3 m
   local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}  # SNOTEL 958 soil heat flux under the snow (scratch/2026-12-09/snow_k)
+  tundra_snow_k: 0.16                           # between 0.12 and 0.20, where the ground at 3 m matches the permafrost map (scratch/2026-12-24/slate_ground)
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 slate_general_stream:  # as slate_added_stream on raw ERA5, with SWEML's gridded SWE (Seo et al. 2026) in place of the SNOTEL station
   domain: slate_creek
@@ -1149,6 +1151,7 @@ slate_added:
   permafrost: jorgenson
   organic: 0.25
   local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}
+  tundra_snow_k: 0.16                           # between 0.12 and 0.20, where the ground at 3 m matches the permafrost map (scratch/2026-12-24/slate_ground)
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
 slate_general:
@@ -1189,6 +1192,7 @@ slate_added_valley:  # slate_added on valley floor, upland and alpine HRUs (doma
   permafrost: jorgenson
   organic: 0.25
   local_params: {fixedThermalCond_snow: [0.06, 0.01, 1.0]}
+  tundra_snow_k: 0.16                           # between 0.12 and 0.20, where the ground at 3 m matches the permafrost map (scratch/2026-12-24/slate_ground)
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
 slate_general_valley:  # slate_general on valley floor, upland and alpine HRUs (domains/slate_creek_valley.yaml) instead of elevation bands
