@@ -1,0 +1,3 @@
+# 17t on Lemon, seed 43
+lemon_stream_trib onestage_s43_17t --search stream --population 60 --generations 20 --seed 43 --obs mb=lemoncreek_mass_balance_seasonal_2006_cal.nc
+lemon_general_trib onestage_s43_17t --search stream --population 60 --generations 20 --seed 43 --obs wgms_amce=lemoncreek_wgms_amce_to2015.nc wgms_01506=lemoncreek_wgms_amce_01506_cal.nc wgms_01105=lemoncreek_wgms_amce_01105_cal.nc

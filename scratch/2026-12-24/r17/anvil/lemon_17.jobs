@@ -1,0 +1,5 @@
+# 17 on Lemon, both seeds; the laptop runs these too: cancel if it finishes first
+lemon_grus_snow calibration_r17 --search domain --population 32 --generations 15 --seed 42 --targets discharge mass_balance wgms_gru
+lemon_general_grus calibration_r17 --search domain --population 32 --generations 15 --seed 42 --targets discharge wgms_amce
+lemon_grus_snow calibration_r17_s43 --search domain --population 32 --generations 15 --seed 43 --targets discharge mass_balance wgms_gru
+lemon_general_grus calibration_r17_s43 --search domain --population 32 --generations 15 --seed 43 --targets discharge wgms_amce

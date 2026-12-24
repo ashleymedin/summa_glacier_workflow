@@ -1,0 +1,3 @@
+# 17t on Gulkana, seed 43
+gulkana_stream onestage_s43_17t --search stream --population 60 --generations 20 --seed 43 --obs flow=USGS_15478040_daily_flow_to2015.nc mb=gulkana_mass_balance_seasonal_to2015.nc
+gulkana_general_stream onestage_s43_17t --search stream --population 60 --generations 20 --seed 43 --obs flow=USGS_15478040_daily_flow_to2015.nc wgms_amce=gulkana_wgms_amce_to2015.nc

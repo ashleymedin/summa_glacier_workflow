@@ -31,12 +31,22 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 - **Do not run `sync.sh` on Anvil until 22888231 has finished**: it would push the new channel widths into cases that job evaluates.
 - The other queued jobs (Salcha, ida12, oos12, grid_*) are not part of this work.
 
-## Running on the laptop, 24 December 11:44 to 26 December 07:30 (`scratch/2026-12-24/r17/run.sh`, log `run.log`)
+## Round 17, submitted 24 December (`scratch/2026-12-24/r17/`)
 
-- Wolverine and Gulkana, 17 (`calibration_r17`, `_s43`) then 17t (`onestage_17t`, then `onestage_s43_17t` as time allows): rounds 16 and 16t again with the current forcing ranges, widths and start files. Wolverine's 17t uses the side-channel cases. Do not submit these again on Anvil.
-- SUMMA is `../summa_r17` (bc480014, as Anvil's `~/models/summa_r17`); do not rebuild or remove it.
-- **Until it ends, do not change** the `summa_inputs` of wolverine_added_10b, wolverine_general, gulkana_added_10b, gulkana_general, wolverine_delta_trib, wolverine_general_trib, gulkana_stream and gulkana_general_stream, their forcing, or `runs/calibrate.py`: every trial reads them. Keep other laptop jobs small.
-- A search cut off at the stop continues with `calibration.resume` set to its calibration.nc.
+Rounds 16 and 16t again on Wolverine, Gulkana and Lemon with the current forcing, ranges, widths and start files, SUMMA bc480014 (`../summa_r17`, Anvil `~/models/summa_r17`; do not rebuild or remove). 17 is `calibration_r17[_s43]`, 17t `onestage_17t` and `onestage_s43_17t`. 17t uses the side-channel cases for Wolverine and Lemon. Do not submit these again.
+
+| Where | What |
+|---|---|
+| Laptop, `run2.sh`, log `run.log`, stops itself 26 Dec 07:30 | 17 on Wolverine and Gulkana; 17t seed 42 on Wolverine, then Gulkana; then 17 on Lemon |
+| Anvil 22933401, 22933405 | 17t on Lemon, seeds 42 and 43 |
+| Anvil 22933402 | 17 on Lemon, in case the laptop does not get to it: cancel if it does |
+| Anvil 22933403, 22933404 | 17t seed 43 on Wolverine and Gulkana |
+
+- Every search is evaluated. On the laptop its pick is also rerun, and `table.txt` (scores, parameters, limits) and `months.txt` (water temperature error, flow and aquifer share by month) are rewritten. For Anvil's, fetch, rerun the picks, then run `table.py` and `months.py`.
+- Anvil's jobs read their own copy, `/anvil/scratch/x-avanb/gw17` (`anvil/sync.sh`), so the older copy can be synced as soon as eval-r16 ends.
+- **Until the laptop run ends, do not change** the `summa_inputs` or forcing of the Wolverine, Gulkana and Lemon cases it runs, or `runs/calibrate.py`: every trial reads them. Keep other laptop jobs small.
+- A search cut off continues with `calibration.resume` set to its calibration.nc.
+- `aquiferBaseflowRate` is not settled by flow and mass balance: Wolverine's 17 picks span 9e-7 to 3e-2 m/s at flow NSE 0.81-0.86.
 
 ## Changed 24 Dec by the breakup session (user's decisions)
 
