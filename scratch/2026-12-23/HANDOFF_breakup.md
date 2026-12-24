@@ -171,3 +171,10 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 - Permafrost thaws, as at Salcha and Slate: of the 10 upland HRUs over 50 % permafrost on ESA CCI, only HRU 8 (2139 m) stays frozen; the others end at 2.2 to 4.9 C at the bottom of the soil against -2.0 to 0.1 C at 2 m on the map. In the stream case the deepest bedrock is still near -0.1 to -0.3 C under thawed soil.
 - HRU 8's accumulation zone holds 7.0 m w.e. after one year: 2.07 m of precipitation x 1.68 (precipElevGrad to 2478 m) x 2.05 (the general glacier snowfall rule). Not calibrated.
 - Flow not compared with the gauge yet.
+
+### Matanuska on the permafrost rule, and the snow test
+
+- Both cases start from the rule in `soil_permafrost.py` (47f68ef): 10 land HRUs from the map (4, 8, 12, 16, 19, 20, 23, 24, 27, 28), the rest spun up. `coldState_spunup.nc` is the full spin-up. The reaches' HRUs hold no land area, so the stream rule changes no result there.
+- **Matanuska needs multi-calib 92d58eef or later** (develop 570a914e): before it, the yearly glacier update sorted the 600 x 795 grid by insertion, minutes per glacier. summa_r17 and Anvil do not have it.
+- Snow test (`snow.sh`, `read_snow.py`, `snow.txt`), WY2005-09, uncalibrated, upland snowfall x1, x0.5, x0.25. All 10 stay frozen at 3.2 m in all three. At x1 nine warm to -0.0 to -0.3 C by WY2009 (HRU 8 cools to -1.6); at x0.5 they end at -0.2 to -1.6; at x0.25 most reach -2 to -5, colder than the map. Summer thaw at x1 0.8-2.0 m against the map's 0.9-2.5 m. Not tested above x1 or beyond five years.
+- So too much snow is not shown to be the cause: April 2005 basin SWE is 864 mm against SWEML's 820, the upland's 404. Later years cannot be compared, since the glacier accumulation zones carry snow over (1884 against 773 by 2009).
