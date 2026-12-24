@@ -29,6 +29,12 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 - **Do not run `sync.sh` on Anvil until 22888231 has finished**: it would push the new channel widths into cases that job evaluates.
 - The other queued jobs (Salcha, ida12, oos12, grid_*) are not part of this work.
 
+## Changed 24 Dec by the breakup session (user's decisions)
+
+- `funcSoilWet` corrected in SUMMA (362221aa, entry -113, on multi-calib; `summa/bin` rebuilt 24 Dec). Wolverine, Gulkana and Lemon picks do not change (NSE to 0.01); permafrost ground does.
+- Added-data forcing is corrected to stations in every basin, SNOTEL where there is no weather station (README step 6). `slate_added` and `slate_added_valley` read `station_corrected` now. `slate_added_stream` and `slate_added_stream_valley` must be rebuilt and spun up before a search.
+- Resubmit the Slate searches on an entry -113 build.
+
 ## Next steps
 
 1. Agree on Lemon's precipitation fix, then rebuild its forcing and cases.
