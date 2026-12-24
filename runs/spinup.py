@@ -8,7 +8,8 @@ cycle only. The glacier ice layers keep their depths and the ice that melts is c
 is lost over the cycles either. The geometry is the built one throughout: each cycle starts with the glacier area last updated at its end, so the flow model
 never runs, and the result has no update date, so the simulation updates the area at the end of its first year as from
 the cold state. The accumulated area-change mass is zeroed in the result. The cold state it started from is kept as coldState_cold.nc and
-a rerun starts from it again. Needs summa's serial TOML executable (bin/summa_sundials_mizuroute.exe).
+a rerun starts from it again. In a case with a `permafrost` key the upland soil of the permafrost HRUs is not spun up: the
+result takes it from the maps again (soil_permafrost.py --onto). Needs summa's serial TOML executable (bin/summa_sundials_mizuroute.exe).
 
     ./spinup.py gulkana_added
     ./spinup.py wolverine_general --years 40
@@ -22,10 +23,13 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 
 import netCDF4 as nc4
 import numpy as np
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from domain_config import load_config
 from calibrate import GLACIER, HERE, SUMMA_DIR, case_spec, config_text, periods
 
 
@@ -122,6 +126,13 @@ def main():
         x = np.ma.filled(v[:], 0.0)
         v[:] = np.where(np.abs(x) > 1e30, x, 0.0)
     shutil.copy(current, os.path.join(settings, "coldState.nc"))
+    spec = case_spec(a.case)
+    if "permafrost" in spec:
+        project = load_config(os.path.join(GLACIER, "domains", f"{spec['domain']}.yaml"))["project_dir"]
+        subprocess.run([sys.executable, os.path.join(GLACIER, "soil_permafrost.py"), settings,
+                        os.path.join(project, "attributes", "permafrost", "hru_permafrost.csv"), "--source", spec["permafrost"],
+                        "--frac", str(spec.get("permafrost_frac", 0.9)), "--state", "coldState_cold.nc", "--onto", "coldState.nc"],
+                       check=True)
     print(f"{a.case}: spun up over {a.years} cycles of {start} to {end}; cold state kept as {cold}")
 
 

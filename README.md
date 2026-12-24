@@ -54,7 +54,9 @@ empty domain slot; a case's `stream:` and `wetland:` keys in `cases.yaml` run bo
 `acquire_permafrost.py` cuts ESA CCI Permafrost v5 (ground temperature at 0–10 m, active layer thickness, permafrost
 fraction; annual, 1 km) out over a domain into `attributes/permafrost`, and `acquire_soil_organic.py` SoilGrids 2.0 organic
 carbon into `attributes/soil_organic`; both print the values per upland HRU, the evidence for a case's `ice_rich:` and
-`organic:` keys.
+`organic:` keys. The maps also decide how a case's upland soil starts, HRU by HRU (`permafrost:` key, `soil_permafrost.py`): from
+the map where it has permafrost, from the spin-up elsewhere. Glacier ice and debris are always spun up, and `spinup.py` puts the
+mapped soil back at its end. An HRU that ESA CCI covers less than half of takes the values of the nearest covered HRU below it.
 
 ## Building
 

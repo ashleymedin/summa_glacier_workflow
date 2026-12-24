@@ -9,7 +9,11 @@ general setup), or where Jorgenson et al. (2008) map it continuous or discontinu
 setup in Alaska; ESA CCI where Jorgenson has no class). Its layers whose top is below the ESA CCI active layer then hold
 --frac of their porosity in water (the head set through van Genuchten, as soil_ice_rich.py), kept below freezing: the map's
 ice classes count only excess ice beyond the pores, so even its low class is ice-saturated. A stream HRU, absent from the
-table, takes its GRU's HRUs' values weighted by their cells.
+table, takes its GRU's HRUs' values weighted by their cells. An HRU that ESA CCI covers less than half of takes the values
+of the nearest covered HRU below it in its GRU, or above it if none is below.
+
+--onto a spun-up state puts the permafrost HRUs' upland soil of --state into it: the spin-up's climate, one year at the
+default parameters, thaws ground that is frozen. Every other domain and HRU keeps the spun-up state (spinup.py does this).
 
     ./soil_permafrost.py runs/gulkana_stream/summa_inputs data/domain_Gulkana/attributes/permafrost/hru_permafrost.csv
     ./soil_permafrost.py runs/gulkana_stream/summa_inputs <table> --source jorgenson --state coldState_cold.nc  # then spinup.py
@@ -27,9 +31,26 @@ UPLAND = 1
 PROFILE = [(0., "GST"), (1., "T1m"), (2., "T2m"), (5., "T5m"), (10., "T10m")]
 
 
-def hru_rows(table, hru_ids, gru_ids):
+def fill_uncovered(t, elev, gru):
+    """The ESA CCI values, and Jorgenson's class where glacier, of an HRU covered under half, from the nearest covered HRU below."""
+    out, cci = t.copy(), ["cover", "PFR", "ALT"] + [k for _, k in PROFILE]
+    for h in t.index:
+        near = [k for k in t.index if gru[k] == gru[h] and t.loc[k, "cover"] >= 0.5]
+        if t.loc[h, "cover"] >= 0.5 or not near:
+            continue
+        below = [k for k in near if elev[k] <= elev[h]]
+        k = max(below, key=elev.get) if below else min(near, key=elev.get)
+        out.loc[h, cci] = t.loc[k, cci]
+        if "extent" in t and t.loc[h, "extent"] not in ("C", "D", "S", "I", "U"):
+            out.loc[h, "extent"] = t.loc[k, "extent"]
+        print(f"  HRU {h}: ESA CCI covers {t.loc[h, 'cover']:.2f} of it, takes HRU {k}'s values")
+    return out
+
+
+def hru_rows(table, hru_ids, gru_ids, elev):
     """The table's row for each HRU id, a stream HRU's from its GRU's HRUs weighted by cells."""
     t = table.set_index("hru")
+    t = fill_uncovered(t[t.index.isin(hru_ids)], dict(zip(hru_ids, elev)), dict(zip(hru_ids, gru_ids)))
     num = t.select_dtypes("number").columns
     rows = {}
     for h, g in zip(hru_ids, gru_ids):
@@ -54,6 +75,27 @@ def is_permafrost(r, source):
     return bool(cci)
 
 
+def put_onto(source, target, hrus):
+    """The upland soil of these HRUs (indices) of one state file under the snow of another; bedrock it lacks takes the deepest temperature."""
+    with nc4.Dataset(source) as c, nc4.Dataset(target, "a") as d:
+        dom_type, ns0, nl0, n0 = (np.asarray(c[v][:]).reshape(c[v].shape[-2:]) for v in ("domType", "nSnow", "nLake", "nSoil"))
+        ns1, nl1, n1 = (np.ma.filled(d[v][:], 0).reshape(d[v].shape[-2:]) for v in ("nSnow", "nLake", "nSoil"))
+        for h, m in zip(*np.nonzero(dom_type == UPLAND)):
+            if h not in hrus:
+                continue
+            a, b, n, n_all = int(ns0[h, m] + nl0[h, m]), int(ns1[h, m] + nl1[h, m]), int(n0[h, m]), int(n1[h, m])
+            if not np.allclose(c["mLayerDepth"][a:a + n, h, m], d["mLayerDepth"][b:b + n, h, m]):
+                raise SystemExit(f"HRU index {h}: the two states' soil layers differ")
+            for v in ("mLayerTemp", "mLayerVolFracIce", "mLayerVolFracLiq"):
+                d[v][b:b + n, h, m] = c[v][a:a + n, h, m]
+            d["mLayerTemp"][b + n:b + n_all, h, m] = c["mLayerTemp"][a + n - 1, h, m]
+            d["mLayerMatricHead"][:n, h, m] = c["mLayerMatricHead"][:n, h, m]
+            if "mLayerVolFracWat" in d.variables:
+                d["mLayerVolFracWat"][b:b + n, h, m] = c["mLayerVolFracIce"][a:a + n, h, m] + c["mLayerVolFracLiq"][a:a + n, h, m]
+            if "mLayerEnthalpy" in d.variables:  # missing: SUMMA computes it from the temperature
+                d["mLayerEnthalpy"][b:b + n_all, h, m] = -9999.0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
@@ -62,11 +104,13 @@ def main():
     p.add_argument("--source", choices=("cci", "jorgenson"), default="cci", help="which map says where permafrost is")
     p.add_argument("--frac", type=float, default=0.9, help="water below the active layer, a fraction of porosity")
     p.add_argument("--state", default="coldState.nc", help="the state file to change (coldState_cold.nc of a spun-up case)")
+    p.add_argument("--onto", help="a spun-up state file of the same folder to put the permafrost HRUs' upland soil of --state into")
     a = p.parse_args()
     table = pd.read_csv(a.table, keep_default_na=False, na_values=["", "nan", "NaN"])
     with nc4.Dataset(os.path.join(a.inputs, "attributes.nc")) as at:
         hru_ids, gru_ids = [int(x) for x in at["hruId"][:]], [int(x) for x in at["hru2gruId"][:]]
-    rows = hru_rows(table, hru_ids, gru_ids)
+        elev = [float(x) for x in at["elevation"][:]]
+    rows = hru_rows(table, hru_ids, gru_ids, elev)
     with nc4.Dataset(os.path.join(a.inputs, "trialParams.nc")) as t:
         par = {v: np.asarray(t[v][:]) for v in ("theta_sat", "theta_res", "vGn_alpha", "vGn_n")}
     with nc4.Dataset(os.path.join(a.inputs, a.state), "a") as c:
@@ -101,6 +145,10 @@ def main():
             print(f"  HRU {hru_ids[h]} dom {d + 1}: " + ("; ".join(note) if note else "unchanged (no ESA CCI cover, no permafrost)"))
         c["mLayerMatricHead"][:], c["mLayerVolFracLiq"][:], c["mLayerTemp"][:] = head, liq, temp
     print(f"{a.inputs}/{a.state}: upland soil from {a.table} ({a.source})")
+    if a.onto:
+        hrus = {i for i, h in enumerate(hru_ids) if is_permafrost(rows[h], a.source)}
+        put_onto(os.path.join(a.inputs, a.state), os.path.join(a.inputs, a.onto), hrus)
+        print(f"{a.inputs}/{a.onto}: upland soil of permafrost HRUs {sorted(hru_ids[i] for i in hrus)} put back from {a.state}")
 
 
 if __name__ == "__main__":
