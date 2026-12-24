@@ -32,7 +32,7 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 ## Changed 24 Dec by the breakup session (user's decisions)
 
 - `funcSoilWet` corrected in SUMMA (362221aa, entry -113, on multi-calib; `summa/bin` rebuilt 24 Dec). Wolverine, Gulkana and Lemon picks do not change (NSE to 0.01); permafrost ground does.
-- Added-data forcing is corrected to stations in every basin, SNOTEL where there is no weather station (README step 6). `slate_added` and `slate_added_valley` read `station_corrected` now. `slate_added_stream` and `slate_added_stream_valley` must be rebuilt and spun up before a search.
+- Added-data forcing is corrected to stations in every basin, SNOTEL where there is no weather station (README step 6). `slate_added` and `slate_added_valley` read `station_corrected` now. `slate_added_stream` and `slate_added_stream_valley` were rebuilt and spun up on it on 24 Dec.
 - Resubmit the Slate searches on an entry -113 build.
 
 ## Next steps

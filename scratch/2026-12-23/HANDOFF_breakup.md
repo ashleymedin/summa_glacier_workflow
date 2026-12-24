@@ -83,10 +83,11 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 - The spin-up warming to 4-9 C under "Watch out" was with funcSoilWet; not repeated with the new choices.
 
 ### Next, replacing the list at the end
-0. **Decided 24 Dec (user).** Johansen is a fix, not a new choice: `funcSoilWet` itself is corrected (summa 362221aa, entry -113, merged into multi-calib, `summa/bin` rebuilt; not on develop, `dynamic-breakup` or Anvil). `johansen75` and `coteKon2005` are gone; tables above with those names are from the test build. The corrected `funcSoilWet` matches the `johansen75` run to rounding (Slate 477).
+0. **Decided 24 Dec (user).** Johansen is a fix, not a new choice: `funcSoilWet` itself is corrected (summa 362221aa, entry -113, merged into multi-calib, `summa/bin` rebuilt; on develop as dcd47cb0 and merged into `dynamic-breakup`; not on Anvil). `johansen75` and `coteKon2005` are gone; tables above with those names are from the test build. The corrected `funcSoilWet` matches the `johansen75` run to rounding (Slate 477).
    **Air: one rule for every added-data setup**, not a Salcha fix (README step 6): forcing corrected to the basin's stations by the `forcing` step, SNOTEL where there is no weather station, relative humidity kept. General stays raw.
    - Slate: Coldfoot SNOTEL 958. Fitted on WY2006-15, the bias at Coldfoot in WY2016-26 goes from -0.44 to +0.10 C (wet hours -1.11 to +0.02), hourly RMSE 6.24 to 6.15. Trial 477, nothing refitted: discharge score 0.433 to 0.407, SWE 0.633 to 0.624, June-August soil bias at 5/20 cm 3.1/0.65 to 2.45/0.25 C, winter soil 0.1-0.2 C better.
-   - `slate_added` and `slate_added_valley` now read `station_corrected`. **`slate_added_stream` and `slate_added_stream_valley` hold their own copy of the old forcing: rebuild (build_cases.py) and spin up before any search.**
+   - `slate_added` and `slate_added_valley` now read `station_corrected`. `slate_added_stream` and `slate_added_stream_valley` were rebuilt on it on 24 Dec (build_cases takes the snowfall shape from the raw `remap.csv`, 2ef7134) and spun up again.
+   - Salcha gets wet days too, from Fairbanks airport (60 km): Eielson is nearer but its reports skip precipitation (8% wet days in 2014). ERA5 rains on 81-85% of June and July days, Fairbanks on about 40%. The forcing step still waits on the hourly SNOTEL 951 and 952 records.
    - Salcha: stations and rule are in `domains/salcha*.yaml`. The hourly SNOTEL 951 and 952 records are not fetched: the NRCS server did not answer on 24 Dec. Then: `acquire_observations.py domains/salcha_valley.yaml --only station_weather`, `setup_glacier_domain.py domains/salcha_valley.yaml --steps forcing`, and `forcing: station_corrected` in `salcha_added_valley`.
    - Tested 24 Dec on seven current glacier-basin picks, both formulas on one build and the same inputs (`scratch/2026-12-24/johansen`: run.sh, score.txt, ground.txt). Wolverine, Gulkana and Lemon: flow NSE unchanged to 0.01, volume within 0.01, balance RMSE within 2 mm, Lemon stream temperature RMSE within 0.01 C (September 0.04 C colder), bottom soil layer at most 0.11 C colder.
    - Slate added 477: discharge score 0.436 to 0.433. So existing picks stand for these four basins; only Salcha needs a new search because of it (its snow amount and soil have to be refitted anyway). Matanuska was not tested.
@@ -120,7 +121,7 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 | Branch | Commit | State |
 |---|---|---|
 | multi-calib | 84cede3f | pushed; upland-height and `streamSnowWidth` merged by the other session |
-| dynamic-breakup | 9e42daf1 | multi-calib 84cede3f merged in. **Do not merge it into multi-calib yet** (user, 23 Dec) |
+| dynamic-breakup | 6a9db771 | multi-calib bc480014 merged in. Before the header-only commit, with breakup off, bit-identical to multi-calib on gulkana_wolverine. Merging it into multi-calib waits on the user's yes |
 | develop | 0e6f480b | has the two upland-height commits; `streamSnowWidth` left out, it is stream code |
 
 - Tests on dynamic-breakup: bundled stream temperature, gulkana_wolverine calibration (8 trials), Salcha at ratio 0.5 to June 2005. On develop: bundled mizuRoute, gulkana_wolverine. All pass.
