@@ -9,7 +9,7 @@ general setup), or where Jorgenson et al. (2008) map it continuous or discontinu
 setup in Alaska; ESA CCI where Jorgenson has no class). Its layers whose top is below the ESA CCI active layer then hold
 --frac of their porosity in water (the head set through van Genuchten, as soil_ice_rich.py), kept below freezing: the map's
 ice classes count only excess ice beyond the pores, so even its low class is ice-saturated. A stream HRU, absent from the
-table, takes its GRU's HRUs' values weighted by their cells. An HRU that ESA CCI covers less than half of takes the values
+table, takes the values of the lowest land HRU of its GRU. An HRU that ESA CCI covers less than half of takes the values
 of the nearest covered HRU below it in its GRU; with none below it keeps its own.
 
 --onto a spun-up state puts the permafrost HRUs' upland soil of --state into it: the spin-up's climate, one year at the
@@ -50,23 +50,17 @@ def fill_uncovered(t, elev, gru):
 
 
 def hru_rows(table, hru_ids, gru_ids, elev):
-    """The table's row for each HRU id, a stream HRU's from its GRU's HRUs weighted by cells."""
+    """The table's row for each HRU id, a stream HRU's from the lowest land HRU of its GRU."""
     t = table.set_index("hru")
-    t = fill_uncovered(t[t.index.isin(hru_ids)], dict(zip(hru_ids, elev)), dict(zip(hru_ids, gru_ids)))
-    num = t.select_dtypes("number").columns
+    z = dict(zip(hru_ids, elev))
+    t = fill_uncovered(t[t.index.isin(hru_ids)], z, dict(zip(hru_ids, gru_ids)))
     rows = {}
     for h, g in zip(hru_ids, gru_ids):
-        if h in t.index:
-            rows[h] = t.loc[h]
-            continue
-        members = [k for k, gg in zip(hru_ids, gru_ids) if gg == g and k in t.index]
-        w = t.loc[members, "cells"].astype(float)
-        r = pd.Series(dtype=object)
-        r = pd.concat([r, pd.Series({c: np.nansum(t.loc[members, c] * w) / w[t.loc[members, c].notna()].sum()
-                       if t.loc[members, c].notna().any() else np.nan for c in num}, dtype=object)])
-        r["perm_jor"] = float(np.sum(w[t.loc[members, "extent"].isin(["C", "D"])]) / w.sum()) if "extent" in t else np.nan
-        r["extent"] = "C" if r["perm_jor"] > 0.5 else ""
-        rows[h] = r
+        land = [k for k, gg in zip(hru_ids, gru_ids) if gg == g and k in t.index]
+        k = h if h in t.index else min(land, key=z.get)
+        rows[h] = t.loc[k]
+        if k != h:
+            print(f"  HRU {h}: stream, takes HRU {k}'s values")
     return rows
 
 

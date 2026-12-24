@@ -211,7 +211,7 @@ Slate added pick 477 from the permafrost map's start, WY2006-15, entry -113 buil
 
 ## Where the ground starts, 24 December (`scratch/2026-12-24/gulkana_ground/`)
 
-User's rule: by HRU, the upland soil starts from the permafrost map where the map has permafrost, and from the spin-up elsewhere; glacier ice, debris and wetlands are always spun up. `spinup.py` does it for cases with a `permafrost:` key (`soil_permafrost.py --onto`; `check_onto.py` tests it). An HRU ESA CCI covers under half takes the nearest covered HRU below it. No case has been spun up again with it.
+User's rule: by HRU, the upland soil starts from the permafrost map where the map has permafrost, and from the spin-up elsewhere; glacier ice, debris and wetlands are always spun up. `spinup.py` does it for cases with a `permafrost:` key (`soil_permafrost.py --onto`; `check_onto.py` tests it). An HRU ESA CCI covers under half takes the nearest covered HRU below it. A stream HRU takes the lowest land HRU of its GRU. No case has been spun up again with it.
 
 Round 17's balanced Gulkana picks (added 414 s43, general 381), WY2006-26, from today's start (ctl) and the map's (map), read with `compare.py`:
 
