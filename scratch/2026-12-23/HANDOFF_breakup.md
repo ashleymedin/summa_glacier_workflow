@@ -164,3 +164,10 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
    `SUMMA_DIR=../summa_breakup scratch/2026-12-22/breakup_test.py salcha_general_stream_valley START END off 0 0.5 1 1.5`
 4. Compare the Slate valley searches with round 16's bands. They use older builds, so the comparison with Salcha is not exact.
 5. Merging `dynamic-breakup` into multi-calib: not yet (user, 23 Dec); ask again after the Salcha breakup results.
+
+## Matanuska spun up, 24 December evening (`scratch/2026-12-24/matanuska_spinup/`)
+
+- `matanuska_general_valley` and `matanuska_general_stream_valley`: 30 cycles of WY2005 on a690732f, then a clean WY2005 from the new state. Settled: the last cycle moves soil by at most 0.17 C and ice by 0.14 C (`check.py`; it needs the deleted `spinup/cycle_1.nc`, so rerun `run.sh` first). `coldState_cold.nc` is the state before. The spun-up files were 588 MB and are compressed to 5.6 MB, bit-identical.
+- Permafrost thaws, as at Salcha and Slate: of the 10 upland HRUs over 50 % permafrost on ESA CCI, only HRU 8 (2139 m) stays frozen; the others end at 2.2 to 4.9 C at the bottom of the soil against -2.0 to 0.1 C at 2 m on the map. In the stream case the deepest bedrock is still near -0.1 to -0.3 C under thawed soil.
+- HRU 8's accumulation zone holds 7.0 m w.e. after one year: 2.07 m of precipitation x 1.68 (precipElevGrad to 2478 m) x 2.05 (the general glacier snowfall rule). Not calibrated.
+- Flow not compared with the gauge yet.
