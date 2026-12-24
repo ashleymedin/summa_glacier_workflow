@@ -114,7 +114,7 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 ## Open questions
 
 - **Lemon** is 0.9 to 1.5 K cold in June and July, worst on dry days. A wider channel is ruled out: 11 m in the lower 900 m, about 7 to 10 m above, on the 2017 image, against 16 m in the model (`scratch/2026-12-24/lemon_width/`).
-- **Slate**'s ground thaws and its aquifer drains all winter. Starting it frozen does not fix winter flow. Find the cause before a new search.
+- **Slate**'s thawed ground and winter flow: causes found 24 December (last section); the fixes wait for the user.
 - **Upper-band snow** still melts out late even with the factor.
 - **Wolverine**'s modelled front timing.
 
@@ -190,3 +190,21 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 - Gulkana added: pick 261 is inside the 0.8-1.25 ranges, NSE 0.80 / 0.73, volume 0.85 / 0.94, and no band carries snow over by 2015.
 - Wolverine added: pick 464 with rain and upland snow both at 1.25 instead of 1.21 and 1.71, nothing refitted (label cap125): NSE 0.84 / 0.84, volume 0.90 / 0.93, against 0.83 / 0.83 and 0.94 / 0.98. The new range is enough.
 - Slate: the soil fix cools the spun-up ground by 1-2 C, but it still thaws: 3 m is at -0.1 to 3.2 C against -1.1 to -3.6 on the map, and the Coldfoot borehole is near -1 C at 21-28 m to 2022 (`slate_respin/ground.py`). Not ready.
+
+## Slate's ground and winter flow, 24 December (`scratch/2026-12-24/slate_ground/`)
+
+Slate added pick 477 from the permafrost map's start, WY2006-15, entry -113 build, nothing refitted (`run.sh`, `run_fi.sh`, `run_mp.sh`; read with `profile.py`, `thaw.py`, `water.py`, `flow.py`). Its rain multiplier is 1.57, outside today's range. Not tested on the general setup or the stream cases.
+
+- The 1-3 C ground at 3 m came from the stream cases' spin-up (WY2005 30 times, default parameters). From the map's start, 477 stays frozen at 3 m for ten years, but the tundra only just (-0.3 C).
+- Tundra snow: the added setup gives all snow Coldfoot's forest value, 0.06 W/m/K. On the tundra HRUs, 3.25 m mean -0.2 to -0.4 C at 0.06, -1.3 to -2.0 at 0.12, -3.2 to -3.9 at 0.20; map (2 m) -2.2 to -3.7. About 0.16 fits (interpolated, not run). HRU 3 thaws 0.5-1.0 m at 0.20, map 0.78.
+- Winter flow: 110-250 mm/yr drains through frozen soil to the aquifer. Two paths: `f_impede` 2 on volumetric ice (CLM's 6 on ice over porosity is about 14 here), and macropore flow, which `soilLiqFlux.f90` adds after the ice factor, so ice never slows it. Closing one alone does little; both together stop it:
+
+| Tundra 0.20, and | Jan, Feb, Mar, Dec flow, m3/s (gauge 0, 0, 0, 0.03) | Drainage, tundra HRUs, mm/yr | NSE |
+|---|---|---|---|
+| nothing else | 0.28, 0.17, 0.13, 0.43 | 180-239 | 0.46 |
+| f_impede 14 | 0.22, 0.13, 0.10, 0.33 | 179-240 | 0.45 |
+| k_macropore 1e-8 | 0.41, 0.24, 0.17, 0.73 | 167-223 | 0.44 |
+| both | 0.05, 0.00, 0.00, 0.04 | 0 | 0.42 |
+
+- k_macropore 1e-8 is a test, not a fix: it also closes the macropores of thawed soil. The fix would put the ice factor on the macropore term in SUMMA.
+- Still off with both: June 2.5 against 4.3, August 4.6 against 2.9.
