@@ -1,0 +1,116 @@
+
+== wolverine_added_10b
+                          merged: 423 calibration_r17: 394 calibration_r17_s43: 425
+cal_discharge                   0.817                0.815                    0.808
+cal_mass_balance                  462                  457                      455
+eval_discharge                  0.832                0.831                    0.816
+eval_mass_balance                 433                  405                      378
+aquiferBaseflowExp               1.52                 1.56                     2.11
+aquiferBaseflowRate          8.57e-07             9.06e-07                  0.00116
+qSurfScale                       22.4                 23.3                     2.08
+routingGammaScale            1.02e+04             5.21e+03                 7.64e+04
+routingGammaShape                2.65                 2.13                     2.08
+glacStor_kIce                5.87e+04             5.86e+04                 5.34e+04
+glacStor_kSnow              1.14e+05*            1.16e+05*                 1.95e+05
+glacStor_kFirn               6.29e+05             6.29e+05                  7.8e+05
+k_snow                          0.014              0.00698                   0.0289
+mw_exp                           1.54                 1.36                     2.47
+albedoDecayRate              2.16e+06             2.71e+06                 3.91e+06
+albedoMax                      0.802*                0.805                   0.801*
+k_macropore@upland            0.00033             0.000379                 1.33e-05
+frac_sand@glacDbr               0.655                0.655                    0.512
+frozenPrecipMultip@upland        1.24                1.25*                     1.08
+liquidPrecipMultip               1.24                 1.23                     1.22
+
+== wolverine_general
+                           merged: 450 s43 calibration_r17: 479 calibration_r17_s43: 450
+cal_discharge                        0.856                 0.85                    0.856
+cal_wgms_amce                          351                  475                      351
+eval_discharge                       0.832                0.826                    0.832
+eval_wgms_amce                         404                  637                      404
+aquiferBaseflowExp                    1.84                9.61*                     1.84
+aquiferBaseflowRate               0.000977               0.0254                 0.000977
+qSurfScale                            1.63                 1.62                     1.63
+routingGammaScale                 7.16e+04             1.03e+04                 7.16e+04
+routingGammaShape                      2.1                 2.74                      2.1
+glacStor_kIce                     7.84e+04             2.03e+04                 7.84e+04
+glacStor_kSnow                   1.15e+05*             1.66e+05                1.15e+05*
+glacStor_kFirn                    6.46e+05             1.99e+06                 6.46e+05
+k_snow                              0.0163              0.0489*                   0.0163
+mw_exp                                1.66                 2.87                     1.66
+albedoDecayRate                   2.42e+06             2.75e+06                 2.42e+06
+albedoMax                            0.836                0.811                    0.836
+k_macropore@upland                3.29e-07             3.54e-06                 3.29e-07
+frozenPrecipMultip@upland            0.215                0.341                    0.215
+liquidPrecipMultip                   0.723                0.787                    0.723
+frozenPrecipMultip@glacier            1.05                0.985                     1.05
+
+== gulkana_added_10b
+                          merged: 414 s43 calibration_r17: 467 calibration_r17_s43: 464
+cal_discharge                       0.844                0.832                    0.852
+cal_mass_balance                      326                  325                      328
+eval_discharge                      0.763                0.755                    0.764
+eval_mass_balance                     406                  397                      412
+aquiferBaseflowExp                   2.08                 7.94                     2.73
+aquiferBaseflowRate              1.94e-07             8.45e-08                 1.94e-07
+qSurfScale                           3.02                 26.5                     3.96
+routingGammaScale                8.77e+04             1.47e+04                 8.77e+04
+routingGammaShape                    2.93                 2.74                     2.93
+glacStor_kIce                   1.87e+04*             9.24e+04                 1.9e+04*
+glacStor_kSnow                    2.1e+05            1.12e+05*                 2.11e+05
+glacStor_kFirn                   7.15e+05            5.89e+05*                 5.5e+05*
+k_snow                            0.00978              0.00912                   0.0442
+mw_exp                               3.58                 4.16                     3.61
+albedoDecayRate                  2.35e+05            2.01e+05*                 2.22e+05
+albedoMax                           0.811                0.824                    0.811
+k_macropore@upland                0.00211              0.00198                  0.00293
+frac_sand@glacDbr                   0.254               0.884*                    0.254
+frozenPrecipMultip@upland            1.19                0.952                     1.22
+liquidPrecipMultip                    1.1                  1.2                      1.1
+
+== gulkana_general
+                           merged: 381 calibration_r17: 381 calibration_r17_s43: 448
+cal_discharge                    0.875                0.875                    0.868
+cal_wgms_amce                      724                  724                      692
+eval_discharge                   0.738                0.738                    0.725
+eval_wgms_amce                     357                  357                      314
+aquiferBaseflowExp                 7.9                  7.9                     5.22
+aquiferBaseflowRate           2.24e-08             2.24e-08                  0.00475
+qSurfScale                        9.56                 9.56                     4.04
+routingGammaScale             9.74e+03             9.74e+03                 2.76e+03
+routingGammaShape                 2.77                 2.77                     2.08
+glacStor_kIce                1.95e+04*            1.95e+04*                 1.06e+05
+glacStor_kSnow                1.77e+05             1.77e+05                 3.93e+05
+glacStor_kFirn                   1e+06                1e+06                 1.39e+06
+k_snow                           0.017                0.017                   0.0282
+mw_exp                             2.4                  2.4                     1.93
+albedoDecayRate               3.71e+06             3.71e+06                 4.07e+06
+albedoMax                         0.83                 0.83                     0.81
+k_macropore@upland            5.05e-08             5.05e-08                 1.67e-06
+frac_sand@glacDbr                 0.46                 0.46                   0.784*
+frozenPrecipMultip@upland        2.92*                2.92*                    2.97*
+liquidPrecipMultip                 1.8                  1.8                     1.79
+frozenPrecipMultip@glacier        1.53                 1.53                     1.87
+
+== gulkana_added_10b
+                          merged: 454 calibration_r17b: 454 calibration_r17b_s43: 475
+cal_discharge                   0.864                 0.864                     0.851
+cal_mass_balance                  304                   304                       306
+eval_discharge                  0.776                 0.776                     0.763
+eval_mass_balance                 339                   339                       338
+aquiferBaseflowExp               1.43                  1.43                       3.7
+aquiferBaseflowRate          2.26e-07              2.26e-07                   0.00832
+qSurfScale                      98.7*                 98.7*                      6.92
+routingGammaScale            7.35e+04              7.35e+04                  1.78e+05
+routingGammaShape                2.24                  2.24                      2.18
+glacStor_kIce                2.52e+04              2.52e+04                  3.08e+04
+glacStor_kSnow              1.14e+05*             1.14e+05*                  1.83e+05
+glacStor_kFirn              5.49e+05*             5.49e+05*                 5.71e+05*
+k_snow                         0.0128                0.0128                   0.00581
+mw_exp                           4.14                  4.14                      3.71
+albedoDecayRate              2.75e+05              2.75e+05                 2.07e+05*
+albedoMax                        0.8*                  0.8*                     0.826
+k_macropore@upland            0.00624               0.00624                   2.2e-08
+frac_sand@glacDbr               0.285                 0.285                     0.209
+frozenPrecipMultip@upland        1.21                  1.21                      1.22
+liquidPrecipMultip               1.13                  1.13                      1.02

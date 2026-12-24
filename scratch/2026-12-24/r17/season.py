@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt, netCDF4 as n, numpy as np, pandas as pd
 D = os.path.dirname(os.path.abspath(__file__)); R = D.rsplit("/scratch/", 1)[0] + "/runs/"
 C = {"Wolverine added-data": ("wolverine_added_10b/calibration_r16_rerun/sample_464", "wolverine_added_10b/calibration_r17_rerun/sample_423"),
      "Wolverine general": ("wolverine_general/calibration_r15_noflow_rerun/sample_392", "wolverine_general/calibration_r17_s43_rerun/sample_450"),
-     "Gulkana added-data": ("gulkana_added_10b/calibration_r16_s43_rerun/sample_434", "gulkana_added_10b/calibration_r17_s43_rerun/sample_414"),
+     "Gulkana added-data": ("gulkana_added_10b/calibration_r16_s43_rerun/sample_434", "gulkana_added_10b/calibration_r17b_rerun/sample_454"),
      "Gulkana general": ("gulkana_general/calibration_r16_rerun/sample_461", "gulkana_general/calibration_r17_rerun/sample_381")}
 def load(d):
     f = [x for x in glob.glob(R + d + "_aligned/output/*_timestep.nc") if "spinup" not in x]

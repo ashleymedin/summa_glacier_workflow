@@ -13,8 +13,8 @@ PY = "/Users/amedin/miniconda3/envs/glacier/bin/python"
 cases = ["wolverine_general", "gulkana_general", "wolverine_added_10b", "gulkana_added_10b"]
 bal = {}
 for c in cases:
-    n1 = "calibration_r17"
-    p, size, targets, obj = pm.merged_picks(c, [n1, "calibration_r17_s43"])
+    n1 = "calibration_r17b" if c == "gulkana_added_10b" else "calibration_r17"
+    p, size, targets, obj = pm.merged_picks(c, [n1, n1 + "_s43"])
     bal[c] = p["balanced"]
     print(c, "balanced", p["balanced"], "front", size, targets, [round(float(v), 3) for v in obj])
 out = subprocess.run([PY, os.path.join(GL, "scratch/2026-11-26/paper1r10/table4.py")] + [f"{c}:{bal[c][0]}:{bal[c][1]}" for c in cases], capture_output=True, text=True).stdout

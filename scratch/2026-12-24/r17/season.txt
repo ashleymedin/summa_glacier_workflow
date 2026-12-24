@@ -1,0 +1,16 @@
+Wolverine added-data  calibration, WY2006–15   round 16 NSE 0.840 sim/gauge by month {4: 0.27, 5: 0.77, 6: 1.07, 7: 0.97, 8: 0.94, 9: 0.86, 10: 1.03, 11: 1.25}
+Wolverine added-data  calibration, WY2006–15   round 17 NSE 0.817 sim/gauge by month {4: 0.26, 5: 0.47, 6: 0.98, 7: 0.94, 8: 0.9, 9: 0.81, 10: 0.94, 11: 1.1}
+Wolverine added-data  held out, WY2016 on      round 16 NSE 0.836 sim/gauge by month {4: 0.85, 5: 1.0, 6: 1.11, 7: 0.99, 8: 0.98, 9: 0.97, 10: 0.84, 11: 0.95}
+Wolverine added-data  held out, WY2016 on      round 17 NSE 0.832 sim/gauge by month {4: 0.61, 5: 0.76, 6: 1.01, 7: 0.95, 8: 0.94, 9: 0.91, 10: 0.77, 11: 0.92}
+Wolverine general     calibration, WY2006–15   round 16 NSE 0.874 sim/gauge by month {4: 0.24, 5: 0.57, 6: 0.85, 7: 1.05, 8: 1.12, 9: 1.09, 10: 1.26, 11: 1.03}
+Wolverine general     calibration, WY2006–15   round 17 NSE 0.856 sim/gauge by month {4: 0.18, 5: 0.5, 6: 0.77, 7: 1.06, 8: 1.11, 9: 1.01, 10: 1.01, 11: 0.78}
+Wolverine general     held out, WY2016 on      round 16 NSE 0.829 sim/gauge by month {4: 0.23, 5: 0.7, 6: 1.01, 7: 1.1, 8: 1.19, 9: 1.23, 10: 1.11, 11: 0.96}
+Wolverine general     held out, WY2016 on      round 17 NSE 0.832 sim/gauge by month {4: 0.34, 5: 0.52, 6: 0.89, 7: 1.1, 8: 1.18, 9: 1.15, 10: 0.91, 11: 0.75}
+Gulkana added-data    calibration, WY2006–15   round 16 NSE 0.870 sim/gauge by month {1: 1.58, 2: 1.5, 3: 1.53, 4: 1.29, 5: 0.48, 6: 0.88, 7: 1.09, 8: 1.09, 9: 1.18, 10: 1.5, 11: 1.9, 12: 1.74}
+Gulkana added-data    calibration, WY2006–15   round 17 NSE 0.864 sim/gauge by month {1: 0.85, 2: 0.83, 3: 0.9, 4: 0.8, 5: 0.56, 6: 0.87, 7: 0.86, 8: 0.94, 9: 1.11, 10: 1.3, 11: 1.2, 12: 0.95}
+Gulkana added-data    held out, WY2016 on      round 16 NSE 0.705 sim/gauge by month {1: 1.93, 2: 1.81, 3: 1.66, 4: 1.44, 5: 0.73, 6: 1.12, 7: 1.3, 8: 1.17, 9: 1.31, 10: 1.87, 11: 2.27, 12: 2.05}
+Gulkana added-data    held out, WY2016 on      round 17 NSE 0.776 sim/gauge by month {1: 0.97, 2: 0.95, 3: 0.93, 4: 0.87, 5: 0.79, 6: 1.04, 7: 0.97, 8: 0.95, 9: 1.24, 10: 1.59, 11: 1.38, 12: 1.05}
+Gulkana general       calibration, WY2006–15   round 16 NSE 0.884 sim/gauge by month {1: 1.28, 2: 1.21, 3: 1.24, 4: 1.05, 5: 0.5, 6: 0.99, 7: 0.99, 8: 0.93, 9: 1.05, 10: 1.46, 11: 1.61, 12: 1.4}
+Gulkana general       calibration, WY2006–15   round 17 NSE 0.875 sim/gauge by month {1: 1.36, 2: 1.29, 3: 1.32, 4: 1.12, 5: 0.39, 6: 0.83, 7: 0.93, 8: 0.88, 9: 0.97, 10: 1.34, 11: 1.63, 12: 1.51}
+Gulkana general       held out, WY2016 on      round 16 NSE 0.719 sim/gauge by month {1: 1.49, 2: 1.38, 3: 1.27, 4: 1.12, 5: 0.69, 6: 1.3, 7: 1.2, 8: 0.98, 9: 1.2, 10: 1.79, 11: 1.87, 12: 1.6}
+Gulkana general       held out, WY2016 on      round 17 NSE 0.738 sim/gauge by month {1: 1.48, 2: 1.41, 3: 1.3, 4: 1.14, 5: 0.61, 6: 1.2, 7: 1.15, 8: 0.95, 9: 1.04, 10: 1.46, 11: 1.74, 12: 1.56}
