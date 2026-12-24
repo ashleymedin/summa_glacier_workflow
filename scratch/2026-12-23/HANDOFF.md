@@ -208,3 +208,18 @@ Slate added pick 477 from the permafrost map's start, WY2006-15, entry -113 buil
 
 - k_macropore 1e-8 is a test, not a fix: it also closes the macropores of thawed soil. The fix would put the ice factor on the macropore term in SUMMA.
 - Still off with both: June 2.5 against 4.3, August 4.6 against 2.9.
+
+## Where the ground starts, 24 December (`scratch/2026-12-24/gulkana_ground/`)
+
+User's rule: by HRU, the upland soil starts from the permafrost map where the map has permafrost, and from the spin-up elsewhere; glacier ice, debris and wetlands are always spun up. `spinup.py` does it for cases with a `permafrost:` key (`soil_permafrost.py --onto`; `check_onto.py` tests it). An HRU ESA CCI covers under half takes the nearest covered HRU below it. No case has been spun up again with it.
+
+Round 17's balanced Gulkana picks (added 414 s43, general 381), WY2006-26, from today's start (ctl) and the map's (map), read with `compare.py`:
+
+| | NSE WY2006-15 | NSE WY2016-26 | Balance score |
+|---|---|---|---|
+| added, ctl / map | 0.856 / 0.860 | 0.774 / 0.775 | 406.1 / 406.0 |
+| general, ctl / map | 0.867 / 0.861 | 0.718 / 0.717 | 356.9 / 357.0 |
+
+- The mapped ground does not last: 3.25 m thaws and matches ctl by WY2009-11 on HRU 1 and WY2013-14 on HRU 2 (+1 to +4 C after). HRU 3 stays at or just below 0 C.
+- So the start does not decide Gulkana's flow or balance, and round 17 stands. The warm ground comes from the simulated climate at the surface (HRU 1 surface +1.5 to +4 C, map -1.5 C).
+- Not tested: the stream cases, where ground temperature feeds the stream.
