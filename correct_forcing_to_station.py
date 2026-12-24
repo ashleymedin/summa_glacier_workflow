@@ -53,7 +53,8 @@ copies of the forcing.  Longwave is copied unchanged.
 
 --correct names the variables to correct (default all); the rest are copied unchanged and the precipitation phase sees
 them unchanged. A station folder holds 15-minute files, or hourly ones (*_hourly_LVL2_*.csv, read only where it has no
-15-minute files), from acquire_station_weather.py for stations outside the USGS records. --wind-10m lists the stations
+15-minute files), from acquire_station_weather.py for stations outside the USGS records, or only daily mean temperatures
+(*_daily_LVL2_*.csv), given the forcing's own daily cycle at the station's elevation. --wind-10m lists the stations
 whose wind is at 10 m (an airport's), carried to a 2 m gauge orifice by a log profile for the catch efficiency.
 
 A correction is applied only where the data exist; the others stay at 0 or 1.  Station values are hourly
@@ -82,6 +83,7 @@ EPOCH = datetime(1900, 1, 1, tzinfo=timezone.utc)   # forcing time is hours sinc
 LOCAL = ZoneInfo("America/Anchorage")
 G, R_DRY = 9.80665, 287.05                           # m s-2, J kg-1 K-1
 DEFAULT_LAPSE = -0.0065                              # K m-1
+STANDARD_UTC = 9                                     # h, UTC minus Alaska standard time, the day of a daily record
 FIT_HOURS = None                                     # (first, last) forcing hours the corrections are fitted on, from --fit-years
 COLUMNS = {"site_temp": "T", "site_temp_USGS": "T", "RelHum": "RH", "Barom": "P", "ShortwaveIn": "SW", "WindSpeed": "U",
            "Precip_Weighing_Incremental": "PR", "Precip_Incremental": "PR"}
@@ -140,9 +142,30 @@ def read_station(folder):
                     sums[v][hour] = sums[v].get(hour, 0.0) + x
                     counts[v][hour] = counts[v].get(hour, 0) + 1
     out = {v: {h: s / counts[v][h] for h, s in d.items()} for v, d in sums.items() if v != "PR"}
+    if not files:
+        out.update(read_daily(folder))
     if "PR" in sums:
         out["PR"] = {h: s for h, s in sums["PR"].items() if counts["PR"][h] == need[h]}
     return out
+
+
+def read_daily(folder):
+    """One station's daily mean temperatures on every hour of their standard-time day, {"T": {hour: degC}, "daily": True}."""
+    series = {}
+    for f in sorted(glob.glob(os.path.join(folder, "LVL2", "*_daily_LVL2_*.csv"))):
+        with open(f) as fh:
+            for r in csv.DictReader(fh):
+                start = datetime.strptime(r["local_date"], "%Y/%m/%d").replace(tzinfo=timezone.utc) + timedelta(hours=STANDARD_UTC)
+                h0 = int((start - EPOCH).total_seconds() // 3600)
+                series.update({h: float(r["site_temp"]) for h in range(h0, h0 + 24)})
+    return {"T": series, "daily": True} if series else {}
+
+
+def add_daily_cycle(series, hours, t):
+    """A daily station's {hour: degC} with the departure of t (K, at its elevation, on hours) from its own mean of the day."""
+    _, day = np.unique((hours - STANDARD_UTC) // 24, return_inverse=True)
+    cycle = t - (np.bincount(day, t) / np.bincount(day))[day]
+    return {h: series[h] + c for h, c in zip(hours.tolist(), cycle) if h in series}
 
 
 def catch_efficiency(u, t_c, shield):
@@ -349,6 +372,9 @@ def main():
     in_fit = (hours >= FIT_HOURS[0]) & (hours < FIT_HOURS[1]) if FIT_HOURS else np.ones(len(hours), bool)
     z = np.array([hru_elev[h] for h in hru_ids])
     nh = len(hru_ids)
+    for sz, st in stations.items():
+        if st.get("daily"):
+            st["T"] = add_daily_cycle(st["T"], hours, along_elevation(z, frc["airtemp"], sz))
 
     def on_hours(series):
         return np.where(in_fit, np.array([series.get(h, np.nan) for h in hours]), np.nan)

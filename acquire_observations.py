@@ -3,7 +3,7 @@
 
 Every key is optional, so a basin without the data leaves it out (the mass balance is the USGS benchmark glaciers' only):
 
-  station_weather     [{source: isd|nwis, station, name,         stations/<elevation>/LVL2/<name>_hourly_LVL2_<year>.csv, hourly weather
+  station_weather     [{source: isd|nwis|snotel|ghcnd, station, name,         stations/<elevation>/LVL2/<name>_hourly_LVL2_<year>.csv, hourly weather
                         elevation?, first?, last?, folder?}]     for the forcing correction (acquire_station_weather.py); a folder
                                                                  under stations/ keeps a station out of the temperature correction
   streamflow          {source: usgs|wsc, gauge}                  calibration/<source>_<gauge>_daily_flow.nc

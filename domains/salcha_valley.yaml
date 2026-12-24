@@ -45,8 +45,8 @@ wind_climatology: data/external/CHELSA/CHELSA_sfcWind_1981-2010_V.2.1_Salcha.tif
 wind_climatology_basin: true                     # one basin-wide ratio on every HRU, as the general glacier setups
 observations:
   station_weather:                              # hourly, for the forcing correction (acquire_station_weather.py)
-    - {source: snotel, station: "951:AK:SNTL", name: snotel_951}   # Teuchet Creek, 475 m, 5 km outside the basin
-    - {source: snotel, station: "952:AK:SNTL", name: snotel_952}   # 850 m, 10 km outside
+    - {source: ghcnd, station: USS0045P03S, name: snotel_951, elevation: 475}   # SNOTEL 951 Teuchet Creek, daily, 5 km outside the basin; NRCS's hourly is used where fetched
+    - {source: ghcnd, station: USS0044Q07S, name: snotel_952, elevation: 850}   # SNOTEL 952 Upper Chena, 10 km outside
     - {source: isd, station: "70261026411", name: fairbanks, folder: airport, first: 2006-01, last: 2011-12}   # wet days only, so out of the temperature lapse; nearer Eielson's reports skip precipitation
   streamflow: {source: usgs, gauge: "15484000"}
   stream_temperature: {site: "15484000"}

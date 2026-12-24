@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch hourly weather from a NOAA ISD station, a USGS NWIS weather station or a SNOTEL into a domain's station folder.
+"""Fetch hourly weather from a NOAA ISD station, a USGS NWIS weather station or a SNOTEL, or a GHCN station's daily temperature, into a domain's station folder.
 
 Writes <stations>/<elevation>/LVL2/<name>_hourly_LVL2_<year>.csv, the layout of the USGS Benchmark Glacier station
 records that correct_forcing_to_station.py reads, one row an hour, stamped at the hour's end (UTC_time):
@@ -18,10 +18,14 @@ records that correct_forcing_to_station.py reads, one row an hour, stamped at th
         of more than RESET_MM) left out.
   snotel  NRCS AWDB (no login) hourly air temperature (TOBS, the reading on the hour, station standard time) of a
         SNOTEL station triplet; its precipitation is in 0.1 inch steps and is not written.
+  ghcnd   NOAA GHCN-Daily (no key) daily mean temperature (TAVG), as SNOTELs have when the AWDB is unavailable, midnight to
+        midnight station standard time, into <name>_daily_LVL2_<year>.csv (local_date, site_temp). Days failing GHCN's
+        checks, or with a mean outside their own minimum and maximum, are dropped. Needs --elevation: GHCN's is rounded.
 
     ./acquire_station_weather.py isd 70381025309 juneau_airport 2004-10 2026-09 data/domain_LemonCreek/observations/stations
     ./acquire_station_weather.py nwis 582202134215701 lemoncreek1280 2026-07 2026-11 data/domain_LemonCreek/observations/stations
     ./acquire_station_weather.py snotel 958:AK:SNTL coldfoot_snotel 2004-10 2026-09 data/domain_SlateCreek/observations/stations
+    ./acquire_station_weather.py ghcnd USS0045P03S snotel_951 2004-10 2026-09 data/domain_SalchaValley/observations/stations --elevation 475
 """
 
 import argparse
@@ -147,10 +151,35 @@ def from_snotel(triplet, first, last):
     return pd.DataFrame({"site_temp": t.sort_index()}), meta["elevation"] * FT
 
 
+def from_ghcnd(station, first, last):
+    """Daily mean temperature (degC) of a GHCN-Daily station by standard-time date."""
+    q = urllib.parse.urlencode({"dataset": "daily-summaries", "stations": station, "startDate": first.strftime("%Y-%m-%d"),
+                                "endDate": last.strftime("%Y-%m-%d"), "dataTypes": "TAVG,TMAX,TMIN", "units": "metric",
+                                "includeAttributes": "true", "format": "csv"})
+    with urllib.request.urlopen(f"{ISD}?{q}", timeout=600) as r:
+        d = pd.read_csv(io.StringIO(r.read().decode()), parse_dates=["DATE"]).set_index("DATE")
+    flagged = d["TAVG_ATTRIBUTES"].fillna(",,").str.split(",").str[1].str.strip() != ""
+    outside = ((d["TAVG"] > d["TMAX"] + 0.1) | (d["TAVG"] < d["TMIN"] - 0.1)) & (d["TMAX"] != d["TMIN"])  # equal: one is missing
+    print(f"{station}: {int((d['TAVG'].notna() & (flagged | outside)).sum())} of {int(d['TAVG'].notna().sum())} days dropped")
+    return d["TAVG"][~flagged & ~outside].dropna()
+
+
+def write_daily(a, first, last):
+    if a.elevation is None:
+        raise SystemExit("ghcnd needs --elevation")
+    t = from_ghcnd(a.station, first, last)
+    folder = os.path.join(a.stations, str(a.elevation), "LVL2")
+    os.makedirs(folder, exist_ok=True)
+    for year, part in t.groupby(t.index.year):
+        with open(os.path.join(folder, f"{a.name}_daily_LVL2_{year}.csv"), "w") as f:
+            f.write("local_date,site_temp\n" + "".join(f"{d:%Y/%m/%d},{v:.1f}\n" for d, v in part.items()))
+    print(f"{a.name}: {len(t)} daily temperatures into {folder}")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
-    p.add_argument("source", choices=("isd", "nwis", "snotel"))
-    p.add_argument("station", help="ISD station id (USAF+WBAN), USGS site number or SNOTEL triplet")
+    p.add_argument("source", choices=("isd", "nwis", "snotel", "ghcnd"))
+    p.add_argument("station", help="ISD station id (USAF+WBAN), USGS site number, SNOTEL triplet or GHCN id")
     p.add_argument("name", help="file name prefix")
     p.add_argument("first", help="first month, YYYY-MM")
     p.add_argument("last", help="last month, YYYY-MM")
@@ -159,6 +188,8 @@ def main():
     a = p.parse_args()
     first = datetime.strptime(a.first, "%Y-%m")
     last = (datetime.strptime(a.last, "%Y-%m") + timedelta(days=32)).replace(day=1) - timedelta(minutes=1)
+    if a.source == "ghcnd":
+        return write_daily(a, first, last)
     table, elevation = {"isd": from_isd, "nwis": from_nwis, "snotel": from_snotel}[a.source](a.station, first, last)
     table = table.reindex(columns=COLUMNS)
     z = a.elevation if a.elevation is not None else int(round(elevation))

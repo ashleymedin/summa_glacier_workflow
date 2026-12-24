@@ -1261,13 +1261,13 @@ salcha_general_valley:  # Salcha River nr Salchaket (15484000), 10 GRUs, no glac
   organic: 0.3                                  # SoilGrids mat 0.30 m on most HRUs (acquire_soil_organic.py)
   search_add: {refInterceptCapSnow: [1, 10], snowUnloadingCoeff: [0, 1.5e-6], refInterceptCapRain: [0.05, 1.0]}
 
-salcha_added_valley:  # salcha_general_valley with SNOTEL 951's SWE (Teuchet Creek, 475 m, 5 km outside the basin) at HRU 10 for SWEML's, as slate_added; no station forcing
+salcha_added_valley:  # salcha_general_valley with SNOTEL 951's SWE (Teuchet Creek, 475 m, 5 km outside the basin) at HRU 10 for SWEML's, as slate_added
   domain: salcha_valley
   dest: runs/salcha_added_valley
   template: tests/wolverine/summa_inputs
   first_month: 2004-10
   last_month: 2026-07
-  forcing: raw
+  forcing: station_corrected                    # Fairbanks' share of wet days, air to SNOTELs 951 and 952 (domains/salcha_valley.yaml)
   copy_forcing: false
   upland_precip: shared
   precip_bounds: [0.8, 1.25]                    # rain and upland snow, as every added-data setup: a forcing that needs more is corrected, not searched
