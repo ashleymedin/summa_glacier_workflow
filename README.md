@@ -143,7 +143,8 @@ mapped soil back at its end. An HRU that ESA CCI covers less than half of takes 
    - snowfall on the glacier domains (`glacier_snow_factor`) by the stakes' winter balances over that
      gauge-scaled snowfall, written to `corrections.csv` as `frozenPrecipMultip_glacier` (1 on an HRU
      without stakes), which `build_cases.py` puts in the case's `trialParams.nc`, with the stakes'
-     `precipElevGrad` in `localParamInfo.txt`.
+     `precipElevGrad` in `localParamInfo.txt`. The snowfall counts from the stake's fall visit, or with
+     `stake_summer_end` (Gulkana) from the USGS date of the glacier-wide minimum, as the seasonal balance target does.
 
    Gulkana's April–August humidity comes from Wilson et al.'s 2024 Site B station. The output is `forcing/SUMMA_input/station_corrected`.
 7. **coldstate.** `attributes_glac.nc` and `coldstate_glac.nc`:

@@ -11,6 +11,7 @@ import post_merge as pm  # noqa: E402
 src = open(os.path.join(W, "scratch/2026-12-21/r16_vs_16t.py")).read().split("def fmt")[0].replace("os.path.abspath(__file__)", repr(os.path.join(W, "scratch/2026-12-21/x")))
 r = {}; exec(src, r)
 SETS = [(c, ["calibration_r17", "calibration_r17_s43"]) for c in ("wolverine_added_10b", "wolverine_general", "gulkana_added_10b", "gulkana_general", "lemon_grus_snow", "lemon_general_grus")] \
+     + [("gulkana_added_10b", ["calibration_r17b", "calibration_r17b_s43"])] \
      + [(c, ["onestage_17t", "onestage_s43_17t"]) for c in ("wolverine_delta_trib", "wolverine_general_trib", "gulkana_stream", "gulkana_general_stream", "lemon_stream_trib", "lemon_general_trib")]
 for c, names in SETS:
     done = [n for n in names if os.path.exists(f"{W}/runs/{c}/{n}_evaluation/evaluation.csv")]

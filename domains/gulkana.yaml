@@ -53,6 +53,7 @@ ice_temp: -1.0                                  # deg C
 # station correction of the forcing (correct_forcing_to_station.py)
 stations: observations/stations                       # in project_dir
 stakes: observations/storage/mass_balance/Input_Gulkana_Glaciological_Data.csv
+stake_summer_end: observations/storage/mass_balance/Output_Gulkana_Glacier_Wide_solutions_calibrated.csv  # stake snowfall counts from its Ba_Date, as the seasonal balance target does
 gauge_shield: SA                                # weighing gauges at 1480 and 1725 m, shield assumed as Wolverine's
 gauge_rain: true                                # precipitation the stakes leave scaled by the gauges, by month
 precip_grad: true                               # SUMMA precipElevGrad fitted with the stake ratios

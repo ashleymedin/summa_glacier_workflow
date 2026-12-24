@@ -95,6 +95,8 @@ def main():
             args += ["--temp-station", str(c["temp_station"])]
         if c.get("stakes"):
             args += ["--stakes", os.path.join(project, c["stakes"])]
+        if c.get("stake_summer_end"):
+            args += ["--stake-summer-end", os.path.join(project, c["stake_summer_end"])]
         if c.get("gauge_shield"):
             args += ["--gauge-shield", c["gauge_shield"]]
         if c.get("gauge_rain"):

@@ -85,6 +85,7 @@ G, R_DRY = 9.80665, 287.05                           # m s-2, J kg-1 K-1
 DEFAULT_LAPSE = -0.0065                              # K m-1
 STANDARD_UTC = 9                                     # h, UTC minus Alaska standard time, the day of a daily record
 FIT_HOURS = None                                     # (first, last) forcing hours the corrections are fitted on, from --fit-years
+SUMMER_END = {}                                      # year: date of the glacier-wide balance minimum, from --stake-summer-end
 COLUMNS = {"site_temp": "T", "site_temp_USGS": "T", "RelHum": "RH", "Barom": "P", "ShortwaveIn": "SW", "WindSpeed": "U",
            "Precip_Weighing_Incremental": "PR", "Precip_Incremental": "PR"}
 WIND_10M_TO_GAUGE = np.log(2.0 / 0.01) / np.log(10.0 / 0.01)  # log profile, z0 0.01 m: 10 m wind to a 2 m gauge orifice
@@ -203,6 +204,13 @@ def along_elevation(z_hru, values, z):
     return v[:, i] + (v[:, i + 1] - v[:, i]) * w
 
 
+def stake_start(visit, year):
+    """First day of the stake snowfall: the glacier-wide balance minimum (SUMMER_END), else the fall visit, else 30 Sep."""
+    if year in SUMMER_END:
+        return SUMMER_END[year]
+    return datetime.strptime(visit, "%Y/%m/%d") if visit != "nan" else datetime(year, 9, 30)
+
+
 def stake_ratios(path, hours, z, snow, min_elev, window):
     """Per HRU, summed stake winter balance over summed forcing snowfall (both mm) at the stakes near it, and
     per calendar month (index 1-12) the share of the stakes' fall-to-spring intervals that cover its 15th."""
@@ -213,8 +221,7 @@ def stake_ratios(path, hours, z, snow, min_elev, window):
         if r["bw"] in ("nan", "") or float(r["elevation"]) < min_elev:
             continue
         y = int(r["Year"])
-        f0 = fall.get((y - 1, r["site_name"]), "nan")
-        start = datetime.strptime(f0, "%Y/%m/%d") if f0 != "nan" else datetime(y - 1, 9, 30)
+        start = stake_start(fall.get((y - 1, r["site_name"]), "nan"), y - 1)
         end = datetime.strptime(r["spring_date"], "%Y/%m/%d")
         h0 = (start.replace(tzinfo=timezone.utc) - EPOCH).total_seconds() / 3600.0
         h1 = (end.replace(tzinfo=timezone.utc) - EPOCH).total_seconds() / 3600.0
@@ -254,8 +261,7 @@ def stake_ratios_graded(path, hours, z, snow_at, min_elev, dom_elev=None):
         if r["bw"] in ("nan", "") or float(r["elevation"]) < min_elev:
             continue
         y = int(r["Year"])
-        f0 = fall.get((y - 1, r["site_name"]), "nan")
-        start = datetime.strptime(f0, "%Y/%m/%d") if f0 != "nan" else datetime(y - 1, 9, 30)
+        start = stake_start(fall.get((y - 1, r["site_name"]), "nan"), y - 1)
         end = datetime.strptime(r["spring_date"], "%Y/%m/%d")
         h0 = (start.replace(tzinfo=timezone.utc) - EPOCH).total_seconds() / 3600.0
         h1 = (end.replace(tzinfo=timezone.utc) - EPOCH).total_seconds() / 3600.0
@@ -297,6 +303,7 @@ def main():
     p.add_argument("attributes", help="SUMMA attributes file, for the HRU elevations")
     p.add_argument("output", help="directory to write the corrected forcing to")
     p.add_argument("--stakes", help="Input_<glacier>_Glaciological_Data.csv; scale precipitation to the winter balances")
+    p.add_argument("--stake-summer-end", help="Output_<glacier>_Glacier_Wide_solutions_calibrated.csv; stake snowfall counts from its Ba_Date, not the fall visit")
     p.add_argument("--stake-min-elev", type=float, default=800.0,
                    help="lowest stake used, m: below the gap between Wolverine's terminus stakes (440-650 m) and the next up (990 m)")
     p.add_argument("--stake-window", type=float, default=200.0, help="stakes within this of an HRU's elevation, m")
@@ -336,6 +343,9 @@ def main():
                    help="fit every correction on water years FIRST to LAST (1 Oct to 30 Sep) only; it is applied to all of the forcing")
     a = p.parse_args()
     global FIT_HOURS
+    if a.stake_summer_end:
+        SUMMER_END.update({int(r["Year"]): datetime.strptime(r["Ba_Date"], "%Y/%m/%d")
+                           for r in csv.DictReader(open(a.stake_summer_end)) if r["Ba_Date"].lower() not in ("", "nan")})
     if a.fit_years:
         FIT_HOURS = tuple((datetime(y, 10, 1, tzinfo=timezone.utc) - EPOCH).total_seconds() / 3600.0 for y in (a.fit_years[0] - 1, a.fit_years[1]))
 
