@@ -229,7 +229,7 @@ Round 17's balanced Gulkana picks (added 414 s43, general 381), WY2006-26, from 
 
 ## Macropore flow through frozen soil, 24 December (`scratch/2026-12-24/macropore_ice/`)
 
-SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9), and it opened on the liquid head, which counts ice as soil, not on the liquid water (e4d14e17). Branches `macropore-ice` (first) and `macropore-liquid` (both; `summa_mpliq`); merged to multi-calib 24 December with f_impede 2, `summa/bin` rebuilt, not on develop or Anvil; derivatives match finite differences. Slate 477 (tundra snow 0.20) and general 437, nothing refitted, WY2006-15 (`run.sh`, `jobs*`, `flow.py`, `leak.py`, `ground.py`):
+SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9), and it opened on the liquid head, which counts ice as soil, not on the liquid water (e4d14e17). Merged to multi-calib 24 December with f_impede 2, `summa/bin` rebuilt; on develop as cc446f1f; built as `summa_r17f` (47f7aeea) here and `~/models/summa_r17f` on Anvil; derivatives match finite differences. Slate 477 (tundra snow 0.20) and general 437, nothing refitted, WY2006-15 (`run.sh`, `jobs*`, `flow.py`, `leak.py`, `ground.py`):
 
 | f_impede with both | Slate January, m3/s (gauge 0; before 0.28) | Slate NSE (before 0.46) | Gulkana general NSE (before 0.867) |
 |---|---|---|---|
@@ -245,3 +245,11 @@ SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9)
 - Slate general ground is -5 to -6.5 C (map -1 to -3.6) with 0.69 of the gauge's volume and 1.7 m3/s in May (gauge 5.7).
 - f_impede is not settled. It is 2 in every case.
 - `last.sh`: at 2 with both fixes, both Lemon round 16 picks (added 465, general 195 s43) and the added-data Wolverine 423 and Gulkana 414 picks keep NSE and volume to 0.001. Lemon's balance scores were not written (missing in the controls too).
+
+## Slate's general pick, 24 December (`scratch/2026-12-24/r17f/`)
+
+- The cold ground and missing flow of the general setup are its pick, r16 trial 437: snowfall multiplier 0.37, peak snow 15-43 mm a year against SWEML's 178-297. The snow target is SWEML's correlation, blind to the amount: it spans 0.888-0.914 along the front, and the span-scaled balanced rule gives up discharge NSE 0.61 to 0.29 for it. Raw ERA5 brings about 190 mm of cold-season precipitation a year.
+- Best-discharge trial 374 (seed 43): snowfall 0.75, rain 1.6. Rerun from the map's start with `slate.sh` (label snow75).
+- A new Slate general search with this target and rule will land in the same place. The target or the rule has to change first (user's decision); its search is on hold.
+- Added data: `tundra_snow_k: 0.16` (cases.yaml) puts 0.16 W/m/K snow on the tundra HRUs, forest 0.06, in all four added cases.
+- `spin.sh`: the four stream cases spun up again on summa_r17f, permafrost HRUs from the map.
