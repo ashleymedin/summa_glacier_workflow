@@ -1,3 +1,3 @@
-# 17t on Wolverine, seed 43
-wolverine_delta_trib onestage_s43_17t --search stream --population 60 --generations 20 --seed 43 --obs flow=USGS_15236900_daily_flow_to2015.nc mb=wolverine_mass_balance_seasonal_to2015.nc
-wolverine_general_trib onestage_s43_17t --search stream --population 60 --generations 20 --seed 43 --obs flow=USGS_15236900_daily_flow_to2015.nc wgms_amce=wolverine_wgms_amce_to2015.nc
+# 17t with f_impede searched on Wolverine, seed 43
+wolverine_delta_trib onestage_s43_17t --search stream_ice --population 60 --generations 20 --seed 43 --obs flow=USGS_15236900_daily_flow_to2015.nc mb=wolverine_mass_balance_seasonal_to2015.nc
+wolverine_general_trib onestage_s43_17t --search stream_ice --population 60 --generations 20 --seed 43 --obs flow=USGS_15236900_daily_flow_to2015.nc wgms_amce=wolverine_wgms_amce_to2015.nc

@@ -47,7 +47,7 @@ Rounds 16 and 16t again on Wolverine, Gulkana and Lemon with the current forcing
 - Anvil's jobs read their own copy, `/anvil/scratch/x-avanb/gw17` (`anvil/sync.sh`), so the older copy can be synced as soon as eval-r16 ends.
 - **Until the laptop run ends, do not change** the `summa_inputs` or forcing of the Wolverine, Gulkana and Lemon cases it runs, or `runs/calibrate.py`: every trial reads them. Keep other laptop jobs small.
 - Gulkana's glacier snowfall ratios now count from the USGS summer minimum (`stake_summer_end`): 0.678, 1.060, 1.268, gradient 0.00165, in `gulkana_added_10b`, `gulkana_stream` and Anvil's copy. To rerun a pick from before, pass `--inputs` with the case's `summa_inputs_visitsnow`. Lemon's do too since 24 Dec night (`lemon_grus_snow`, `lemon_stream_trib` and Anvil's copy; up 0.4-4%). Wolverine's still count from the fall visit (under 1% apart).
-- User, 24 Dec night: `f_impede` (2-14) is searched in every 17t and in no 17. The first Wolverine 17t, without it, was stopped (`onestage_17t_partial_noimpede`). Anvil's 17t jobs still need the new build, `stream_ice` and SUMMA_DIR in gw17 before they start (about 30 Dec).
+- User, 24 Dec night: `f_impede` (2-14) is searched in every 17t and in no 17. The first Wolverine 17t, without it, was stopped (`onestage_17t_partial_noimpede`). 17t runs on `summa_r17f` (47f7aeea) with `--search stream_ice`, on the laptop and on Anvil (gw17's `env.anvil.bash` picks the build by job name).
 - A search cut off continues with `calibration.resume` set to its calibration.nc.
 - `aquiferBaseflowRate` is not settled by flow and mass balance: Wolverine's 17 picks span 9e-7 to 3e-2 m/s at flow NSE 0.81-0.86.
 
