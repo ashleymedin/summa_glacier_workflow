@@ -123,7 +123,7 @@ carbon into `attributes/soil_organic`; both print the values per upland HRU, the
    | --- | --- | --- |
    | Wolverine | USGS glacier stations | all, snowfall to the stakes |
    | Gulkana | USGS glacier stations | all, snowfall to the stakes |
-   | Lemon Creek | Juneau Airport, USGS glacier station | all but the rain amount, snowfall to the stakes |
+   | Lemon Creek | Juneau Airport, USGS glacier station | all, rain to the airport and the 1280 m gauge, snowfall to the stakes |
    | Slate Creek | SNOTEL 958, Bettles airport | air temperature, wet days |
    | Salcha | SNOTEL 951 and 952 | air temperature |
 
@@ -135,7 +135,9 @@ carbon into `attributes/soil_organic`; both print the values per upland HRU, the
    - precipitation (`gauge_rain`) by the undercatch-corrected gauges' monthly ratio to the forcing: at
      Gulkana the 1480 and 1725 m gauges interpolated in elevation, about 1.15 in June and 1.5–3 in
      July–September, where ERA5 has half the gauged rain; at Wolverine the single 990 m gauge on every HRU,
-     0.36–0.69, where ERA5 has about twice the gauged precipitation; above the highest gauge, rain rises only where the domain sets `rain_grad` (Lemon Creek), not at Wolverine or Gulkana;
+     0.36–0.69, where ERA5 has about twice the gauged precipitation; at Lemon Creek
+     (`gauge_rain: rain`) the airport's ratio on rain alone, 0.49–0.73, rising by 0.00066 per m (`rain_grad`) to the 1280 m gauge's
+     summer 2026 catch, about 1.2 there in summer; Wolverine and Gulkana have no rise above the highest gauge;
    - snowfall on the glacier domains (`glacier_snow_factor`) by the stakes' winter balances over that
      gauge-scaled snowfall, written to `corrections.csv` as `frozenPrecipMultip_glacier` (1 on an HRU
      without stakes), which `build_cases.py` puts in the case's `trialParams.nc`, with the stakes'

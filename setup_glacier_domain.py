@@ -98,7 +98,7 @@ def main():
         if c.get("gauge_shield"):
             args += ["--gauge-shield", c["gauge_shield"]]
         if c.get("gauge_rain"):
-            args += ["--gauge-rain"]
+            args += ["--gauge-rain"] + (["--gauge-rain-only"] if c["gauge_rain"] == "rain" else [])  # rain: snowfall keeps the forcing's
         if c.get("glacier_snow_factor"):
             args += ["--glacier-snow-factor"]
         if c.get("rain_grad") is True:

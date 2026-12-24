@@ -48,6 +48,8 @@ copies of the forcing.  Longwave is copied unchanged.
             With --rain-grad as well (needs --precip-grad and --gauge-rain), the rain of an HRU above the highest gauge is
             multiplied by 1 + gamma (z_hru - z_gauge), the stakes' precipitation gradient carried up from that gauge, the
             rain split from the snow on wet-bulb temperature as above.
+            With --gauge-rain-only as well, the gauges and the gradient scale the rain alone: snowfall keeps the forcing's amount,
+            and the glacier snowfall ratios stay the stakes' over it.
 
 --correct names the variables to correct (default all); the rest are copied unchanged and the precipitation phase sees
 them unchanged. A station folder holds 15-minute files, or hourly ones (*_hourly_LVL2_*.csv, read only where it has no
@@ -295,6 +297,8 @@ def main():
     p.add_argument("--rain-grad", nargs="?", type=float, const="stakes", metavar="GRAD",
                    help="rain above the highest gauge rises with the stakes' gradient, or with GRAD (m-1) where given "
                         "(needs --precip-grad and --gauge-rain)")
+    p.add_argument("--gauge-rain-only", action="store_true",
+                   help="the gauges scale rain alone, snowfall keeps the forcing's amount (needs --gauge-rain and --glacier-snow-factor)")
     p.add_argument("--spechum-ratios", help="CSV of hruId, month, ratio for the months the station has no humidity for")
     p.add_argument("--correct", nargs="+", choices=VARIABLES, default=list(VARIABLES),
                    help="the variables to correct, default all; the others are copied unchanged")
@@ -522,7 +526,7 @@ def main():
     glacier_factor = np.ones(nh)
     if a.glacier_snow_factor and staked.any():
         weight = snow * cover[month][:, None]
-        kept = gauge_month[month[:, None], np.arange(nh)[None, :]] if a.gauge_rain else np.ones_like(snow)
+        kept = gauge_month[month[:, None], np.arange(nh)[None, :]] if a.gauge_rain and not a.gauge_rain_only else np.ones_like(snow)
         for j in np.nonzero(staked)[0]:
             glacier_factor[j] = ratio["pptrate"][j] * weight[:, j].sum() / (kept[:, j] * weight[:, j]).sum()
         if a.stake_gru:  # the other GRUs' glaciers get the snowfall of the staked HRU nearest in elevation, up the stakes' gradient
@@ -531,6 +535,9 @@ def main():
                 if hru_gru[j] != a.stake_gru and z[j] > a.stake_min_elev - 200.0:
                     n = min(np.nonzero(staked)[0], key=lambda q: abs(z[q] - z[j]))
                     glacier_factor[j] = glacier_factor[n] * amount[n] / amount[j] * (1.0 + gamma * (z[j] - z[n]))
+
+    if a.gauge_rain_only and not (a.gauge_rain and a.glacier_snow_factor):
+        raise SystemExit("--gauge-rain-only needs --gauge-rain and --glacier-snow-factor")
 
     # rain above the highest gauge: the stakes' gradient carried up from it
     rain_grad = np.ones(nh)
@@ -559,12 +566,13 @@ def main():
                 p_mult = np.where(staked[None, :], p_mult, g_mult)
             if a.glacier_snow_factor:
                 p_mult = g_mult if a.gauge_rain else np.where(staked[None, :], 1.0, p_mult)
-                if a.rain_grad:
+                if a.rain_grad or a.gauge_rain_only:
                     frac = snow_fraction(np.array(s["airtemp"][:], float) + offset[wet_file, m_file, cols],
                                          np.array(s["spechum"][:], float) * q_ratio[wet_file, m_file, cols],
                                          np.array(s["airpres"][:], float) * ratio["airpres"][None, :],
                                          a.temp_crit_rain, a.temp_range)
-                    p_mult = p_mult * (1.0 + (rain_grad[None, :] - 1.0) * (1.0 - frac))
+                    p_mult = (frac + p_mult * rain_grad[None, :] * (1.0 - frac) if a.gauge_rain_only
+                              else p_mult * (1.0 + (rain_grad[None, :] - 1.0) * (1.0 - frac)))
             elif staked.any():
                 frac = snow_fraction(np.array(s["airtemp"][:], float) + offset[wet_file, m_file, cols],
                                      np.array(s["spechum"][:], float) * q_ratio[wet_file, m_file, cols],

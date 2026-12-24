@@ -68,7 +68,9 @@ stations: observations/stations
 stakes: observations/storage/mass_balance/Input_LemonCreek_Glaciological_Data.csv
 precip_grad: true
 # every variable corrected, as Wolverine and Gulkana: temperature from the airport lapsed to the 1280 m station
-# precipitation not scaled to the airport: at 1.7 m a year it is the region's dry outlier against 5.6 m of runoff (scratch/2026-12-03/lemon_forcing)
+gauge_shield: SA                                # Juneau Airport's gauge, single Alter assumed
+gauge_rain: rain                                # rain to the airport's undercatch-corrected catch, by month; snowfall keeps the forcing's, set by the stakes on the ice
+rain_grad: 0.00066                              # m-1, rain's rise above the airport to the 1280 m station's gauge, 18 Jul - 30 Sep 2026 (scratch/2026-11-26/lemon1280/rain_grad.py)
 glacier_snow_factor: true                       # stake ratios as SUMMA's frozenPrecipMultip, glacier domains only
 wind_10m: [6]                                   # the airport anemometer is at 10 m
 wind_station: 1280                              # the glacier station's wind, not the sheltered sea-level airport's

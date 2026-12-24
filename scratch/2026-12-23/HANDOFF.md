@@ -37,7 +37,7 @@ Rules and bounds must be identical for every glacier, and for added-data and gen
 
 ## Next steps
 
-1. Agree on Lemon's precipitation fix, then rebuild its forcing and cases.
+1. Done 24 Dec: Lemon's rain follows its gauges (last section).
 2. Slate valley searches 22888196, 22888197, 22888201 were cancelled 24 Dec; resubmit on an entry -112 build with the corrected start files and the tighter rain range.
 3. Rerun 16 and 16t. Compare with the earlier picks rerun with label `height2`: flow with `forcing/score.py`, melt dates with `scratch/2026-12-22/season_truth/snow_truth.py`, snow growth with `snow_rule/ratio.py` and `snow_rule/bands.py`.
 4. Then redo:
@@ -160,4 +160,6 @@ Water temperature RMSE, K, to September 2022 / after, without and with the facto
 | stakes, fast | 0.80 / 0.76 | 0.86 / 0.81 | 0.78, 0.75, 1.77 | 1.05 / 0.91 |
 
 - Slate, Salcha and Matanuska have no stakes, so the rule cannot apply. Forcing over gauge catch, May-September (`rain_gauges/compare.txt`, no undercatch correction): Slate 1.16 at Coldfoot; Salcha 1.50 at 475 m, 0.98 at 850 m; Matanuska 2.51 at Palmer, 1.73 at Spring Creek, 0.83 at 820 m (gauges 16 km or more off).
-- Waiting on the user: stakes or gauge for Lemon. Recommended: stakes, because `correct_forcing_to_station.py --gauge-rain` already leaves out any gauge with under a year of record. Neither is in the case yet.
+- **User, 24 Dec: the rain gauge, not the stakes.** Done for `lemon_grus_snow`, `lemon_stream_grus` and `lemon_stream_trib`: `gauge_rain: rain` and `rain_grad: 0.00066` in `domains/lemon_creek_grus.yaml` (`--gauge-rain-only`, rain alone; snowfall and every other variable are unchanged, `lemon_rain/install.py check`). Precipitation by HRU goes from 3093-3348 to 2761-3620 mm/yr. The old forcing is `station_corrected_rawrain`. Cases spun up again and the tributary case rebuilt by `lemon_rain/rebuild.sh`.
+- July and August stay about a third short with the gauge rain and 819's stores, so the new search has to make that up inside its ranges, or the gap stays.
+- Anvil has the old Lemon forcing until it is synced.
