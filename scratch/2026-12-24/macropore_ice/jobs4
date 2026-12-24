@@ -1,0 +1,4 @@
+slate_added r16_s43 477 tk20liq7 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20 --set f_impede=7
+slate_added r16_s43 477 tk20liq10 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20 --set f_impede=10
+gulkana_general calibration_r17 381 liq7 --set f_impede=7
+gulkana_general calibration_r17 381 liq10 --set f_impede=10

@@ -1,0 +1,11 @@
+gulkana_added_10b calibration_r17_s43 414 ice
+gulkana_general calibration_r17 381 ice
+slate_added r16_s43 477 tk20ice --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20
+slate_added r16_s43 477 tk20ice14 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20 --set f_impede=14
+wolverine_added_10b calibration_r17 423 ice
+wolverine_general calibration_r17_s43 450 ice
+slate_added r16_s43 477 tk20ice4 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20 --set f_impede=4
+gulkana_added_10b calibration_r17_s43 414 ice14 --set f_impede=14
+gulkana_general calibration_r17 381 ice14 --set f_impede=14
+wolverine_added_10b calibration_r17 423 ice14 --set f_impede=14
+wolverine_general calibration_r17_s43 450 ice14 --set f_impede=14

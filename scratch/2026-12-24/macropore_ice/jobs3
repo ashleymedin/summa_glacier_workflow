@@ -1,0 +1,13 @@
+slate_added r16_s43 477 tk20liq2 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20 --set f_impede=2
+slate_added r16_s43 477 tk20liq14 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20 --set f_impede=14
+slate_added r16_s43 477 tk20liq4 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/slate_ground/in_tk20 --set f_impede=4
+slate_added r16_s43 477 v_liq2 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/in_added_valley --forcing /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/../../../data/domain_SlateCreekValley/forcing/SUMMA_input/station_corrected --set f_impede=2
+slate_general r16 437 liq2 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/in_general --set f_impede=2
+slate_general r16 437 v_liq2 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/in_general_valley --forcing /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/../../../data/domain_SlateCreekValley/forcing/SUMMA_input --set f_impede=2
+gulkana_general calibration_r17 381 liq2 --set f_impede=2
+wolverine_general calibration_r17_s43 450 liq2 --set f_impede=2
+slate_added r16_s43 477 v_liq14 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/in_added_valley --forcing /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/../../../data/domain_SlateCreekValley/forcing/SUMMA_input/station_corrected --set f_impede=14
+slate_general r16 437 liq14 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/in_general --set f_impede=14
+slate_general r16 437 v_liq14 --calibration-years --inputs /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/in_general_valley --forcing /Users/amedin/Research/SummaSundials/summa_glacier_workflow/scratch/2026-12-24/macropore_ice/../../../data/domain_SlateCreekValley/forcing/SUMMA_input --set f_impede=14
+gulkana_general calibration_r17 381 liq14 --set f_impede=14
+wolverine_general calibration_r17_s43 450 liq14 --set f_impede=14

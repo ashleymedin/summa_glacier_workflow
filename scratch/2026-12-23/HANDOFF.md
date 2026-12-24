@@ -223,3 +223,21 @@ Round 17's balanced Gulkana picks (added 414 s43, general 381), WY2006-26, from 
 - The mapped ground does not last: 3.25 m thaws and matches ctl by WY2011 on HRU 1 and WY2013-15 on HRU 2 (+1 to +4 C after). HRU 3 stays at or just below 0 C.
 - So the start does not decide Gulkana's flow or balance, and round 17 stands. The warm ground comes from the simulated climate at the surface (HRU 1 surface +1.5 to +4 C, map -1.5 C).
 - Not tested: the stream cases, where ground temperature feeds the stream.
+
+## Macropore flow through frozen soil, 24 December (`scratch/2026-12-24/macropore_ice/`)
+
+SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9), and it opened on the liquid head, which counts ice as soil, not on the liquid water (e4d14e17). Branches `macropore-ice` (first) and `macropore-liquid` (both; `summa_mpliq`), off multi-calib, not merged; derivatives match finite differences. Slate 477 (tundra snow 0.20) and general 437, nothing refitted, WY2006-15 (`run.sh`, `jobs*`, `flow.py`, `leak.py`, `ground.py`):
+
+| f_impede with both | Slate January, m3/s (gauge 0; before 0.28) | Slate NSE (before 0.46) | Gulkana general NSE (before 0.867) |
+|---|---|---|---|
+| 2 | 0.37 | 0.43 | 0.867 |
+| 4 | 0.37 | 0.45 | |
+| 7 | 0.32 | 0.47 | 0.857 |
+| 10 | 0.14 | 0.42 | 0.834 |
+| 14 | 0.04 | 0.41 | 0.811 |
+
+- At 2 (every case's value) the general Wolverine and Gulkana picks of round 17 do not change. Wolverine general at 14: 0.856 to 0.863.
+- The first fix alone at 14 leaves 0.27 in January: about 100 mm/yr drains July to October through a base that stays frozen.
+- Valley-floor layout with the same picks: NSE 0.03-0.05 lower in both setups, same seasonal shape; not searched on its own.
+- Slate general ground is -5 to -6.5 C (map -1 to -3.6) with 0.69 of the gauge's volume and 1.7 m3/s in May (gauge 5.7).
+- f_impede is not settled. It is 2 in every case.
