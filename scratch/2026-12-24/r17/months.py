@@ -14,7 +14,7 @@ def get(files, k, reach, w):  # daily series: the gauge's reach, or the GRUs' ar
                 x = np.ma.filled(d[v][:].astype(float), np.nan); x = x if d[v].dimensions[0] == "time" else x.T; x = x.reshape(len(x), -1); x[x < -900] = np.nan
                 return pd.Series(x[:, reach - 1] if "reach" in k else x @ w, index=(dt(d) - pd.Timedelta("1h")).normalize()).groupby(level=0).mean()
 for r in sys.argv[1:]:
-    b = r.split("_")[0]; fs = [f for f in sorted(glob.glob(f"{W}/runs/{r}/output/*.nc")) if "spinup" not in f and "calibration" not in f]
+    b = r.split("_")[0]; fs = [f for f in sorted(glob.glob(f"{W}/runs/{r}/output/*.nc")) if not {"spinup", "calibration"} & set(f.rsplit("/", 1)[1].replace(".", "_").split("_"))]
     c = r.split("/")[0]; reach = yaml.safe_load(open(f"{W}/cases.yaml"))[c].get("gauge_reach", 1)
     with n.Dataset(f"{W}/runs/{c}/summa_inputs/attributes.nc") as d: w = np.array([d["HRUarea"][:][d["hru2gruId"][:] == g].sum() for g in d["gruId"][:]])
     area = w.sum(); w = w / area

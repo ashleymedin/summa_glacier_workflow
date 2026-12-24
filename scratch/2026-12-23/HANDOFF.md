@@ -37,7 +37,7 @@ Rounds 16 and 16t again on Wolverine, Gulkana and Lemon with the current forcing
 
 | Where | What |
 |---|---|
-| Laptop, `run2.sh`, log `run.log`, stops itself 26 Dec 07:30 | 17 on Wolverine and Gulkana; 17t seed 42 on Wolverine, then Gulkana; then 17 on Lemon |
+| Laptop, `run2.sh`, log `run.log`, paused by `pause.sh` from Sat 26 Dec 07:30 to Sun 27 Dec 20:00, then on mains power only, to Wed 30 Dec 07:30 | 17 on Wolverine and Gulkana; 17t seed 42 on Wolverine, then Gulkana; then 17 on Lemon |
 | Anvil 22933401, 22933405 | 17t on Lemon, seeds 42 and 43 |
 | Anvil 22933402 | 17 on Lemon, in case the laptop does not get to it: cancel if it does |
 | Anvil 22933403, 22933404 | 17t seed 43 on Wolverine and Gulkana |
