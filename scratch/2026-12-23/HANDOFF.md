@@ -241,3 +241,4 @@ SUMMA let macropore flow run through frozen soil: no ice factor on it (cfc0fca9)
 - Valley-floor layout with the same picks: NSE 0.03-0.05 lower in both setups, same seasonal shape; not searched on its own.
 - Slate general ground is -5 to -6.5 C (map -1 to -3.6) with 0.69 of the gauge's volume and 1.7 m3/s in May (gauge 5.7).
 - f_impede is not settled. It is 2 in every case.
+- `last.sh`: at 2 with both fixes, both Lemon round 16 picks (added 465, general 195 s43) and the added-data Wolverine 423 and Gulkana 414 picks keep NSE and volume to 0.001. Lemon's balance scores were not written (missing in the controls too).
