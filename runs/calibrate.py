@@ -91,6 +91,8 @@ SEARCHES["stream"] = dict(SEARCHES["domain"], params=STREAM,
                                       wetlandPoolCooling=(0.0, 8.0),     # K of cold-air pooling while the upland holds snow
                                       **{"albedoFrznWatVisible@wetland": (0.7, 0.7),   # lake ice in spring, held (Sentinel-2 openings, 23 Nov)
                                          "albedoFrznWatNearIR@wetland": (0.5, 0.5)}))
+SEARCHES["stream_ice"] = dict(SEARCHES["stream"], params=STREAM + ["f_impede"],  # with the ice impedance of the soil's water flow
+                              bounds=dict(SEARCHES["stream"]["bounds"], f_impede=(2.0, 14.0)))
 
 # fixed on the station-corrected cases, where the stakes set the glacier domains' snowfall through frozenPrecipMultip in
 # trialParams.nc (build_cases.set_glacier_snowfall); raw ERA5 searches it. The upland snowfall is searched on both, as the
@@ -653,7 +655,7 @@ def main():
     p.add_argument("--jobs", type=int, default=1, help="evaluate: front members rerun at once, each on --ranks ranks")
     p.add_argument("--search", choices=sorted(SEARCHES), default="paper1",
                    help="calibrate: paper1 (one soil for every domain), domain (upland soil and debris apart) or stream "
-                        "(domain with the wetland's two parameters, scored on the water temperature too)")
+                        "(domain with the wetland's two parameters, scored on the water temperature too), stream_ice with f_impede too")
     p.add_argument("--name", default="calibration",
                    help="folder of the calibration in <case>; its evaluation is <name>_evaluation")
     p.add_argument("--cal-end", help="calibrate: end the calibration years here (YYYY-MM-DD) instead of at the case's, for a cheap test")
@@ -696,7 +698,7 @@ def main():
             tie_open_water(a.case, settings, pinned)
             print(f"pinned {len(pinned)} parameters at {a.pin_trial}; searching {', '.join(free)}", flush=True)
         config = config_text(a.case, run_dir, settings, work, cal0, cal1, a.score_start or cal0, cal1,
-                             "nsga2", a.population * a.generations, a.population, temperature=a.search == "stream" or no_ice_temp(a.case),
+                             "nsga2", a.population * a.generations, a.population, temperature=a.search in ("stream", "stream_ice") or no_ice_temp(a.case),
                              search=search, pinned=pinned, targets=a.targets, seed=a.seed, geodetic_base=cal0,
                              obs_files=dict(s.split("=") for s in a.obs))
         run_driver(work, config, settings, a.ranks)
