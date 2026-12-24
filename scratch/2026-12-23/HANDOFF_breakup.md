@@ -30,7 +30,7 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 
 ### Same pick with snowfall multiplier 2, rain 1 (`breakup_snow2`, rerun label `snow2`)
 - Snow peak 171 mm (observed 113-154), so 2 is somewhat too much.
-- **Breakup: off +9.7 days, MAE 12.6; ratio 0.5 -2.0 days, MAE 6.4**, correlation 0.62 and 0.65. The ice run now happens in 21 of 22 springs. Only off and 0.5 were run.
+- **Breakup: off +9.7 days, MAE 12.6; ratio 0.5 -2.0 days, MAE 6.4**, correlation 0.62 and 0.65. The ice run now happens in 21 of 22 springs. Only off and 0.5 were run. **Those two are from before the fix of 170fff09.** With it (`../2026-12-24/breakup/snow2_fixed.txt`): bias +10.7 (off), +0.2, +1.2, +3.5, +6.1 days and MAE 12.8, 5.5, 5.8, 6.4, 8.2 at 0, 0.5, 1, 1.5, correlation 0.61-0.69; ice runs in 174-191 of 220 reach-springs. Ratios 0 to 1 cannot be told apart yet.
 - Flow gets worse, NSE -0.63: April and May 42 and 246 m3/s against 16 and 99, volume 1.15. The breakup timing rests partly on this too-large flood. The soil was fitted to the thin snow, so it needs a new search.
 - **The ground thaws: 3 m goes from 0.2 C (Sep 2006) to 5.6 C (Sep 2015)**, area frozen there 0.80 to 0.07; with thin snow it stays frozen. Same fault as the spin-up. Find its cause before a new search, or the search will trade snow against permafrost.
 
