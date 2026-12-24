@@ -10,7 +10,7 @@ setup in Alaska; ESA CCI where Jorgenson has no class). Its layers whose top is 
 --frac of their porosity in water (the head set through van Genuchten, as soil_ice_rich.py), kept below freezing: the map's
 ice classes count only excess ice beyond the pores, so even its low class is ice-saturated. A stream HRU, absent from the
 table, takes its GRU's HRUs' values weighted by their cells. An HRU that ESA CCI covers less than half of takes the values
-of the nearest covered HRU below it in its GRU, or above it if none is below.
+of the nearest covered HRU below it in its GRU; with none below it keeps its own.
 
 --onto a spun-up state puts the permafrost HRUs' upland soil of --state into it: the spin-up's climate, one year at the
 default parameters, thaws ground that is frozen. Every other domain and HRU keeps the spun-up state (spinup.py does this).
@@ -39,7 +39,9 @@ def fill_uncovered(t, elev, gru):
         if t.loc[h, "cover"] >= 0.5 or not near:
             continue
         below = [k for k in near if elev[k] <= elev[h]]
-        k = max(below, key=elev.get) if below else min(near, key=elev.get)
+        if not below:
+            continue
+        k = max(below, key=elev.get)
         out.loc[h, cci] = t.loc[k, cci]
         if "extent" in t and t.loc[h, "extent"] not in ("C", "D", "S", "I", "U"):
             out.loc[h, "extent"] = t.loc[k, "extent"]
@@ -80,20 +82,22 @@ def put_onto(source, target, hrus):
     with nc4.Dataset(source) as c, nc4.Dataset(target, "a") as d:
         dom_type, ns0, nl0, n0 = (np.asarray(c[v][:]).reshape(c[v].shape[-2:]) for v in ("domType", "nSnow", "nLake", "nSoil"))
         ns1, nl1, n1 = (np.ma.filled(d[v][:], 0).reshape(d[v].shape[-2:]) for v in ("nSnow", "nLake", "nSoil"))
+        at = {int(x): i for i, x in enumerate(d["hruId"][:])}  # a restart orders the HRUs by GRU, a cold state by id
         for h, m in zip(*np.nonzero(dom_type == UPLAND)):
             if h not in hrus:
                 continue
-            a, b, n, n_all = int(ns0[h, m] + nl0[h, m]), int(ns1[h, m] + nl1[h, m]), int(n0[h, m]), int(n1[h, m])
-            if not np.allclose(c["mLayerDepth"][a:a + n, h, m], d["mLayerDepth"][b:b + n, h, m]):
+            j = at[int(c["hruId"][h])]
+            a, b, n, n_all = int(ns0[h, m] + nl0[h, m]), int(ns1[j, m] + nl1[j, m]), int(n0[h, m]), int(n1[j, m])
+            if not np.allclose(c["mLayerDepth"][a:a + n, h, m], d["mLayerDepth"][b:b + n, j, m]):
                 raise SystemExit(f"HRU index {h}: the two states' soil layers differ")
             for v in ("mLayerTemp", "mLayerVolFracIce", "mLayerVolFracLiq"):
-                d[v][b:b + n, h, m] = c[v][a:a + n, h, m]
-            d["mLayerTemp"][b + n:b + n_all, h, m] = c["mLayerTemp"][a + n - 1, h, m]
-            d["mLayerMatricHead"][:n, h, m] = c["mLayerMatricHead"][:n, h, m]
+                d[v][b:b + n, j, m] = c[v][a:a + n, h, m]
+            d["mLayerTemp"][b + n:b + n_all, j, m] = c["mLayerTemp"][a + n - 1, h, m]
+            d["mLayerMatricHead"][:n, j, m] = c["mLayerMatricHead"][:n, h, m]
             if "mLayerVolFracWat" in d.variables:
-                d["mLayerVolFracWat"][b:b + n, h, m] = c["mLayerVolFracIce"][a:a + n, h, m] + c["mLayerVolFracLiq"][a:a + n, h, m]
+                d["mLayerVolFracWat"][b:b + n, j, m] = c["mLayerVolFracIce"][a:a + n, h, m] + c["mLayerVolFracLiq"][a:a + n, h, m]
             if "mLayerEnthalpy" in d.variables:  # missing: SUMMA computes it from the temperature
-                d["mLayerEnthalpy"][b:b + n_all, h, m] = -9999.0
+                d["mLayerEnthalpy"][b:b + n_all, j, m] = -9999.0
 
 
 def main():
@@ -114,6 +118,8 @@ def main():
     with nc4.Dataset(os.path.join(a.inputs, "trialParams.nc")) as t:
         par = {v: np.asarray(t[v][:]) for v in ("theta_sat", "theta_res", "vGn_alpha", "vGn_n")}
     with nc4.Dataset(os.path.join(a.inputs, a.state), "a") as c:
+        if "hruId" in c.variables and [int(x) for x in c["hruId"][:]] != hru_ids:
+            raise SystemExit(f"{a.state} orders its HRUs by GRU (a restart), not as attributes.nc: change coldState_cold.nc with --onto")
         shape2 = lambda v: np.asarray(c[v][:]).reshape(c[v].shape[-2:]).astype(int)  # (hru, dom), with or without scalarv
         dom_type, n_soil, n_snow = shape2("domType"), shape2("nSoil"), shape2("nSnow")
         n_bed = shape2("nBedrock") if "nBedrock" in c.variables else np.zeros_like(n_soil)
