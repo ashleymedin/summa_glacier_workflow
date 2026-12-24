@@ -18,7 +18,7 @@ for r in sys.argv[4:]:
         i = xi.isel(k=k).to_series().reset_index(drop=True).values
         if xi.k.values[k][1] != 2: continue
         at = xi.k.values[k]; pick = dict(zip([q for q in ice.dims if q != "time"], at))
-        rr = run.sel(pick).values; dd = dep.sel(pick).values; fz = s("scalarStreamFrzStage").sel(pick).values
+        rr = run.sel(pick).values; dd = dep.sel(pick).values
         on = i > 0.01; spring = (t >= "2005-03-01") & (t < "2005-08-01")
         last = t[on & (t < "2005-08-01")][-1].date() if on.any() else None
         big = np.nanargmax(rr) if np.nanmax(rr) > 0 else None

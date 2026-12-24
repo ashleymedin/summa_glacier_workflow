@@ -16,7 +16,7 @@ WF = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".
 sys.path.insert(0, os.path.join(WF, "runs"))
 from calibrate import SUMMA_DIR, calibration_file, config_text, fit12, search_of, searched_names, tie_open_water
 
-OUT = ["scalarStreamIceRun", "scalarStreamIceInflow", "scalarStreamFrzStage", "scalarStreamBedIce", "scalarStreamDepth", "scalarStreamTemp",
+OUT = ["scalarStreamIceRun", "scalarStreamIceInflow", "scalarStreamFrzFlow", "scalarStreamBedIce", "scalarStreamDepth", "scalarStreamTemp",
        "scalarLakeIceThick", "scalarLakeLiqDepth", "scalarStreamOutflow", "scalarStreamInflowTemp", "scalarSWE", "scalarSnowDepth"]
 TYPES = {"upland": 1, "wetland": 5, "stream": 6}
 p = argparse.ArgumentParser()

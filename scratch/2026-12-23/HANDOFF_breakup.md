@@ -24,7 +24,7 @@ Plan doc: https://claude.ai/artifact/HSQWz6L7VgumsapEBSLpJJ. Earlier notes: `../
 | 1 | -11.2 | 12.9 | 0.73 |
 | 1.5 | -11.3 | 13.2 | 0.76 |
 
-- Too early with breakup off too, so do not pick a ratio from this. Ratio 0 also piles ice to 17-35 m in five springs: not physical, not looked into.
+- Too early with breakup off too, so do not pick a ratio from this. Ratio 0 also piles ice, to 60 m. **Cause found and fixed 24 Dec (SUMMA 170fff09):** the new cover's own friction raised the stage 2-5 mm and that broke it, about every 3 h all winter; the ice stacked under the first covered reach downstream. Only the rise from more flow counts now (`scalarStreamFrzFlow` replaces `scalarStreamFrzStage`). Rerun over 22 springs: 2.3 m at most at every ratio; bias -11.8 (off), -11.6, -11.2, -11.1, -10.2 days, MAE 14.4, 12.1, 11.5, 13.9, 13.4 at 0, 0.5, 1, 1.5. The table above is from before the fix.
 - The USGS date may be late: where APRFC has a date (7 springs) it is 0-10 days earlier, 5 on average.
 - **Snow is a quarter of the observed** (`salcha/snow_amount.py`): mean yearly peak 35 mm, against SWEML 141 and SNOTEL 113 and 154. The search scores SWE by correlation only, so it cut snowfall to 0.54.
 
@@ -96,7 +96,7 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
    Looked for the excess heat elsewhere (checks 1-4 above): snow amount (171 mm against 113-154), the warm air, summer heat into the ground (organic mat, forest shade) and heat carried down by water.
 2. Slope sunlight is on branch `slope-sun` (other session). Merge multi-calib into `dynamic-breakup` once it is there, rebuild, laptop and Anvil.
 3. Copy `salcha_added_valley`, `cases.yaml` and `runs/calibrate.py` to Anvil only when other queued jobs cannot pick up the changes by accident; submit the jobs file.
-4. The breakup ratios again over all springs. Also why ratio 0 piles ice to 17-35 m.
+4. The breakup ratios again over all springs.
 
 ## Running
 - **Salcha discharge search: Anvil job 22906662** (`r16-salcha-valley`, `wide`, 1 node, 128 tasks, 10 h limit). Pending on priority at 17:09 EST 22 Dec, no start estimate.
@@ -120,8 +120,8 @@ Branch `soil-conductivity` (worktree `../summa_soilk`, 5e3aeab9, **not merged**)
 ## Branches, 23 Dec 08:30
 | Branch | Commit | State |
 |---|---|---|
-| multi-calib | 6a9db771 | `dynamic-breakup` merged on 24 Dec (user), breakup off by default (`streamBreakupRatio` -1); `summa/bin` rebuilt; not pushed |
-| dynamic-breakup | 6a9db771 | multi-calib bc480014 merged in. Before the header-only commit, with breakup off, bit-identical to multi-calib on gulkana_wolverine. Merged into multi-calib, same commit |
+| multi-calib | a690732f | `dynamic-breakup` merged on 24 Dec (user), breakup off by default (`streamBreakupRatio` -1); `summa/bin` rebuilt; not pushed |
+| dynamic-breakup | a690732f | multi-calib bc480014 merged in. Before the header-only commit, with breakup off, bit-identical to multi-calib on gulkana_wolverine. Merged into multi-calib, same commit |
 | develop | 0e6f480b | has the two upland-height commits; `streamSnowWidth` left out, it is stream code |
 
 - Tests on dynamic-breakup: bundled stream temperature, gulkana_wolverine calibration (8 trials), Salcha at ratio 0.5 to June 2005. On develop: bundled mizuRoute, gulkana_wolverine. All pass.

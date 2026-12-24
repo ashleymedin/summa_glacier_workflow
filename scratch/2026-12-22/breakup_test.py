@@ -13,7 +13,7 @@ WF = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".
 sys.path.insert(0, os.path.join(WF, "runs"))
 from calibrate import SUMMA_DIR, config_text
 
-OUT = ["scalarStreamIceRun", "scalarStreamIceInflow", "scalarStreamFrzStage", "scalarStreamBedIce", "scalarStreamDepth", "scalarStreamTemp",
+OUT = ["scalarStreamIceRun", "scalarStreamIceInflow", "scalarStreamFrzFlow", "scalarStreamBedIce", "scalarStreamDepth", "scalarStreamTemp",
        "scalarLakeIceThick", "scalarLakeLiqDepth", "scalarStreamOutflow", "scalarStreamInflowTemp", "scalarStreamLatInflowTemp", "scalarSWE",
        "scalarSnowDepth", "scalarRainPlusMelt", "nSnow", "nLake"]
 case, start, end, *ratios = sys.argv[1:]
