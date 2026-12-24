@@ -47,6 +47,7 @@ observations:
   station_weather:                              # hourly, for the forcing correction (acquire_station_weather.py)
     - {source: snotel, station: "951:AK:SNTL", name: snotel_951}   # Teuchet Creek, 475 m, 5 km outside the basin
     - {source: snotel, station: "952:AK:SNTL", name: snotel_952}   # 850 m, 10 km outside
+    - {source: isd, station: "70261026411", name: fairbanks, folder: airport, first: 2006-01, last: 2011-12}   # wet days only, so out of the temperature lapse; nearer Eielson's reports skip precipitation
   streamflow: {source: usgs, gauge: "15484000"}
   stream_temperature: {site: "15484000"}
   grace: true
@@ -56,5 +57,6 @@ soil_offset: 1.5
 ice_temp: -1.0
 
 stations: observations/stations
-# added-data setup: air temperature to the two SNOTELs by their monthly lapse rate, as Wolverine's, Gulkana's and Lemon Creek's to their stations
+# added-data setup: Fairbanks airport's share of wet days (60 km), then air temperature to the two SNOTELs by their monthly lapse rate, as Wolverine's, Gulkana's and Lemon Creek's to their stations
+wet_days: {station: "airport/132:fairbanks", fit_years: [2006, 2011]}
 correct: [airtemp]

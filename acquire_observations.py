@@ -4,7 +4,8 @@
 Every key is optional, so a basin without the data leaves it out (the mass balance is the USGS benchmark glaciers' only):
 
   station_weather     [{source: isd|nwis, station, name,         stations/<elevation>/LVL2/<name>_hourly_LVL2_<year>.csv, hourly weather
-                        elevation?, first?, last?}]              for the forcing correction (acquire_station_weather.py)
+                        elevation?, first?, last?, folder?}]     for the forcing correction (acquire_station_weather.py); a folder
+                                                                 under stations/ keeps a station out of the temperature correction
   streamflow          {source: usgs|wsc, gauge}                  calibration/<source>_<gauge>_daily_flow.nc
   stream_temperature  {site, aquarius?, instantaneous?}          calibration/USGS_<site>_daily_temperature.nc; aquarius
                                                                  is an hourly export under observations/ in place of USGS's daily means,
@@ -120,7 +121,7 @@ def main():
         if kind == "station_weather":
             for st in s:
                 run(py, os.path.join(HERE, "acquire_station_weather.py"), st["source"], st["station"], st["name"],
-                    st.get("first", start[:7]), st.get("last", end[:7]), os.path.join(obs, "stations"),
+                    st.get("first", start[:7]), st.get("last", end[:7]), os.path.join(obs, "stations", st.get("folder", "")),
                     *(["--elevation", st["elevation"]] if "elevation" in st else []))
         elif kind == "streamflow":
             run(py, os.path.join(HERE, "acquire_streamflow.py"), s["source"], s["gauge"], start, end,

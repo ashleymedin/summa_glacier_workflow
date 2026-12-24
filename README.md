@@ -125,7 +125,7 @@ carbon into `attributes/soil_organic`; both print the values per upland HRU, the
    | Gulkana | USGS glacier stations | all, snowfall to the stakes |
    | Lemon Creek | Juneau Airport, USGS glacier station | all, rain to the airport and the 1280 m gauge, snowfall to the stakes |
    | Slate Creek | SNOTEL 958, Bettles airport | air temperature, wet days |
-   | Salcha | SNOTEL 951 and 952 | air temperature |
+   | Salcha | SNOTEL 951 and 952, Fairbanks airport | air temperature, wet days |
 
    The correction:
    - air temperature by an offset per HRU, month and wet or dry hour;
