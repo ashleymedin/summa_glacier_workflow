@@ -211,7 +211,9 @@ def set_glacier_snowfall(inputs, source, snow_top=None, upland_snow_grad=False):
     upland domains take the rise of rain above the gauges (rain_multiplier_above_gauges)."""
     factor = csv_row(os.path.join(source, "corrections.csv"), "frozenPrecipMultip_glacier")
     if factor is None:
-        glacier_snow_shape(inputs, [csv_row(os.path.join(source, "remap.csv"), "precip_ratio")])
+        # a forcing corrected in temperature only keeps the snowfall of the raw forcing, whose remap.csv is one folder up
+        ratio = csv_row(os.path.join(source, "remap.csv"), "precip_ratio") or csv_row(os.path.join(source, "..", "remap.csv"), "precip_ratio")
+        glacier_snow_shape(inputs, [ratio])
         return
     with nc4.Dataset(os.path.join(inputs, "coldState.nc")) as c:
         types = np.asarray(c["domType"][:]).reshape(c["domType"].shape[-2:]).T  # (dom, hru), with or without scalarv
